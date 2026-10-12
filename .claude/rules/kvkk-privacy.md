@@ -1,0 +1,33 @@
+# KVKK / Gizlilik kuralları
+
+> Avukat görüşü değildir. MVP sadece demo kullanıcıları içindir. Herkese açık yayından önce hukuki inceleme şarttır.
+
+## Uygulanan 10 önlem — her özellikte kontrol et
+1. **Aydınlatma metni** (`/gizlilik`): hangi veri, hangi amaçla, nerede saklanır, ne kadar süre, kullanıcı hakları (KVKK md. 11), iletişim.
+2. **Yurt dışı aktarım açık rızası:** Supabase (Almanya) ve Gemini (ABD), Türkiye dışında sayılır. Kayıtta aydınlatma onayından **ayrı**, başlangıçta **işaretsiz** kutu. Zaman damgası `profiles.transfer_consent_at` alanına yazılır.
+3. **Veri minimizasyonu:** selfie yok, kesin konum yok (sadece şehir), cinsiyette "belirtmek istemiyorum" var, kombin geçmişi yok. Yeni bir alan eklemeden önce sor: *gerçekten gerekli mi?*
+4. **EXIF temizleme:** Yüklenen her fotoğraf önce tarayıcıda `imageResize.ts` ile yeniden kodlanır. Ham dosya **asla** doğrudan Storage'a veya AI'a gönderilmez.
+5. **Yüz uyarısı:** Her fotoğraf yükleme noktasında "Sadece kıyafeti çek, yüzün görünmesin."
+6. **Tek seferlik fotoğraf saklanmaz:** Kombin için yüklenen fotoğraf sadece `suggest-outfit` isteğinde gönderilir. Storage'a, tabloya veya loglara yazılmaz. Sadece "Gardıroba ekle" ile kaydedilir.
+7. **Sadece sahibi erişir:** Her tabloda RLS açık. `wardrobe` bucket'ı gizli ve klasör = `auth.uid()`. Görüntüleme kısa ömürlü signed URL ile yapılır.
+8. **Silme hakkı:** Parça silinince fotoğrafı da Storage'dan silinir. "Hesabımı sil" tüm dosyaları + kullanıcıyı siler (CASCADE).
+9. **Gizli anahtarlar:** `GEMINI_API_KEY` ve `service_role` sadece Edge Function secrets'ta bulunur. `.env*` git'e girmez.
+10. **18+:** Kayıtta zorunlu onay kutusu, `profiles.adult_confirmed_at`.
+
+## AI'a ne gönderilir?
+| Gönderilir | Asla gönderilmez |
+|---|---|
+| Kıyafet fotoğrafı (küçültülmüş, EXIF'siz) | E-posta, kullanıcı id'si, isim |
+| Gardırop parçalarının metin etiketleri | Gardırop fotoğrafları (kombin isteğinde) |
+| Mevsim, cinsiyet seçimi, ortam | Şehir koordinatı (sadece hava durumu metni gider: "İzmir, 18°C, yağmurlu") |
+
+## Loglama
+- Edge Function'larda fotoğraf, base64 veri, e-posta veya AI yanıtının tamamı loglanmaz.
+- Sadece hata kodu ve kısa mesaj loglanabilir.
+
+## Yeni özellik kontrol listesi
+- [ ] Yeni kişisel veri topluyor mu? Topluyorsa aydınlatma metnine eklendi mi?
+- [ ] Yeni tablo varsa RLS açık ve politikası yazılı mı?
+- [ ] Fotoğraf içeriyorsa resize/EXIF ve yüz uyarısı var mı?
+- [ ] Hesap silindiğinde bu veri de siliniyor mu?
+- [ ] AI'a giden veri yukarıdaki tabloya uyuyor mu?

@@ -1,0 +1,259 @@
+# TRD — Teknik Gereksinimler (MyStyleTone)
+
+> Bu dosya sistemin **nasıl** çalışacağını anlatır: teknoloji, mimari, veri modeli, API'ler, güvenlik.
+> Ürün kararları için `INTENT.md`, ekranlar için `DESIGN.md`.
+
+## 1. Teknoloji yığını (hepsi ücretsiz)
+
+| Katman | Seçim | Not |
+|---|---|---|
+| Frontend | **React + Vite + TypeScript** | Tek sayfalık uygulama (SPA) |
+| Yönlendirme | **React Router** | Sayfalar arası geçiş |
+| Stil | **CSS Modules** + `global.css` | Ek CSS kütüphanesi yok |
+| Veritabanı | **Supabase Postgres** (Frankfurt / AB bölgesi) | Ücretsiz plan |
+| Kimlik doğrulama | **Supabase Auth** (e-posta + şifre) | |
+| Dosya depolama | **Supabase Storage** (gizli bucket) | |
+| Sunucu kodu | **Supabase Edge Functions** (Deno + TypeScript) | AI anahtarını gizlemek için |
+| AI | **Google Gemini API** — ücretsiz katman, görsel destekli güncel "Flash" modeli | Model adı ortam değişkeninde (`GEMINI_MODEL`); kodlamaya başlarken güncel ücretsiz model ve limitler kontrol edilecek |
+| Hava durumu | **Open-Meteo** (forecast + geocoding) | Anahtar gerekmez |
+| Test | **Vitest** | Sadece saf mantık fonksiyonları (ör. renk puanlama) |
+| Yayınlama | **Netlify** (ücretsiz plan) | Vercel Hobby planı ticari olmayan kullanım içindir; staj projesi olduğu için Netlify seçildi |
+| Sürüm kontrolü | **Git** (+ ileride GitHub) | |
+
+**Ücretsiz plan dikkat noktaları**
+- Supabase projesi **1 hafta kullanılmazsa duraklatılır** → panelden "Restore". Demo öncesi kontrol et!
+- Gemini ücretsiz katmanında dakikalık/günlük istek sınırı var → AI çağrıları minimumda tutulur (aşağıya bak).
+- Gemini ücretsiz katmanında gönderilen içerik Google tarafından ürün geliştirmede kullanılabilir → yüz/kimlik bilgisi **asla** gönderilmez.
+
+## 2. Mimari
+
+```
+ Tarayıcı (React)
+   │
+   ├── Supabase JS istemcisi ──► Auth / Postgres (RLS) / Storage
+   │       (kullanıcı kendi verisini doğrudan okur/yazar; RLS korur)
+   │
+   ├── Open-Meteo Geocoding ──► şehir arama (sadece kayıt/profilde)
+   │
+   └── Edge Functions (kullanıcının oturum token'ı ile çağrılır)
+          ├── tag-item           → Gemini (1 fotoğraf → etiketler)
+          ├── color-explanation  → Gemini (sonuç → açıklama metni)
+          ├── suggest-outfit     → Open-Meteo + Gemini (→ kombin kartı JSON)
+          └── delete-account     → Storage + Auth admin (hepsini sil)
+```
+
+**Kural:** Gemini anahtarı ve Supabase `service_role` anahtarı **sadece** Edge Function ortam değişkenlerinde (secrets) bulunur. Tarayıcıda sadece `VITE_SUPABASE_URL` ve `VITE_SUPABASE_ANON_KEY` olur (bunlar herkese açık olabilir, güvenliği RLS sağlar).
+
+## 3. Klasör yapısı
+
+```
+MyStyleTone/
+├── src/
+│   ├── main.tsx                 # uygulamanın giriş noktası
+│   ├── App.tsx                  # sayfa yönlendirmeleri (routes)
+│   ├── pages/                   # her sayfa bir dosya: LoginPage.tsx, WardrobePage.tsx ...
+│   ├── components/              # tekrar kullanılan parçalar: OutfitCard.tsx, ColorSwatch.tsx ...
+│   ├── lib/
+│   │   ├── supabaseClient.ts    # Supabase bağlantısı (tek yerde)
+│   │   ├── api.ts               # Edge Function çağrıları (tek yerde)
+│   │   └── imageResize.ts       # fotoğraf küçültme + EXIF temizleme
+│   ├── logic/
+│   │   ├── colorScoring.ts      # renk analizi puanlama (saf fonksiyon)
+│   │   └── colorScoring.test.ts
+│   ├── data/
+│   │   ├── colorQuestions.ts    # renk analizi soruları
+│   │   ├── palettes.ts          # 4 mevsim paletleri
+│   │   ├── occasions.ts         # ortam listesi
+│   │   └── categories.ts        # gardırop kategorileri
+│   ├── types.ts                 # ortak TypeScript tipleri
+│   └── styles/global.css
+├── supabase/
+│   ├── migrations/              # SQL dosyaları (tablolar, RLS, trigger)
+│   └── functions/
+│       ├── _shared/gemini.ts    # Gemini çağrısı TEK yerde (sağlayıcı değişirse sadece burası)
+│       ├── _shared/weather.ts
+│       ├── tag-item/index.ts
+│       ├── color-explanation/index.ts
+│       ├── suggest-outfit/index.ts
+│       └── delete-account/index.ts
+├── .env.local                   # gizli değil ama git'e girmez (VITE_ değişkenleri)
+└── (INTENT, DESIGN, TRD, ROADMAP, MEMORY, CLAUDE).md
+```
+
+## 4. Veri modeli
+
+### `profiles` (her kullanıcı için 1 satır)
+| Sütun | Tip | Not |
+|---|---|---|
+| `id` | uuid PK | `auth.users.id` → **ON DELETE CASCADE** |
+| `gender` | text | `'female' \| 'male' \| 'unspecified'`, CHECK kısıtı |
+| `city_name` | text | ör. "İzmir" |
+| `city_lat`, `city_lon` | double precision | Open-Meteo için |
+| `season` | text null | `'spring' \| 'summer' \| 'autumn' \| 'winter'` |
+| `color_answers` | jsonb null | soru id → seçilen cevap id |
+| `color_explanation` | text null | AI açıklaması |
+| `adult_confirmed_at` | timestamptz | 18+ onay zamanı |
+| `privacy_notice_ack_at` | timestamptz | aydınlatma metni okundu |
+| `transfer_consent_at` | timestamptz | yurt dışı aktarım açık rızası |
+| `created_at`, `updated_at` | timestamptz | |
+
+### `wardrobe_items`
+| Sütun | Tip | Not |
+|---|---|---|
+| `id` | uuid PK | |
+| `user_id` | uuid | `profiles.id` → ON DELETE CASCADE |
+| `image_path` | text | Storage yolu: `{user_id}/{id}.jpg` |
+| `category` | text | `'top' \| 'bottom' \| 'dress' \| 'shoes' \| 'outerwear' \| 'accessory'` |
+| `color_name` | text | Türkçe, ör. "lacivert" |
+| `color_hex` | text | ör. `#1F2A44` |
+| `pattern` | text | `'plain' \| 'striped' \| 'checked' \| 'floral' \| 'printed' \| 'other'` |
+| `seasons` | text[] | `{'all'}` veya `{'summer','spring'}` gibi |
+| `description` | text | kısa, ör. "uzun kollu keten gömlek" |
+| `created_at` | timestamptz | |
+
+**Limit:** `BEFORE INSERT` trigger'ı kullanıcının parça sayısı **50** veya üstündeyse hata fırlatır.
+Aynı sayı frontend'de `WARDROBE_LIMIT = 50` sabiti olarak da kullanılır (`src/data/categories.ts`).
+
+### Storage
+- Bucket: `wardrobe`, **public değil**.
+- Yol: `{user_id}/{item_id}.jpg`
+- Politika: kullanıcı sadece ilk klasörü kendi `auth.uid()` değeri olan dosyaları okuyabilir/yazabilir/silebilir
+  (`(storage.foldername(name))[1] = auth.uid()::text`).
+- Görüntüleme: kısa ömürlü **signed URL** ile (ör. 1 saat).
+
+### RLS (Satır Bazlı Güvenlik)
+- Her iki tabloda RLS **açık**.
+- `profiles`: `id = auth.uid()` olan satırı select/insert/update.
+- `wardrobe_items`: `user_id = auth.uid()` olan satırlarda select/insert/delete (update: etiket düzeltme için).
+
+## 5. Renk analizi
+
+**Model:** İki eksen → 4 mevsim.
+- **Alt ton:** sıcak (+) / soğuk (−)
+- **Derinlik:** açık (+) / koyu (−)
+
+| | Açık | Koyu |
+|---|---|---|
+| **Sıcak** | İlkbahar | Sonbahar |
+| **Soğuk** | Yaz | Kış |
+
+**Soru taslağı** (`src/data/colorQuestions.ts`; puanlar uygulamada ince ayarlanabilir):
+1. Bileğindeki damarlar ne renk görünüyor? — yeşilimsi (sıcak +1) / mavi-mor (soğuk +1) / emin değilim (0)
+2. Hangi takı tenine daha çok yakışıyor? — altın (sıcak +1) / gümüş (soğuk +1) / ikisi de (0)
+3. Güneşte ne olur? — kolay bronzlaşırım (sıcak +1) / önce yanarım, zor bronzlaşırım (soğuk +1)
+4. Hangisi yüzünü daha canlı gösteriyor? — kar beyazı (soğuk +1) / krem, kırık beyaz (sıcak +1)
+5. Doğal saç rengin? — sarı / açık kumral (açık +1) · orta kumral (0) · koyu kahve / siyah (koyu +1) · kızıl (sıcak +1)
+6. Göz rengin? — açık mavi / yeşil / açık ela (açık +1) · koyu ela / kahve (0) · çok koyu kahve / siyah (koyu +1)
+7. Ten rengin? — çok açık / açık (açık +1) · buğday (0) · esmer / koyu (koyu +1)
+8. Saçınla tenin arasında belirgin bir fark var mı? — evet, keskin fark (koyu +1) / hayır, birbirine yakın (açık +1)
+
+**Beraberlik kuralı:** Alt ton 0 ise → 4. sorunun cevabı belirler. Derinlik 0 ise → 5. sorunun cevabı belirler (orta kumral → açık).
+**Saf fonksiyon:** `scoreColorAnswers(answers) → { season, warmth, depth }` — Vitest ile test edilir.
+
+**Paletler** (`src/data/palettes.ts`, her biri `{ name, hex }`):
+- **İlkbahar:** mercan, şeftali, sıcak sarı, açık turkuaz, çimen yeşili, krem, açık camel, somon, altın sarısı, sıcak gri — *kaçın:* siyah, gümüş gri, buz mavisi
+- **Yaz:** pudra pembe, lavanta, buz mavisi, adaçayı yeşili, gri-mavi, gülkurusu, kırık beyaz, gümüş gri, açık lacivert, mürdüm — *kaçın:* turuncu, hardal, saf siyah
+- **Sonbahar:** hardal, kiremit, zeytin yeşili, camel, taba, bordo, petrol mavisi, krem, kahve, altın — *kaçın:* buz pembesi, neon renkler, saf beyaz
+- **Kış:** saf beyaz, siyah, kraliyet mavisi, zümrüt yeşili, fuşya, kırmızı, lacivert, buz grisi, mor, gümüş — *kaçın:* bej, turuncu, hardal
+
+Sonuç kaydedilince **tek** Gemini çağrısı (`color-explanation`) 2–4 cümlelik kişisel açıklama yazar ve `profiles.color_explanation` içine kaydedilir.
+
+## 6. Edge Function sözleşmeleri
+
+Tüm fonksiyonlar:
+- Kullanıcının oturum token'ını (`Authorization` başlığı) doğrular; yoksa `401`.
+- Hataları `{ error: { code, message } }` biçiminde döner. `message` Türkçe ve kullanıcıya gösterilebilir olur.
+- Gemini `429` (limit) → `code: "RATE_LIMIT"`, mesaj: "Şu an çok yoğunuz, bir dakika sonra tekrar dener misin?"
+- **Görsel içeriği veya kişisel veriyi loglamaz.**
+
+### `tag-item`
+- **Girdi:** `{ imageBase64: string }` (tarayıcıda küçültülmüş JPEG)
+- **İş:** Gemini'ye fotoğraf + JSON şeması gönder.
+- **Çıktı:** `{ category, color_name, color_hex, pattern, seasons, description }`
+- **Hiçbir şey kaydetmez.** Kayıt, kullanıcı etiketleri onayladıktan sonra tarayıcıdan yapılır (Storage'a yükle + `wardrobe_items` insert).
+
+### `color-explanation`
+- **Girdi:** `{ season, warmth, depth }`
+- **Çıktı:** `{ explanation: string }`
+
+### `suggest-outfit`
+- **Girdi:**
+  ```ts
+  {
+    startItem?: { imageBase64: string } | { wardrobeItemId: string };
+    occasion?: 'work' | 'school' | 'casual' | 'event' | 'sport' | 'date';
+    useWeather: boolean;
+  }
+  ```
+- **İş:**
+  1. Profili oku (cinsiyet, mevsim, şehir koordinatı) — kullanıcının token'ı ile, RLS altında.
+  2. Gardırop parçalarını **sadece metin etiketleri** olarak oku (fotoğraf gönderilmez).
+  3. `useWeather` ise Open-Meteo'dan anlık durumu + günün min/max değerlerini al, kısa metne çevir.
+  4. Başlangıç parçası fotoğrafsa: fotoğraf Gemini'ye gider ama **hiçbir yere kaydedilmez**.
+  5. Gemini'ye yapılandırılmış JSON şeması ile tek istek.
+  6. Dönen `wardrobe_item_id` değerlerini doğrula: gerçekten bu kullanıcının listesinde yoksa o parçayı genel öneriye çevir.
+- **Çıktı:**
+  ```ts
+  {
+    title: string;                       // "Ofiste Rahat Şıklık"
+    context: { city?: string; tempC?: number; condition?: string; occasion?: string };
+    pieces: Array<{
+      slot: 'top' | 'bottom' | 'dress' | 'shoes' | 'outerwear' | 'accessory';
+      source: 'start' | 'wardrobe' | 'generic';
+      wardrobe_item_id?: string;
+      name: string;                      // "Taba loafer"
+      color_name: string;
+      color_hex: string;
+    }>;
+    reason: string;                      // 1–3 cümle, paletle bağlantı
+    weather_note?: string;
+  }
+  ```
+- **İstem (prompt) kuralları:** Türkçe yanıt; cinsiyet `unspecified` ise unisex öneri; paletteki renkleri tercih et, kaçınılacak renkleri önerme; gardıropta uygun parça varsa önce onu kullan; marka/ürün/link önerme.
+
+### `delete-account`
+- **İş:** `service_role` ile → kullanıcının `wardrobe/{user_id}/` klasöründeki tüm dosyaları sil → `auth.admin.deleteUser(id)` (tablolar CASCADE ile silinir).
+- **Çıktı:** `{ ok: true }` → tarayıcı oturumu kapatır, giriş sayfasına yönlendirir.
+
+## 7. Fotoğraf işleme (tarayıcıda)
+`src/lib/imageResize.ts`:
+- Uzun kenar en fazla **1024px**, JPEG kalite **0.8** → hedef ~200 KB.
+- Canvas'a çizip yeniden kodlamak **EXIF meta verisini (GPS dahil) siler**. Bu, KVKK önlemlerinden biridir.
+- Kabul edilen türler: JPEG, PNG, WebP, HEIC desteklenmezse anlaşılır bir hata.
+- Maksimum orijinal dosya boyutu: 15 MB.
+
+## 8. Hava durumu
+- Şehir arama: `https://geocoding-api.open-meteo.com/v1/search?name={q}&count=5&language=tr`
+- Tahmin: `https://api.open-meteo.com/v1/forecast?latitude=..&longitude=..&current=temperature_2m,precipitation,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1`
+- `weather_code` → Türkçe metin eşlemesi (`_shared/weather.ts`): açık, parçalı bulutlu, yağmurlu, karlı...
+
+## 9. AI çağrı bütçesi (ücretsiz limit için)
+| Olay | Gemini isteği |
+|---|---|
+| Renk analizi tamamlandı | 1 |
+| Gardıroba parça eklendi | 1 |
+| "Öner" butonuna basıldı | 1 |
+| Diğer her şey | 0 |
+
+- "Öner" butonu istek sürerken pasif olur (çift tıklama = çift istek olmasın).
+- Sohbet tarzı renk analizi soruları AI kullanmaz (sabit sorular).
+
+## 10. Ortam değişkenleri
+| Ad | Nerede | Gizli mi? |
+|---|---|---|
+| `VITE_SUPABASE_URL` | `.env.local` + Netlify | Hayır |
+| `VITE_SUPABASE_ANON_KEY` | `.env.local` + Netlify | Hayır (RLS korur) |
+| `GEMINI_API_KEY` | Supabase secrets | **EVET** |
+| `GEMINI_MODEL` | Supabase secrets | Hayır |
+| `SUPABASE_SERVICE_ROLE_KEY` | Edge Functions'a otomatik gelir | **EVET** |
+
+`.env*` dosyaları `.gitignore` içindedir; asla commit edilmez.
+
+## 11. Geliştirme ortamı
+- Node.js 24 (kurulu), npm, Git (kurulu), VS Code önerilir.
+- Geliştirme **doğrudan bulut Supabase projesine** karşı yapılır (yerel Supabase için gereken Docker kurulumundan kaçınmak için).
+- Edge Function'lar Supabase CLI ile deploy edilir; Docker gerektirmeyen yöntem kurulum sırasında doğrulanacak.
+- Komutlar (proje oluşturulduktan sonra güncellenecek):
+  - `npm run dev` — geliştirme sunucusu
+  - `npm run build` — üretim derlemesi
+  - `npm test` — Vitest

@@ -1,0 +1,49 @@
+# MEMORY — Proje Hafızası
+
+> Kararlar, gerekçeleri, ilerleme ve öğrenilenler. Yeni oturuma başlarken buraya bakılır.
+> **Kural:** Bir karar değişirse eski satırı silme; üstünü çiz (~~...~~) ve yeni satır ekle.
+
+## Karar kaydı
+
+| # | Tarih | Karar | Neden |
+|---|---|---|---|
+| 1 | 2026-10-12 | **Sıfır maliyet:** tüm servisler ücretsiz | Staj bütçesi yok |
+| 2 | 2026-10-12 | React + Vite + **TypeScript** | React öğrenmek istiyor; Next.js'in ek kavramları yerine sade SPA; TS isteği geliştiriciden |
+| 3 | 2026-10-12 | Supabase (Frankfurt): Postgres + Auth + Storage + Edge Functions | SQL bilgisi doğrudan kullanılır; tek panel; ücretsiz |
+| 4 | 2026-10-12 | AI: **Gemini ücretsiz katmanı** (Claude/OpenAI ücretli olduğu için elendi) | Görsel anlama + Türkçe + ücretsiz. Tüm çağrılar `_shared/gemini.ts`'te, sağlayıcı değişebilir |
+| 5 | 2026-10-12 | Hava: Open-Meteo | Anahtarsız, ücretsiz |
+| 6 | 2026-10-12 | Renk analizi **sadece sorularla**, selfie yok | KVKK: yüz verisi işlememek |
+| 7 | 2026-10-12 | Renk analizi **karma**: sabit sorular + kurallı puanlama (4 mevsim) + 1 AI açıklaması | Tutarlı sonuç, AI limitini korur |
+| 8 | 2026-10-12 | Giriş: e-posta + şifre; Google girişi "zaman kalırsa" | Tek akış, öğrenmesi kolay |
+| 9 | 2026-10-12 | Sadece 18+ (kayıtta onay kutusu) | Reşit olmayan verisi ek yükümlülük getirir |
+| 10 | 2026-10-12 | Cinsiyet: Kadın / Erkek / Belirtmek istemiyorum | Veri minimizasyonu; 3. seçenek → unisex öneri |
+| 11 | 2026-10-12 | Cinsiyet sadece AI önerisi + gardırop kategorilerini etkiler; renk soruları herkese aynı | Basit kod |
+| 12 | 2026-10-12 | Kombin önerisi **karma**: önce gardırop, yoksa genel parça. Önce genel, sonra eşleştirme yapılacak | Kişisel ama boş gardıropta da çalışır |
+| 13 | 2026-10-12 | Gardırop parçası yüklenirken **1 kez** AI etiketler; kombinde sadece metin etiket gider | AI limitini ve veri aktarımını azaltır |
+| 14 | 2026-10-12 | Ortam + hava + fotoğraf **tek "Kombin oluştur" ekranı** | Tek ekran, tek AI çağrısı, tek kart |
+| 15 | 2026-10-12 | Konum: profilde **şehir seçimi**, tarayıcı konumu yok | KVKK: kesin konum toplamamak |
+| 16 | 2026-10-12 | Kombin kartları **kaydedilmez** | En basit, en az veri |
+| 17 | 2026-10-12 | MVP sadece **demo** kullanıcıları için | Herkese açık yayın hukuki inceleme gerektirir |
+| 18 | 2026-10-12 | 10 maddelik KVKK paketi kabul edildi | Bkz. `.claude/rules/kvkk-privacy.md` |
+| 19 | 2026-10-12 | Gardırop limiti **50** (tek sabit) | 40 istendi, depolama rahat; asıl sınır Gemini günlük limiti |
+| 20 | 2026-10-12 | Sadece Türkçe, mobil öncelikli web sitesi | Hedef kullanıcı + fotoğraf telefondan çekilir |
+| 21 | 2026-10-12 | Yayın: Netlify | Ücretsiz; Vercel Hobby ticari olmayan kullanım içindir |
+| 22 | 2026-10-12 | Geliştirme doğrudan bulut Supabase'e karşı | Windows'ta Docker kurulumundan kaçınmak |
+
+## Açık sorular
+- Teslim tarihi kesin değil: 16 mi 23 Kasım haftası mı? (Plan ikisine de uyuyor.)
+- Gemini'nin güncel ücretsiz modeli ve limitleri → Hafta 3 başında kontrol edilecek.
+- Supabase CLI ile Edge Function'ları Docker olmadan deploy etme → Hafta 3'te doğrulanacak.
+
+## İlerleme
+- **2026-10-12:** Planlama bitti. Doküman dosyaları ve `.claude/rules` oluşturuldu, yerel git deposu başlatıldı. Sıradaki adım: Hafta 1 kurulumu.
+
+## Öğrenilen React / TS kavramları
+> Bir kavram ilk kez kullanıldığında buraya 1 satırlık tanımıyla eklenir. Tekrar sormadan önce buraya bak.
+
+| Kavram | Kısaca | İlk kullanıldığı yer |
+|---|---|---|
+| — | — | — |
+
+## Dikkat / öğrenilen dersler
+- Supabase ücretsiz projesi 1 hafta kullanılmazsa duraklar → demo öncesi kontrol.

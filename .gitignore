@@ -1,0 +1,22 @@
+# Bağımlılıklar ve derleme çıktıları
+node_modules/
+dist/
+
+# Ortam değişkenleri — ASLA commit etme
+.env
+.env.*
+!.env.example
+
+# Supabase yerel dosyaları
+supabase/.temp/
+supabase/.branches/
+
+# Claude Code kişisel ayarları
+.claude/settings.local.json
+
+# Editör / işletim sistemi
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+*.log
