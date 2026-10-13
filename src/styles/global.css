@@ -1,0 +1,78 @@
+/* Tüm sitede geçerli stiller. Renkler ve boşluklar DESIGN.md'den gelir.
+   Component'ler sabit renk kodu yazmak yerine bu değişkenleri kullanır. */
+
+:root {
+  /* Renkler */
+  --color-bg: #faf8f5;        /* kırık beyaz arka plan */
+  --color-text: #2b2b2b;      /* koyu antrasit metin */
+  --color-text-muted: #6e6a65; /* ikincil, soluk metin */
+  --color-accent: #c8664b;    /* terrakota — butonlar */
+  --color-accent-hover: #b0553c;
+  --color-secondary: #ede6dd; /* açık bej — kartlar, chip'ler */
+  --color-border: #ddd5ca;
+  --color-error: #b3261e;
+
+  /* Boşluklar (8px katları) */
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+
+  /* Diğer */
+  --radius: 12px;
+  --font: system-ui, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Kutuların genişliğine padding ve border'ı da dahil et (hesaplamayı kolaylaştırır) */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  margin: 0 0 var(--space-2);
+}
+
+p {
+  margin: 0 0 var(--space-2);
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* Butonlar, inputlar sayfanın yazı tipini kullansın */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+/* Sayfa içeriği: mobilde tam genişlik, geniş ekranda ortada sınırlı */
+#root {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: var(--space-2);
+  min-height: 100svh;
+}
+
+@media (min-width: 768px) {
+  #root {
+    padding: var(--space-4);
+  }
+}
