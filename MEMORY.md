@@ -34,6 +34,7 @@
 ## Açık sorular
 - Teslim tarihi kesin değil: 16 mi 23 Kasım haftası mı? (Plan ikisine de uyuyor.)
 - Gemini'nin güncel ücretsiz modeli ve limitleri → Hafta 3 başında kontrol edilecek.
+- Gemini anahtarı `AQ...` ile başlıyor (beklenen `AIza...` değil — Google biçimi değiştirmiş olabilir). AI Studio otomatik oluşturdu. İlk gerçek çağrıda (Hafta 3, `color-explanation`) çalıştığı doğrulanacak; çalışmazsa AI Studio → API keys tablosundan doğru anahtar alınıp Supabase secret güncellenecek.
 - Supabase CLI ile Edge Function'ları Docker olmadan deploy etme → Hafta 3'te doğrulanacak.
 
 ## İlerleme
@@ -45,6 +46,10 @@
 - **2026-10-13:** `react-router` 8.4 kuruldu (import'lar `'react-router'`'dan; v7 ile aynı BrowserRouter/Routes/Route/NavLink/Navigate API'si). `src/pages/` altında 8 sayfa + 404 iskeleti; `App.tsx` route tablosu + geçici menü; deneme paleti ColorAnalysisPage'e taşındı. Build hatasız. Nilay 5 maddelik tarayıcı kontrolünü yaptı, hepsi çalıştı. Commit `de43b65`. Sıradaki: mobil alt menü stili.
 - **2026-10-13:** `src/components/NavBar.tsx` + `.module.css`: telefonda altta sabit, ≥768px'te üstte; aktif sayfa vurgusu. Menüde sadece Kombin/Gardırop/Profil (DESIGN.md). `global.css`'e mobil alt boşluk. Build hatasız. Commit `88fda63`. Sıradaki: GitHub'a yükleme.
 - **2026-10-13:** GitHub'a yüklendi: private depo `github.com/nilaysnpli/MyStyleTone`, `origin` → `main` takipte. Artık commit sonrası `git push` yeterli. Sıradaki: Netlify (SPA yönlendirmesi için `public/_redirects` gerekecek).
+- **2026-10-13:** `_redirects` yerine `netlify.toml` (build komutu, `dist`, NODE_VERSION 24, SPA redirect) — commit `46c55ab`, push edildi. Nilay Netlify'a GitHub ile kaydoluyordu (isim/takım adı ekranında ara verdi). Sıradaki: Netlify'da Import from GitHub (sadece MyStyleTone deposu, Free plan) → Deploy → canlı linki test et (/kombin doğrudan açılıyor mu?).
+- **2026-10-13:** Netlify yayında: **https://mystyletone.netlify.app** (GitHub'dan otomatik deploy, sadece MyStyleTone deposuna izin). Netlify projeleri "Private" başlıyor (401) → "Make public" yapıldı. `/`, `/kombin`, `/gardirop`, `/abc` hepsi 200 + index.html; JS/CSS yükleniyor. Artık her `git push` siteyi otomatik günceller. Sıradaki: Supabase projesi (Frankfurt) + Gemini API anahtarı.
+- **2026-10-13:** Supabase projesi açıldı (ref `ngkevnuilodxcnwsqmfo`, bölge Frankfurt — Nilay teyit etti). Yeni anahtar sistemi: tarayıcıda `sb_publishable_...` → değişken adı `VITE_SUPABASE_PUBLISHABLE_KEY` (TRD güncellendi). `.env.local` (git dışı, doğrulandı) + `.env.example` (git'e girer). Auth ayarları: e-posta girişi açık, e-posta doğrulama zorunlu (autoconfirm kapalı). Netlify'a env değişkenleri 2. haftada Supabase kodu yazılınca eklenecek. Sıradaki: Gemini API anahtarı (sadece Supabase secrets'a).
+- **2026-10-13:** Gemini anahtarı Supabase → Edge Functions → Secrets'a `GEMINI_API_KEY` olarak kaydedildi (değer Claude'a hiç gösterilmedi). **Hafta 1 tamamlandı.** Sıradaki: Hafta 2 — `profiles` tablosu + RLS, kayıt/giriş.
 
 ## Öğrenilen React / TS kavramları
 > Bir kavram ilk kez kullanıldığında buraya 1 satırlık tanımıyla eklenir. Tekrar sormadan önce buraya bak.
@@ -65,3 +70,5 @@
 
 ## Dikkat / öğrenilen dersler
 - Supabase ücretsiz projesi 1 hafta kullanılmazsa duraklar → demo öncesi kontrol.
+- Netlify'da AI agent, "Upgrade to protect" (Pro) gibi ücretli/gereksiz özellikler var → kullanmıyoruz.
+- `!` ile komut çalıştırırken `!` mesajın en başında olmalı (önünde boş satır olursa komut çalışmaz).

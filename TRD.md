@@ -42,7 +42,7 @@
           └── delete-account     → Storage + Auth admin (hepsini sil)
 ```
 
-**Kural:** Gemini anahtarı ve Supabase `service_role` anahtarı **sadece** Edge Function ortam değişkenlerinde (secrets) bulunur. Tarayıcıda sadece `VITE_SUPABASE_URL` ve `VITE_SUPABASE_ANON_KEY` olur (bunlar herkese açık olabilir, güvenliği RLS sağlar).
+**Kural:** Gemini anahtarı ve Supabase `service_role` anahtarı **sadece** Edge Function ortam değişkenlerinde (secrets) bulunur. Tarayıcıda sadece `VITE_SUPABASE_URL` ve `VITE_SUPABASE_PUBLISHABLE_KEY` (`sb_publishable_...`, eski adıyla anon key) olur (bunlar herkese açık olabilir, güvenliği RLS sağlar).
 
 ## 3. Klasör yapısı
 
@@ -242,7 +242,7 @@ Tüm fonksiyonlar:
 | Ad | Nerede | Gizli mi? |
 |---|---|---|
 | `VITE_SUPABASE_URL` | `.env.local` + Netlify | Hayır |
-| `VITE_SUPABASE_ANON_KEY` | `.env.local` + Netlify | Hayır (RLS korur) |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | `.env.local` + Netlify | Hayır (RLS korur) |
 | `GEMINI_API_KEY` | Supabase secrets | **EVET** |
 | `GEMINI_MODEL` | Supabase secrets | Hayır |
 | `SUPABASE_SERVICE_ROLE_KEY` | Edge Functions'a otomatik gelir | **EVET** |

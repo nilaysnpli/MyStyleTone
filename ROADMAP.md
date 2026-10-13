@@ -16,9 +16,9 @@ Hedef: Boş sayfalar arasında gezilebilen, internette yayında olan bir site.
 - ☑ `global.css`: renk değişkenleri, temel yazı ve boşluklar; mobil alt menü
 - ☑ İlk git commit'i (birlikte, adım adım)
 - ☑ GitHub'a yükle (birlikte) — private depo
-- ☐ Netlify'a bağla → canlı link
-- ☐ Supabase hesabı aç, **Frankfurt** bölgesinde proje oluştur
-- ☐ Google AI Studio'dan Gemini API anahtarı al (sadece Supabase secrets'a koyulacak!)
+- ☑ Netlify'a bağla → canlı link: https://mystyletone.netlify.app
+- ☑ Supabase hesabı aç, **Frankfurt** bölgesinde proje oluştur (`.env.local` + `.env.example`)
+- ☑ Google AI Studio'dan Gemini API anahtarı al (sadece Supabase secrets'a koyulacak!)
 
 ## Hafta 2 — 19–25 Ekim · Hesap, profil, renk analizi soruları
 Hedef: Kayıt olup soruları cevaplayabilen ve mevsimini gören kullanıcı.
