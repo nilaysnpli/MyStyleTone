@@ -39,7 +39,8 @@
 - **2026-10-12:** Planlama bitti. Doküman dosyaları ve `.claude/rules` oluşturuldu, yerel git deposu başlatıldı. Sıradaki adım: Hafta 1 kurulumu.
 - **2026-10-12:** Git kimliği ayarlandı (Nilay). İlk commit `d57447f` — planlama dokümanları. Henüz GitHub'a yüklenmedi.
 - **2026-10-13:** Vite 8 + React 19 + TypeScript iskeleti kuruldu (`npm install` tamam, `npm run dev` → http://localhost:5173 çalıştı). Vite örnek sayfası hâlâ duruyor. **Commit edilmedi.** Sıradaki adım: örnek içeriği temizle (App.css, assets, logolar) → `global.css` renk değişkenleri → ilk component `ColorSwatch` (component + props anlatımı).
-- **2026-10-13:** Vite örnek içeriği temizlendi (App.css, index.css, assets/, public/icons.svg silindi). `src/styles/global.css` DESIGN.md renk/boşluk değişkenleriyle yazıldı; `App.tsx` sade karşılama sayfası. `npm run build` hatasız. **Commit edilmedi.** Sıradaki: commit → `ColorSwatch` component'i (props).
+- **2026-10-13:** Vite örnek içeriği temizlendi (App.css, index.css, assets/, public/icons.svg silindi). `src/styles/global.css` DESIGN.md renk/boşluk değişkenleriyle yazıldı; `App.tsx` sade karşılama sayfası. `npm run build` hatasız. Commit `9c53e9a` — Nilay komutları kendisi yazdı (status → add → commit). Sıradaki: `ColorSwatch` component'i (props).
+- **2026-10-13:** `src/components/ColorSwatch.tsx` + `.module.css` yazıldı; `App.tsx`'te 3 deneme kutucuğu (geçici). Build hatasız. Commit edilmedi.
 
 ## Öğrenilen React / TS kavramları
 > Bir kavram ilk kez kullanıldığında buraya 1 satırlık tanımıyla eklenir. Tekrar sormadan önce buraya bak.
@@ -48,6 +49,10 @@
 |---|---|---|
 | Component | Kendi HTML etiketini yazmak gibi; büyük harfle başlayan, ekrana ne çizileceğini döndüren fonksiyon | `src/App.tsx` |
 | JSX | JavaScript içinde HTML'e benzeyen yazım; `class` yerine `className` | `src/App.tsx` |
+| Props | Component'e dışarıdan verilen ayarlar (HTML'deki `src`, `alt` gibi) | `src/components/ColorSwatch.tsx` |
+| `type` (TS) | Bir nesnenin hangi alanları ve türleri olacağını tanımlar; yanlış kullanımı derlemede yakalar | `ColorSwatchProps` |
+| CSS Modules | `X.module.css` içindeki sınıflar sadece o component'e özel; `styles.sinifAdi` ile kullanılır | `ColorSwatch.module.css` |
+| `{ }` JSX içinde | JavaScript değeri yazmak için kapı: `{name}`, `style={{ ... }}` | `ColorSwatch.tsx` |
 
 ## Dikkat / öğrenilen dersler
 - Supabase ücretsiz projesi 1 hafta kullanılmazsa duraklar → demo öncesi kontrol.
