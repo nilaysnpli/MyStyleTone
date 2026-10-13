@@ -40,7 +40,8 @@
 - **2026-10-12:** Git kimliği ayarlandı (Nilay). İlk commit `d57447f` — planlama dokümanları. Henüz GitHub'a yüklenmedi.
 - **2026-10-13:** Vite 8 + React 19 + TypeScript iskeleti kuruldu (`npm install` tamam, `npm run dev` → http://localhost:5173 çalıştı). Vite örnek sayfası hâlâ duruyor. **Commit edilmedi.** Sıradaki adım: örnek içeriği temizle (App.css, assets, logolar) → `global.css` renk değişkenleri → ilk component `ColorSwatch` (component + props anlatımı).
 - **2026-10-13:** Vite örnek içeriği temizlendi (App.css, index.css, assets/, public/icons.svg silindi). `src/styles/global.css` DESIGN.md renk/boşluk değişkenleriyle yazıldı; `App.tsx` sade karşılama sayfası. `npm run build` hatasız. Commit `9c53e9a` — Nilay komutları kendisi yazdı (status → add → commit). Sıradaki: `ColorSwatch` component'i (props).
-- **2026-10-13:** `src/components/ColorSwatch.tsx` + `.module.css` yazıldı; `App.tsx`'te 3 deneme kutucuğu (geçici). Build hatasız. Commit edilmedi.
+- **2026-10-13:** `src/components/ColorSwatch.tsx` + `.module.css` yazıldı; `App.tsx`'te deneme kutucukları (geçici; Nilay 4. kutucuğu kendisi ekledi). Build hatasız. Commit `a3f6d32`. Sıradaki: React Router ile sayfa iskeletleri.
+- **2026-10-13:** `react-router` 8.4 kuruldu (import'lar `'react-router'`'dan; v7 ile aynı BrowserRouter/Routes/Route/NavLink/Navigate API'si). `src/pages/` altında 8 sayfa + 404 iskeleti; `App.tsx` route tablosu + geçici menü; deneme paleti ColorAnalysisPage'e taşındı. Build hatasız. Commit edilmedi. Sıradaki: mobil alt menü stili.
 
 ## Öğrenilen React / TS kavramları
 > Bir kavram ilk kez kullanıldığında buraya 1 satırlık tanımıyla eklenir. Tekrar sormadan önce buraya bak.
@@ -52,6 +53,8 @@
 | Props | Component'e dışarıdan verilen ayarlar (HTML'deki `src`, `alt` gibi) | `src/components/ColorSwatch.tsx` |
 | `type` (TS) | Bir nesnenin hangi alanları ve türleri olacağını tanımlar; yanlış kullanımı derlemede yakalar | `ColorSwatchProps` |
 | CSS Modules | `X.module.css` içindeki sınıflar sadece o component'e özel; `styles.sinifAdi` ile kullanılır | `ColorSwatch.module.css` |
+| Routing (React Router 8) | Adres → sayfa tablosu: `<Routes>` içinde `<Route path element>`; `<BrowserRouter>` main.tsx'te sarar | `src/App.tsx` |
+| `NavLink` / `Link` | `<a>` yerine; sayfayı yeniden yüklemeden adres değiştirir. NavLink aktif sayfayı bilir | `src/App.tsx` |
 | `{ }` JSX içinde | JavaScript değeri yazmak için kapı: `{name}`, `style={{ ... }}` | `ColorSwatch.tsx` |
 
 ## Dikkat / öğrenilen dersler

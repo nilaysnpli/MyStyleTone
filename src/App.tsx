@@ -1,19 +1,43 @@
-import ColorSwatch from './components/ColorSwatch'
+import { Routes, Route, Navigate, NavLink } from 'react-router'
+import LoginPage from './pages/LoginPage'
+import SignupPage from './pages/SignupPage'
+import PrivacyPage from './pages/PrivacyPage'
+import OnboardingPage from './pages/OnboardingPage'
+import ColorAnalysisPage from './pages/ColorAnalysisPage'
+import OutfitPage from './pages/OutfitPage'
+import WardrobePage from './pages/WardrobePage'
+import ProfilePage from './pages/ProfilePage'
+import NotFoundPage from './pages/NotFoundPage'
 
 function App() {
   return (
-    <main>
-      <h1>MyStyleTone</h1>
-      <p>Sana yakışan renkleri keşfet, kombinini birlikte oluşturalım.</p>
+    <>
+      {/* Geçici menü — mobil alt menü tasarımı sonraki adımda */}
+      <nav style={{ display: 'flex', gap: 'var(--space-2)', marginBottom: 'var(--space-3)' }}>
+        <NavLink to="/kombin">Kombin</NavLink>
+        <NavLink to="/gardirop">Gardırop</NavLink>
+        <NavLink to="/profil">Profil</NavLink>
+        <NavLink to="/renk-analizi">Renk analizi</NavLink>
+      </nav>
 
-      {/* Deneme: aynı component, farklı props → farklı kutucuklar */}
-      <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
-        <ColorSwatch hex="#C9A227" name="Hardal" />
-        <ColorSwatch hex="#B5523B" name="Kiremit" />
-        <ColorSwatch hex="#6B7B3A" name="Zeytin yeşili" />
-        <ColorSwatch hex="#1F2A44" name="Lacivert" />
-      </div>
-    </main>
+      {/* Adres → sayfa tablosu */}
+      <main>
+        <Routes>
+          {/* Ana adres şimdilik kombin sayfasına gider; giriş kontrolü 2. haftada */}
+          <Route path="/" element={<Navigate to="/kombin" replace />} />
+          <Route path="/giris" element={<LoginPage />} />
+          <Route path="/kayit" element={<SignupPage />} />
+          <Route path="/gizlilik" element={<PrivacyPage />} />
+          <Route path="/baslangic" element={<OnboardingPage />} />
+          <Route path="/renk-analizi" element={<ColorAnalysisPage />} />
+          <Route path="/kombin" element={<OutfitPage />} />
+          <Route path="/gardirop" element={<WardrobePage />} />
+          <Route path="/profil" element={<ProfilePage />} />
+          {/* Yukarıdakilerin hiçbiri değilse: 404 */}
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </main>
+    </>
   )
 }
 
