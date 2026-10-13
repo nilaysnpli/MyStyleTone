@@ -29,6 +29,7 @@
 | 20 | 2026-10-12 | Sadece Türkçe, mobil öncelikli web sitesi | Hedef kullanıcı + fotoğraf telefondan çekilir |
 | 21 | 2026-10-12 | Yayın: Netlify | Ücretsiz; Vercel Hobby ticari olmayan kullanım içindir |
 | 22 | 2026-10-12 | Geliştirme doğrudan bulut Supabase'e karşı | Windows'ta Docker kurulumundan kaçınmak |
+| 23 | 2026-10-13 | GitHub deposu **private** | Daha güvenli başlangıç; istenirse sonra public yapılır |
 
 ## Açık sorular
 - Teslim tarihi kesin değil: 16 mi 23 Kasım haftası mı? (Plan ikisine de uyuyor.)
@@ -42,7 +43,8 @@
 - **2026-10-13:** Vite örnek içeriği temizlendi (App.css, index.css, assets/, public/icons.svg silindi). `src/styles/global.css` DESIGN.md renk/boşluk değişkenleriyle yazıldı; `App.tsx` sade karşılama sayfası. `npm run build` hatasız. Commit `9c53e9a` — Nilay komutları kendisi yazdı (status → add → commit). Sıradaki: `ColorSwatch` component'i (props).
 - **2026-10-13:** `src/components/ColorSwatch.tsx` + `.module.css` yazıldı; `App.tsx`'te deneme kutucukları (geçici; Nilay 4. kutucuğu kendisi ekledi). Build hatasız. Commit `a3f6d32`. Sıradaki: React Router ile sayfa iskeletleri.
 - **2026-10-13:** `react-router` 8.4 kuruldu (import'lar `'react-router'`'dan; v7 ile aynı BrowserRouter/Routes/Route/NavLink/Navigate API'si). `src/pages/` altında 8 sayfa + 404 iskeleti; `App.tsx` route tablosu + geçici menü; deneme paleti ColorAnalysisPage'e taşındı. Build hatasız. Nilay 5 maddelik tarayıcı kontrolünü yaptı, hepsi çalıştı. Commit `de43b65`. Sıradaki: mobil alt menü stili.
-- **2026-10-13:** `src/components/NavBar.tsx` + `.module.css`: telefonda altta sabit, ≥768px'te üstte; aktif sayfa vurgusu. Menüde sadece Kombin/Gardırop/Profil (DESIGN.md). `global.css`'e mobil alt boşluk. Build hatasız. Commit edilmedi.
+- **2026-10-13:** `src/components/NavBar.tsx` + `.module.css`: telefonda altta sabit, ≥768px'te üstte; aktif sayfa vurgusu. Menüde sadece Kombin/Gardırop/Profil (DESIGN.md). `global.css`'e mobil alt boşluk. Build hatasız. Commit `88fda63`. Sıradaki: GitHub'a yükleme.
+- **2026-10-13:** GitHub'a yüklendi: private depo `github.com/nilaysnpli/MyStyleTone`, `origin` → `main` takipte. Artık commit sonrası `git push` yeterli. Sıradaki: Netlify (SPA yönlendirmesi için `public/_redirects` gerekecek).
 
 ## Öğrenilen React / TS kavramları
 > Bir kavram ilk kez kullanıldığında buraya 1 satırlık tanımıyla eklenir. Tekrar sormadan önce buraya bak.

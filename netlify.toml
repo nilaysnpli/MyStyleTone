@@ -1,0 +1,16 @@
+# Netlify ayarları — siteyi nasıl derleyip yayınlayacağını söyler
+
+[build]
+  command = "npm run build"   # siteyi derle
+  publish = "dist"            # derlenen dosyaların klasörü
+
+[build.environment]
+  NODE_VERSION = "24"         # bilgisayarımızdaki Node sürümüyle aynı
+
+# Tek sayfalık uygulama (SPA): hangi adres istenirse istensin index.html'i gönder,
+# hangi sayfanın gösterileceğine React Router karar versin.
+# (Böylece /kombin adresi doğrudan açıldığında veya yenilendiğinde 404 olmaz.)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

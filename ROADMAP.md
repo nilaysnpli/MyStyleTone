@@ -15,7 +15,8 @@ Hedef: Boş sayfalar arasında gezilebilen, internette yayında olan bir site.
 - ☑ React Router ile sayfa iskeletleri: Giriş, Kayıt, Gizlilik, Başlangıç, Renk analizi, Kombin, Gardırop, Profil
 - ☑ `global.css`: renk değişkenleri, temel yazı ve boşluklar; mobil alt menü
 - ☑ İlk git commit'i (birlikte, adım adım)
-- ☐ GitHub'a yükle (birlikte) + Netlify'a bağla → canlı link
+- ☑ GitHub'a yükle (birlikte) — private depo
+- ☐ Netlify'a bağla → canlı link
 - ☐ Supabase hesabı aç, **Frankfurt** bölgesinde proje oluştur
 - ☐ Google AI Studio'dan Gemini API anahtarı al (sadece Supabase secrets'a koyulacak!)
 
