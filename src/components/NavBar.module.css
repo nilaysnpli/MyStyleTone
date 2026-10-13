@@ -1,0 +1,85 @@
+/* --- Telefon (varsayılan): ekranın altında sabit menü --- */
+.nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 10; /* sayfa içeriğinin üstünde kalsın */
+  display: flex;
+  justify-content: space-around;
+  background: var(--color-bg);
+  border-top: 1px solid var(--color-border);
+  padding: var(--space-1) 0;
+}
+
+.brand {
+  display: none; /* telefonda logo yazısı yok, yer dar */
+}
+
+.links {
+  display: flex;
+  justify-content: space-around;
+  width: 100%;
+}
+
+.link {
+  display: flex;
+  flex-direction: column; /* simge üstte, yazı altta */
+  align-items: center;
+  gap: 2px;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius);
+  font-size: 13px;
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.icon {
+  font-size: 20px;
+}
+
+/* Şu an açık olan sayfanın bağlantısı */
+.active {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+/* --- Tablet ve masaüstü: menü en üstte, yatay --- */
+@media (min-width: 768px) {
+  .nav {
+    position: static; /* sabitlemeyi kaldır, normal akışta en üstte dursun */
+    justify-content: space-between;
+    align-items: center;
+    border-top: none;
+    border-bottom: 1px solid var(--color-border);
+    padding: 0 0 var(--space-2);
+    margin-bottom: var(--space-4);
+  }
+
+  .brand {
+    display: block;
+    font-weight: 700;
+    font-size: 20px;
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .links {
+    width: auto;
+    gap: var(--space-1);
+  }
+
+  .link {
+    flex-direction: row; /* simge ve yazı yan yana */
+    gap: var(--space-1);
+    font-size: 16px;
+  }
+
+  .icon {
+    font-size: 16px;
+  }
+
+  .active {
+    background: var(--color-secondary);
+  }
+}

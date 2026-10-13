@@ -41,7 +41,8 @@
 - **2026-10-13:** Vite 8 + React 19 + TypeScript iskeleti kuruldu (`npm install` tamam, `npm run dev` → http://localhost:5173 çalıştı). Vite örnek sayfası hâlâ duruyor. **Commit edilmedi.** Sıradaki adım: örnek içeriği temizle (App.css, assets, logolar) → `global.css` renk değişkenleri → ilk component `ColorSwatch` (component + props anlatımı).
 - **2026-10-13:** Vite örnek içeriği temizlendi (App.css, index.css, assets/, public/icons.svg silindi). `src/styles/global.css` DESIGN.md renk/boşluk değişkenleriyle yazıldı; `App.tsx` sade karşılama sayfası. `npm run build` hatasız. Commit `9c53e9a` — Nilay komutları kendisi yazdı (status → add → commit). Sıradaki: `ColorSwatch` component'i (props).
 - **2026-10-13:** `src/components/ColorSwatch.tsx` + `.module.css` yazıldı; `App.tsx`'te deneme kutucukları (geçici; Nilay 4. kutucuğu kendisi ekledi). Build hatasız. Commit `a3f6d32`. Sıradaki: React Router ile sayfa iskeletleri.
-- **2026-10-13:** `react-router` 8.4 kuruldu (import'lar `'react-router'`'dan; v7 ile aynı BrowserRouter/Routes/Route/NavLink/Navigate API'si). `src/pages/` altında 8 sayfa + 404 iskeleti; `App.tsx` route tablosu + geçici menü; deneme paleti ColorAnalysisPage'e taşındı. Build hatasız. Commit edilmedi. Sıradaki: mobil alt menü stili.
+- **2026-10-13:** `react-router` 8.4 kuruldu (import'lar `'react-router'`'dan; v7 ile aynı BrowserRouter/Routes/Route/NavLink/Navigate API'si). `src/pages/` altında 8 sayfa + 404 iskeleti; `App.tsx` route tablosu + geçici menü; deneme paleti ColorAnalysisPage'e taşındı. Build hatasız. Nilay 5 maddelik tarayıcı kontrolünü yaptı, hepsi çalıştı. Commit `de43b65`. Sıradaki: mobil alt menü stili.
+- **2026-10-13:** `src/components/NavBar.tsx` + `.module.css`: telefonda altta sabit, ≥768px'te üstte; aktif sayfa vurgusu. Menüde sadece Kombin/Gardırop/Profil (DESIGN.md). `global.css`'e mobil alt boşluk. Build hatasız. Commit edilmedi.
 
 ## Öğrenilen React / TS kavramları
 > Bir kavram ilk kez kullanıldığında buraya 1 satırlık tanımıyla eklenir. Tekrar sormadan önce buraya bak.
@@ -55,6 +56,9 @@
 | CSS Modules | `X.module.css` içindeki sınıflar sadece o component'e özel; `styles.sinifAdi` ile kullanılır | `ColorSwatch.module.css` |
 | Routing (React Router 8) | Adres → sayfa tablosu: `<Routes>` içinde `<Route path element>`; `<BrowserRouter>` main.tsx'te sarar | `src/App.tsx` |
 | `NavLink` / `Link` | `<a>` yerine; sayfayı yeniden yüklemeden adres değiştirir. NavLink aktif sayfayı bilir | `src/App.tsx` |
+| Mobil öncelikli CSS | Önce telefon stili, sonra `@media (min-width: 768px)` içinde sadece değişenler | `NavBar.module.css` |
+| Fonksiyonla `className` | NavLink `className`'e fonksiyon verilir; `{ isActive }` ile aktif sayfa sınıfı seçilir | `NavBar.tsx` → `linkClass` |
+| Template literal | Ters tırnakla metin birleştirme: `` `${a} ${b}` `` | `NavBar.tsx` |
 | `{ }` JSX içinde | JavaScript değeri yazmak için kapı: `{name}`, `style={{ ... }}` | `ColorSwatch.tsx` |
 
 ## Dikkat / öğrenilen dersler

@@ -1,4 +1,5 @@
-import { Routes, Route, Navigate, NavLink } from 'react-router'
+import { Routes, Route, Navigate } from 'react-router'
+import NavBar from './components/NavBar'
 import LoginPage from './pages/LoginPage'
 import SignupPage from './pages/SignupPage'
 import PrivacyPage from './pages/PrivacyPage'
@@ -12,13 +13,7 @@ import NotFoundPage from './pages/NotFoundPage'
 function App() {
   return (
     <>
-      {/* Geçici menü — mobil alt menü tasarımı sonraki adımda */}
-      <nav style={{ display: 'flex', gap: 'var(--space-2)', marginBottom: 'var(--space-3)' }}>
-        <NavLink to="/kombin">Kombin</NavLink>
-        <NavLink to="/gardirop">Gardırop</NavLink>
-        <NavLink to="/profil">Profil</NavLink>
-        <NavLink to="/renk-analizi">Renk analizi</NavLink>
-      </nav>
+      <NavBar />
 
       {/* Adres → sayfa tablosu */}
       <main>

@@ -13,7 +13,7 @@ Hedef: Boş sayfalar arasında gezilebilen, internette yayında olan bir site.
 - ☑ Vite + React + TypeScript projesini oluştur, `npm run dev` ile aç
 - ☑ **React kavramları:** component, JSX, props — basit bir `ColorSwatch` component'i yaz
 - ☑ React Router ile sayfa iskeletleri: Giriş, Kayıt, Gizlilik, Başlangıç, Renk analizi, Kombin, Gardırop, Profil
-- ☐ `global.css`: renk değişkenleri, temel yazı ve boşluklar; mobil alt menü
+- ☑ `global.css`: renk değişkenleri, temel yazı ve boşluklar; mobil alt menü
 - ☑ İlk git commit'i (birlikte, adım adım)
 - ☐ GitHub'a yükle (birlikte) + Netlify'a bağla → canlı link
 - ☐ Supabase hesabı aç, **Frankfurt** bölgesinde proje oluştur
