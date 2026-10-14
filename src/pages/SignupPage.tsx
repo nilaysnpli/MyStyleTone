@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import type { FormEvent } from 'react'
+import type { SubmitEvent } from 'react'
 import { Link } from 'react-router'
+import { supabase } from '../lib/supabaseClient'
 import styles from './SignupPage.module.css'
 
 function SignupPage() {
@@ -10,15 +11,64 @@ function SignupPage() {
   const [isAdult, setIsAdult] = useState(false)
   const [hasReadNotice, setHasReadNotice] = useState(false)
   const [hasTransferConsent, setHasTransferConsent] = useState(false)
-  const [message, setMessage] = useState('')
 
-  // Üç kutu da işaretli değilse buton pasif kalır
-  const canSubmit = isAdult && hasReadNotice && hasTransferConsent
+  // İsteğin üç durumu: yükleniyor / hata / başarılı
+  const [isLoading, setIsLoading] = useState(false)
+  const [errorMessage, setErrorMessage] = useState('')
+  const [isDone, setIsDone] = useState(false)
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  // Üç kutu işaretli değilse veya istek sürüyorsa buton pasif kalır
+  const canSubmit = isAdult && hasReadNotice && hasTransferConsent && !isLoading
+
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault() // tarayıcının sayfayı yenilemesini engeller
-    // Geçici: Supabase bağlantısını bir sonraki adımda ekleyeceğiz
-    setMessage(`Form hazır: ${email} adresiyle kayıt denenecek.`)
+    setIsLoading(true)
+    setErrorMessage('')
+
+    const { error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        // Doğrulama e-postasındaki link bu adrese döner
+        emailRedirectTo: `${window.location.origin}/giris`,
+        // Onaylar trigger'a gider → profiles tablosuna zaman damgası yazılır
+        data: {
+          adult_confirmed: isAdult,
+          privacy_notice_ack: hasReadNotice,
+          transfer_consent: hasTransferConsent,
+        },
+      },
+    })
+
+    setIsLoading(false)
+
+    if (error) {
+      console.error('Kayıt hatası:', error.code, error.message)
+      if (error.code === 'over_email_send_rate_limit') {
+        setErrorMessage('Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.')
+      } else if (error.code === 'weak_password') {
+        setErrorMessage('Şifre çok zayıf. Daha uzun bir şifre dene.')
+      } else {
+        setErrorMessage('Kayıt yapılamadı. Bilgileri kontrol edip tekrar dene.')
+      }
+      return
+    }
+
+    setIsDone(true)
+  }
+
+  // Kayıt başarılıysa formun yerine bu mesaj görünür
+  if (isDone) {
+    return (
+      <section>
+        <h1>E-postanı kontrol et 📬</h1>
+        <p>
+          <strong>{email}</strong> adresine bir doğrulama linki gönderdik. Linke tıkladıktan sonra
+          giriş yapabilirsin.
+        </p>
+        <p>E-posta birkaç dakika içinde gelmezse spam klasörüne bak.</p>
+      </section>
+    )
   }
 
   return (
@@ -78,10 +128,10 @@ function SignupPage() {
         </label>
 
         <button type="submit" className={styles.button} disabled={!canSubmit}>
-          Kayıt ol
+          {isLoading ? 'Kaydediliyor…' : 'Kayıt ol'}
         </button>
 
-        {message && <p className={styles.message}>{message}</p>}
+        {errorMessage && <p className={styles.error}>{errorMessage}</p>}
       </form>
 
       <p>

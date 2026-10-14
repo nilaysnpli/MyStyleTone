@@ -24,7 +24,7 @@ Hedef: Boş sayfalar arasında gezilebilen, internette yayında olan bir site.
 Hedef: Kayıt olup soruları cevaplayabilen ve mevsimini gören kullanıcı.
 - ☑ SQL migration: `profiles` tablosu + RLS
 - ☐ **React kavramları:** state (`useState`), olaylar (onClick/onChange), form kontrolü
-- ☐ Kayıt sayfası: e-posta, şifre, 3 onay kutusu (18+, aydınlatma, yurt dışı aktarım)
+- ☑ Kayıt sayfası: e-posta, şifre, 3 onay kutusu (18+, aydınlatma, yurt dışı aktarım)
 - ☐ Giriş / çıkış, oturum kontrolü, giriş sonrası yönlendirme kuralları
 - ☐ Aydınlatma metni sayfası (taslak — `kvkk-privacy` kuralındaki başlıklarla)
 - ☐ Başlangıç sayfası: cinsiyet + şehir arama (Open-Meteo geocoding) → `profiles`'a kaydet
