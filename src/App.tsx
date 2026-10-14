@@ -1,5 +1,9 @@
+import { useEffect, useState } from 'react'
 import { Routes, Route, Navigate } from 'react-router'
+import type { Session } from '@supabase/supabase-js'
+import { supabase } from './lib/supabaseClient'
 import NavBar from './components/NavBar'
+import RequireAuth from './components/RequireAuth'
 import LoginPage from './pages/LoginPage'
 import SignupPage from './pages/SignupPage'
 import PrivacyPage from './pages/PrivacyPage'
@@ -11,23 +15,48 @@ import ProfilePage from './pages/ProfilePage'
 import NotFoundPage from './pages/NotFoundPage'
 
 function App() {
+  // Oturum: giriş yapılmışsa dolu, yapılmamışsa null
+  const [session, setSession] = useState<Session | null>(null)
+  // İlk kontrol bitene kadar hiçbir sayfa gösterilmez (yanlış yönlendirmeyi önler)
+  const [isCheckingSession, setIsCheckingSession] = useState(true)
+
+  // Uygulama açılınca bir kez çalışır: Supabase'e "oturum değişirse haber ver" der
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((_event, newSession) => {
+      setSession(newSession)
+      setIsCheckingSession(false)
+    })
+
+    // Uygulama kapanırken dinlemeyi bırak
+    return () => data.subscription.unsubscribe()
+  }, [])
+
+  if (isCheckingSession) {
+    return <p>Yükleniyor…</p>
+  }
+
   return (
     <>
-      <NavBar />
+      {/* Menü sadece giriş yapmış kullanıcıya görünür */}
+      {session && <NavBar />}
 
       {/* Adres → sayfa tablosu */}
       <main>
         <Routes>
-          {/* Ana adres şimdilik kombin sayfasına gider; giriş kontrolü 2. haftada */}
-          <Route path="/" element={<Navigate to="/kombin" replace />} />
-          <Route path="/giris" element={<LoginPage />} />
-          <Route path="/kayit" element={<SignupPage />} />
+          <Route path="/" element={<Navigate to={session ? '/kombin' : '/giris'} replace />} />
+
+          {/* Herkese açık sayfalar (giriş yapmışsa giriş/kayıt yerine kombine gider) */}
+          <Route path="/giris" element={session ? <Navigate to="/kombin" replace /> : <LoginPage />} />
+          <Route path="/kayit" element={session ? <Navigate to="/kombin" replace /> : <SignupPage />} />
           <Route path="/gizlilik" element={<PrivacyPage />} />
-          <Route path="/baslangic" element={<OnboardingPage />} />
-          <Route path="/renk-analizi" element={<ColorAnalysisPage />} />
-          <Route path="/kombin" element={<OutfitPage />} />
-          <Route path="/gardirop" element={<WardrobePage />} />
-          <Route path="/profil" element={<ProfilePage />} />
+
+          {/* Sadece giriş yapmış kullanıcının sayfaları */}
+          <Route path="/baslangic" element={<RequireAuth session={session}><OnboardingPage /></RequireAuth>} />
+          <Route path="/renk-analizi" element={<RequireAuth session={session}><ColorAnalysisPage /></RequireAuth>} />
+          <Route path="/kombin" element={<RequireAuth session={session}><OutfitPage /></RequireAuth>} />
+          <Route path="/gardirop" element={<RequireAuth session={session}><WardrobePage /></RequireAuth>} />
+          <Route path="/profil" element={<RequireAuth session={session}><ProfilePage /></RequireAuth>} />
+
           {/* Yukarıdakilerin hiçbiri değilse: 404 */}
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
