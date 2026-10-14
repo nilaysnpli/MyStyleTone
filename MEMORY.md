@@ -50,6 +50,7 @@
 - **2026-10-13:** Netlify yayında: **https://mystyletone.netlify.app** (GitHub'dan otomatik deploy, sadece MyStyleTone deposuna izin). Netlify projeleri "Private" başlıyor (401) → "Make public" yapıldı. `/`, `/kombin`, `/gardirop`, `/abc` hepsi 200 + index.html; JS/CSS yükleniyor. Artık her `git push` siteyi otomatik günceller. Sıradaki: Supabase projesi (Frankfurt) + Gemini API anahtarı.
 - **2026-10-13:** Supabase projesi açıldı (ref `ngkevnuilodxcnwsqmfo`, bölge Frankfurt — Nilay teyit etti). Yeni anahtar sistemi: tarayıcıda `sb_publishable_...` → değişken adı `VITE_SUPABASE_PUBLISHABLE_KEY` (TRD güncellendi). `.env.local` (git dışı, doğrulandı) + `.env.example` (git'e girer). Auth ayarları: e-posta girişi açık, e-posta doğrulama zorunlu (autoconfirm kapalı). Netlify'a env değişkenleri 2. haftada Supabase kodu yazılınca eklenecek. Sıradaki: Gemini API anahtarı (sadece Supabase secrets'a).
 - **2026-10-13:** Gemini anahtarı Supabase → Edge Functions → Secrets'a `GEMINI_API_KEY` olarak kaydedildi (değer Claude'a hiç gösterilmedi). **Hafta 1 tamamlandı.** Sıradaki: Hafta 2 — `profiles` tablosu + RLS, kayıt/giriş.
+- **2026-10-14:** `supabase/migrations/20261014000000_create_profiles.sql` yazıldı (tablo + CHECK + RLS select/update + `on_auth_user_created` trigger'ı onayları `raw_user_meta_data`'dan alır + `updated_at` trigger'ı). TRD §4 RLS satırı güncellendi. Nilay SQL Editor'de çalıştırdı → "Success"; Table Editor'de `profiles` sütunlarıyla görünüyor (boş — beklenen), RLS politikaları var. Sıradaki: commit → `useState` + kayıt formu (ilk kullanıcıda trigger satırı oluşturacak).
 
 ## Öğrenilen React / TS kavramları
 > Bir kavram ilk kez kullanıldığında buraya 1 satırlık tanımıyla eklenir. Tekrar sormadan önce buraya bak.
@@ -66,6 +67,8 @@
 | Mobil öncelikli CSS | Önce telefon stili, sonra `@media (min-width: 768px)` içinde sadece değişenler | `NavBar.module.css` |
 | Fonksiyonla `className` | NavLink `className`'e fonksiyon verilir; `{ isActive }` ile aktif sayfa sınıfı seçilir | `NavBar.tsx` → `linkClass` |
 | Template literal | Ters tırnakla metin birleştirme: `` `${a} ${b}` `` | `NavBar.tsx` |
+| RLS (SQL) | Her sorguya veritabanının eklediği `WHERE id = auth.uid()`; `using` = hangi satırlar, `with check` = değişiklik sonrası kontrol | `create_profiles.sql` |
+| Trigger (SQL) | "Bu olay olunca şu fonksiyonu çalıştır"; yeni kullanıcı → profil satırı | `create_profiles.sql` |
 | `{ }` JSX içinde | JavaScript değeri yazmak için kapı: `{name}`, `style={{ ... }}` | `ColorSwatch.tsx` |
 
 ## Dikkat / öğrenilen dersler

@@ -123,7 +123,7 @@ Aynı sayı frontend'de `WARDROBE_LIMIT = 50` sabiti olarak da kullanılır (`sr
 
 ### RLS (Satır Bazlı Güvenlik)
 - Her iki tabloda RLS **açık**.
-- `profiles`: `id = auth.uid()` olan satırı select/insert/update.
+- `profiles`: `id = auth.uid()` olan satırı select/update. **Insert politikası yok:** satırı `auth.users` üzerindeki `on_auth_user_created` trigger'ı oluşturur. Onaylar `signUp` → `options.data` (`adult_confirmed`, `privacy_notice_ack`, `transfer_consent`) ile gelir; üç onay sütunu NOT NULL olduğu için onaysız kayıt veritabanında reddedilir.
 - `wardrobe_items`: `user_id = auth.uid()` olan satırlarda select/insert/delete (update: etiket düzeltme için).
 
 ## 5. Renk analizi
