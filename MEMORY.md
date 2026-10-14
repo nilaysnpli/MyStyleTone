@@ -54,7 +54,8 @@
 - **2026-10-14:** `supabase/migrations/20261014000000_create_profiles.sql` yazıldı (tablo + CHECK + RLS select/update + `on_auth_user_created` trigger'ı onayları `raw_user_meta_data`'dan alır + `updated_at` trigger'ı). TRD §4 RLS satırı güncellendi. Nilay SQL Editor'de çalıştırdı → "Success"; Table Editor'de `profiles` sütunlarıyla görünüyor (boş — beklenen), RLS politikaları var. Commit `ad642e9`, push edildi.
 - **2026-10-14:** Kayıt formu UI'ı (`SignupPage.tsx` + `.module.css`): 6 state, kontrollü input'lar, 3 işaretsiz onay kutusu, kutular işaretlenmeden buton pasif; submit şimdilik sadece geçici mesaj gösteriyor. Nilay 7 maddelik testi yaptı, hepsi geçti. Commit `469453a`, push edildi. 
 - **2026-10-14:** `@supabase/supabase-js` 2.117 kuruldu; `src/lib/supabaseClient.ts`; `SignupPage` gerçek `signUp` yapıyor (onaylar `options.data`, `emailRedirectTo` = origin + `/giris`, yükleniyor/hata/başarılı durumları; React 19 tiplerinde `FormEvent` yerine `SubmitEvent`). Supabase URL Configuration: Site URL = Netlify, Redirect URLs = localhost:5173/** + netlify/**. Nilay kendi e-postasıyla kayıt oldu → `profiles`'ta trigger satırı oluştu, bilgisayarda doğrulama linki `/giris`'e döndü. Netlify'a `VITE_SUPABASE_URL` + `VITE_SUPABASE_PUBLISHABLE_KEY` eklendi. Commit `ae4a5b7`, push edildi; canlı pakette Supabase adresi doğrulandı. 
-- **2026-10-14:** `LoginPage` (signInWithPassword, Türkçe hata mesajları, başarıda geçici olarak `/kombin`'e `navigate`, "Kayıt ol" linki). Form stili `src/styles/AuthForm.module.css`'e taşındı (iki sayfa ortak). Nilay 3 testi yaptı, geçti. Commit `4fad449`, push edildi. Sıradaki: çıkış → oturum kontrolü + yönlendirme kuralları (giriş yoksa `/giris`) → giriş/kayıt/gizlilik ekranlarında NavBar'ı gizle (Nilay menüde kayıt linki olmadığını sordu).
+- **2026-10-14:** `LoginPage` (signInWithPassword, Türkçe hata mesajları, başarıda geçici olarak `/kombin`'e `navigate`, "Kayıt ol" linki). Form stili `src/styles/AuthForm.module.css`'e taşındı (iki sayfa ortak). Nilay 3 testi yaptı, geçti. Commit `4fad449`, push edildi.
+- **2026-10-14:** Oturum kontrolü: `App.tsx` `session` state + `useEffect`/`onAuthStateChange`, `isCheckingSession` ile "Yükleniyor…"; `RequireAuth` (children) korunan 5 sayfayı sarar; giriş yapmışsa /giris ve /kayit → /kombin; NavBar sadece oturum varken. Nilay 5 testi yaptı (gizli pencere dahil), geçti. Commit `c3a602f`, push edildi. Sıradaki: çıkış → oturum kontrolü + yönlendirme kuralları (giriş yoksa `/giris`) → giriş/kayıt/gizlilik ekranlarında NavBar'ı gizle (Nilay menüde kayıt linki olmadığını sordu).
 
 ## Öğrenilen React / TS kavramları
 > Bir kavram ilk kez kullanıldığında buraya 1 satırlık tanımıyla eklenir. Tekrar sormadan önce buraya bak.
@@ -86,6 +87,7 @@
 | Oturum (session) | Giriş sonrası tarayıcıda saklanan "ziyaretçi kartı"; `onAuthStateChange` değişince haber verir | `App.tsx` |
 | `useState<Tip>` | State'in türünü belirtmek: `useState<Session \| null>(null)` | `App.tsx` |
 | Ternary `a ? b : c` | Kısa if/else: koşul doğruysa b, değilse c | `App.tsx` routes |
+| `onClick` | Butona tıklanınca çalışan olay; form dışı butonlarda `type="button"` | `ProfilePage.tsx` |
 | RLS (SQL) | Her sorguya veritabanının eklediği `WHERE id = auth.uid()`; `using` = hangi satırlar, `with check` = değişiklik sonrası kontrol | `create_profiles.sql` |
 | Trigger (SQL) | "Bu olay olunca şu fonksiyonu çalıştır"; yeni kullanıcı → profil satırı | `create_profiles.sql` |
 | `{ }` JSX içinde | JavaScript değeri yazmak için kapı: `{name}`, `style={{ ... }}` | `ColorSwatch.tsx` |

@@ -1,0 +1,24 @@
+/* İkincil buton: çerçeveli, dolgusuz (ana eylem değil) */
+.signOutButton {
+  padding: 12px 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-text);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.signOutButton:hover:not(:disabled) {
+  background: var(--color-secondary);
+}
+
+.signOutButton:disabled {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+.error {
+  color: var(--color-error);
+  font-size: 14px;
+}
