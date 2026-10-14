@@ -53,7 +53,7 @@
 - **2026-10-13:** Gemini anahtarı Supabase → Edge Functions → Secrets'a `GEMINI_API_KEY` olarak kaydedildi (değer Claude'a hiç gösterilmedi). **Hafta 1 tamamlandı.** Sıradaki: Hafta 2 — `profiles` tablosu + RLS, kayıt/giriş.
 - **2026-10-14:** `supabase/migrations/20261014000000_create_profiles.sql` yazıldı (tablo + CHECK + RLS select/update + `on_auth_user_created` trigger'ı onayları `raw_user_meta_data`'dan alır + `updated_at` trigger'ı). TRD §4 RLS satırı güncellendi. Nilay SQL Editor'de çalıştırdı → "Success"; Table Editor'de `profiles` sütunlarıyla görünüyor (boş — beklenen), RLS politikaları var. Commit `ad642e9`, push edildi.
 - **2026-10-14:** Kayıt formu UI'ı (`SignupPage.tsx` + `.module.css`): 6 state, kontrollü input'lar, 3 işaretsiz onay kutusu, kutular işaretlenmeden buton pasif; submit şimdilik sadece geçici mesaj gösteriyor. Nilay 7 maddelik testi yaptı, hepsi geçti. Commit `469453a`, push edildi. 
-- **2026-10-14:** `@supabase/supabase-js` 2.117 kuruldu; `src/lib/supabaseClient.ts`; `SignupPage` gerçek `signUp` yapıyor (onaylar `options.data`, `emailRedirectTo` = origin + `/giris`, yükleniyor/hata/başarılı durumları; React 19 tiplerinde `FormEvent` yerine `SubmitEvent`). Supabase URL Configuration: Site URL = Netlify, Redirect URLs = localhost:5173/** + netlify/**. Nilay kendi e-postasıyla kayıt oldu → `profiles`'ta trigger satırı oluştu, bilgisayarda doğrulama linki `/giris`'e döndü. **Commit edilmedi.** Sıradaki: Netlify'a `VITE_SUPABASE_URL` + `VITE_SUPABASE_PUBLISHABLE_KEY` ekle → commit + push → giriş/çıkış.
+- **2026-10-14:** `@supabase/supabase-js` 2.117 kuruldu; `src/lib/supabaseClient.ts`; `SignupPage` gerçek `signUp` yapıyor (onaylar `options.data`, `emailRedirectTo` = origin + `/giris`, yükleniyor/hata/başarılı durumları; React 19 tiplerinde `FormEvent` yerine `SubmitEvent`). Supabase URL Configuration: Site URL = Netlify, Redirect URLs = localhost:5173/** + netlify/**. Nilay kendi e-postasıyla kayıt oldu → `profiles`'ta trigger satırı oluştu, bilgisayarda doğrulama linki `/giris`'e döndü. Netlify'a `VITE_SUPABASE_URL` + `VITE_SUPABASE_PUBLISHABLE_KEY` eklendi. Commit `ae4a5b7`, push edildi; canlı pakette Supabase adresi doğrulandı. Sıradaki: giriş sayfası (signInWithPassword + "Hesabın yok mu? Kayıt ol" linki) → çıkış → oturum kontrolü + yönlendirme kuralları (giriş yoksa `/giris`) → giriş/kayıt/gizlilik ekranlarında NavBar'ı gizle (Nilay menüde kayıt linki olmadığını sordu).
 
 ## Öğrenilen React / TS kavramları
 > Bir kavram ilk kez kullanıldığında buraya 1 satırlık tanımıyla eklenir. Tekrar sormadan önce buraya bak.
@@ -79,6 +79,7 @@
 | Üç durum (yükleniyor/hata/başarılı) | Her istek için `isLoading`, `errorMessage`, sonuç state'i; buton istek sürerken pasif | `SignupPage.tsx` |
 | Erken `return` | Component'te `if (isDone) return (...)` → koşula göre tamamen farklı ekran | `SignupPage.tsx` |
 | `import.meta.env` | `.env.local`'deki `VITE_` ile başlayan değişkenleri okur | `supabaseClient.ts` |
+| `useNavigate` | Kod içinden sayfa değiştirmek: `const navigate = useNavigate()` → `navigate('/kombin')`. Link'in tıklamasız hali | `LoginPage.tsx` |
 | RLS (SQL) | Her sorguya veritabanının eklediği `WHERE id = auth.uid()`; `using` = hangi satırlar, `with check` = değişiklik sonrası kontrol | `create_profiles.sql` |
 | Trigger (SQL) | "Bu olay olunca şu fonksiyonu çalıştır"; yeni kullanıcı → profil satırı | `create_profiles.sql` |
 | `{ }` JSX içinde | JavaScript değeri yazmak için kapı: `{name}`, `style={{ ... }}` | `ColorSwatch.tsx` |
@@ -87,4 +88,5 @@
 - Supabase ücretsiz projesi 1 hafta kullanılmazsa duraklar → demo öncesi kontrol.
 - Netlify'da AI agent, "Upgrade to protect" (Pro) gibi ücretli/gereksiz özellikler var → kullanmıyoruz.
 - `localhost` = "bu bilgisayar". Localhost'tan yapılan kaydın doğrulama linki telefonda açılmaz; bilgisayarda tıkla (canlı sitede sorun yok).
+- 2026-10-14: C: diski tamamen doldu (0 MB, yazma hatası). npm önbelleği + Temp silindi → ~1 GB boşaldı. Disk dolarsa npm/git bozulabilir; boş alanı kontrol et.
 - `!` ile komut çalıştırırken `!` mesajın en başında olmalı (önünde boş satır olursa komut çalışmaz).

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { SubmitEvent } from 'react'
 import { Link } from 'react-router'
 import { supabase } from '../lib/supabaseClient'
-import styles from './SignupPage.module.css'
+import styles from '../styles/AuthForm.module.css'
 
 function SignupPage() {
   // Formun hafızası: her alan için bir state
