@@ -68,6 +68,7 @@ Bu renkler `src/styles/global.css` içinde CSS değişkeni olarak tanımlanır (
   - Kaçınılacak renkler: 3–4 kutucuk (soluk görünümde)
   - AI açıklaması (2–4 cümle) — yüklenirken iskelet (skeleton) gösterilir
   - Buton: "Kombinlemek istediğin bir şey var mı? →" (`/kombin`'e gider)
+- **Kayıtlı sonuç:** Daha önce analiz yapıldıysa `/renk-analizi` açılınca sorular yerine doğrudan kayıtlı sonuç (palet) gösterilir; altında "Renk analizini yeniden yap" butonu. Sayfaya Profil'deki "Renk paletim →" bağlantısıyla ulaşılır.
 
 ### 4. Kombin oluştur
 ```
@@ -127,7 +128,7 @@ Bu renkler `src/styles/global.css` içinde CSS değişkeni olarak tanımlanır (
 
 ### 7. Profil
 - Cinsiyet ve şehir değiştirme
-- "Renk analizini yeniden yap"
+- "Renk paletim →" (`/renk-analizi`: kayıtlı sonuç + "Renk analizini yeniden yap")
 - "Aydınlatma metni" bağlantısı
 - "Çıkış yap"
 - **Tehlikeli alan:** "Hesabımı ve tüm verilerimi sil" → onay penceresinde e-postayı yazdırma → kalıcı silme

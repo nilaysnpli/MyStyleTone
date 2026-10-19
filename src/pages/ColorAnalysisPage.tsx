@@ -1,12 +1,17 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { colorQuestions } from '../data/colorQuestions'
 import { scoreColorAnswers } from '../logic/colorScoring'
 import { supabase } from '../lib/supabaseClient'
 import ColorResult from '../components/ColorResult'
-import type { ColorAnswers, ColorQuestion } from '../types'
+import type { ColorAnswers, ColorQuestion, Season } from '../types'
 import styles from './ColorAnalysisPage.module.css'
 
 function ColorAnalysisPage() {
+  // Veritabanındaki kayıtlı sonuç (yoksa null → sorular gösterilir)
+  const [savedSeason, setSavedSeason] = useState<Season | null>(null)
+  const [isLoadingSaved, setIsLoadingSaved] = useState(true)
+  const [loadError, setLoadError] = useState('')
+
   // Cevaplar: soru id → cevap id, ör. { veins: 'green' }
   const [answers, setAnswers] = useState<ColorAnswers>({})
   // Kaçıncı sorudayız (0'dan başlar). Soru sayısına eşitse hepsi cevaplandı.
@@ -15,6 +20,23 @@ function ColorAnalysisPage() {
   // Sonucu kaydetme
   const [isSaving, setIsSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
+
+  // Sayfa açılınca bir kez: daha önce kaydedilmiş bir sonuç var mı?
+  useEffect(() => {
+    async function loadSavedSeason() {
+      const { data: profile, error } = await supabase.from('profiles').select('season').single()
+
+      if (error) {
+        console.error('Kayıtlı renk sonucu okunamadı:', error.code, error.message)
+        setLoadError('Renk analizin yüklenemedi. Sayfayı yenileyip tekrar dene.')
+      } else {
+        setSavedSeason(profile.season)
+      }
+      setIsLoadingSaved(false)
+    }
+
+    loadSavedSeason()
+  }, [])
 
   const isFinished = currentIndex === colorQuestions.length
   // Ekranda balon olarak görünecek, cevaplanmış sorular
@@ -49,7 +71,18 @@ function ColorAnalysisPage() {
     if (error) {
       console.error('Renk sonucu kaydedilemedi:', error.code, error.message)
       setSaveError('Sonucun kaydedilemedi.')
+      return
     }
+
+    // Kaydedildi: artık bu bizim kayıtlı sonucumuz
+    setSavedSeason(result.season)
+  }
+
+  // Testi baştan başlat (kayıtlı sonuç, yeni test kaydedilene kadar veritabanında kalır)
+  function handleRetake() {
+    setSavedSeason(null)
+    setAnswers({})
+    setCurrentIndex(0)
   }
 
   function handleAnswer(optionId: string) {
@@ -69,7 +102,29 @@ function ColorAnalysisPage() {
     setCurrentIndex(currentIndex - 1)
   }
 
-  // Hepsi cevaplandıysa sonucu göster (state değil: cevaplardan her seferinde türetilir)
+  if (isLoadingSaved) {
+    return <p>Yükleniyor…</p>
+  }
+
+  if (loadError) {
+    return <p className={styles.error}>{loadError}</p>
+  }
+
+  // Kayıtlı sonuç varsa: paleti ve "yeniden yap" butonunu göster
+  if (savedSeason) {
+    return (
+      <section>
+        <h1>Renk analizi</h1>
+        <ColorResult season={savedSeason} />
+        <button type="button" className={styles.retakeButton} onClick={handleRetake}>
+          Renk analizini yeniden yap
+        </button>
+      </section>
+    )
+  }
+
+  // Hepsi cevaplandı ama henüz kaydedilmedi (kaydediliyor ya da hata).
+  // Sonuç state değil: cevaplardan her seferinde türetilir.
   if (isFinished) {
     const result = scoreColorAnswers(answers)
     return (

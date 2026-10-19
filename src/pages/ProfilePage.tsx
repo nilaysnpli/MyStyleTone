@@ -25,7 +25,11 @@ function ProfilePage() {
   return (
     <section>
       <h1>Profil</h1>
-      <p>Cinsiyet, şehir, renk analizini yenileme ve hesap silme burada olacak.</p>
+      <p>Cinsiyet, şehir ve hesap silme burada olacak.</p>
+
+      <p>
+        <Link to="/renk-analizi">Renk paletim →</Link>
+      </p>
 
       <p>
         <Link to="/gizlilik">Aydınlatma metni</Link>

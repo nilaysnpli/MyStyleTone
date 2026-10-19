@@ -89,3 +89,23 @@
   font-size: 14px;
   cursor: pointer;
 }
+
+/* İkincil buton: çerçeveli, dolgusuz */
+.retakeButton {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  margin-top: var(--space-2);
+  padding: 14px;
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius);
+  background: none;
+  color: var(--color-accent);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.retakeButton:hover {
+  background: var(--color-secondary);
+}

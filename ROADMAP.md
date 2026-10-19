@@ -61,6 +61,7 @@ Hedef: Tüm MVP özellikleri bitmiş.
 
 ## Hafta 6 — 16–20 Kasım · Cila, test, demo
 - ☐ Hata ve boş durum mesajlarını gözden geçir
+- ☐ Görsel bütünlük turu: logo / site başlığı, tutarlı başlık boyutları ve boşluklar, gerekirse ücretsiz bir Google yazı tipi
 - ☐ 2–3 test kullanıcısıyla deneme; geri bildirimleri düzelt
 - ☐ Demo hesabı + örnek gardırop hazırla (kendi kıyafet fotoğrafların, yüzsüz)
 - ☐ Demo'dan 1 gün önce: Supabase projesi aktif mi? Gemini limiti dolmuş mu?
