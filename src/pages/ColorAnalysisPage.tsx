@@ -1,4 +1,9 @@
 import ColorSwatch from '../components/ColorSwatch'
+import { palettes } from '../data/palettes'
+import type { Season } from '../types'
+
+// Geçici önizlemede mevsimlerin sırası
+const seasonOrder: Season[] = ['spring', 'summer', 'autumn', 'winter']
 
 function ColorAnalysisPage() {
   return (
@@ -6,13 +11,28 @@ function ColorAnalysisPage() {
       <h1>Renk analizi</h1>
       <p>Sorular sohbet görünümünde burada sorulacak.</p>
 
-      {/* Geçici önizleme: sonuç ekranında palet böyle görünecek */}
-      <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
-        <ColorSwatch hex="#C9A227" name="Hardal" />
-        <ColorSwatch hex="#B5523B" name="Kiremit" />
-        <ColorSwatch hex="#6B7B3A" name="Zeytin yeşili" />
-        <ColorSwatch hex="#1F2A44" name="Lacivert" />
-      </div>
+      {/* Geçici önizleme: 4 paletin hepsi (sohbet ekranı gelince kaldırılacak) */}
+      {seasonOrder.map((season) => {
+        const palette = palettes[season]
+        return (
+          <div key={season}>
+            <h2>
+              {palette.name} {palette.emoji}
+            </h2>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-1)' }}>
+              {palette.colors.map((color) => (
+                <ColorSwatch key={color.name} hex={color.hex} name={color.name} />
+              ))}
+            </div>
+            <p>Kaçın:</p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-1)', opacity: 0.5 }}>
+              {palette.avoid.map((color) => (
+                <ColorSwatch key={color.name} hex={color.hex} name={color.name} />
+              ))}
+            </div>
+          </div>
+        )
+      })}
     </section>
   )
 }

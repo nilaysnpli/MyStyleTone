@@ -30,6 +30,8 @@
 | 21 | 2026-10-12 | Yayın: Netlify | Ücretsiz; Vercel Hobby ticari olmayan kullanım içindir |
 | 22 | 2026-10-12 | Geliştirme doğrudan bulut Supabase'e karşı | Windows'ta Docker kurulumundan kaçınmak |
 | 23 | 2026-10-13 | GitHub deposu **private** | Daha güvenli başlangıç; istenirse sonra public yapılır |
+| 24 | 2026-10-19 | Renk beraberliği: derinlik 0 ve saç **kızıl** → açık (TRD §5) | Kural kızılı kapsamıyordu; kızıl saç çoğunlukla açık tenle gelir |
+| 25 | 2026-10-19 | Kontrast sorusu: cevaplara örnek eklendi; "birbirine yakın" → **0** (eskiden açık +1) | Koyu saç + esmer ten de "yakın"dır; açık puanı vermek yanlış sonuç veriyordu |
 
 ## Açık sorular
 - Şehir araması yazılan metni Open-Meteo'ya (İsviçre) gönderiyor (e-posta/id gitmez). Aydınlatma metninde üçüncü taraf olarak anılacak; yurt dışı rıza metnine eklenip eklenmeyeceği aydınlatma sayfası yazılırken Nilay'a sorulacak.
@@ -61,7 +63,10 @@
 - **2026-10-19:** `src/components/HomeRedirect.tsx`: `profiles`'tan `gender, city_name, season` okur → /baslangic, /renk-analizi veya /kombin. `/` (oturum varsa) bu component'i gösterir; /giris ve /kayit oturum varsa `/`'e gider; `LoginPage` artık kendisi `navigate` etmiyor. Build hatasız. Nilay testleri yaptı, geçti. Commit `901f147`, push edildi. Sıradaki: aydınlatma metni sayfası (`/gizlilik`) veya başlangıç sayfası.
 - **2026-10-19:** Başlangıç sayfası 1/3: `src/types.ts` (`Gender`), `OnboardingPage` cinsiyet kartları (`selectedGender` state, `.map` ile 3 buton, `aria-pressed`) + `.module.css`. Build hatasız. Nilay testleri yaptı, geçti (commit edilmedi).
 - **2026-10-19:** Başlangıç 2/3: `src/lib/geocoding.ts` (`searchCities`, Open-Meteo, en fazla 5 sonuç), `types.ts`'e `City`. `OnboardingPage`: yazdıkça arama (`useEffect` + 400 ms `setTimeout`, temizlikte `clearTimeout` + `isCancelled`), en az 2 harf, `searchedQuery` ile 'Sonuç bulunamadı' yanıp sönmez; seçilince 'Seçilen: …'. Build hatasız. Nilay testleri yaptı, geçti (commit edilmedi).
-- **2026-10-19:** Başlangıç 3/3: 'Devam et' butonu (cinsiyet + şehir seçilmeden pasif) → `getSession` ile kullanıcı id'si → `profiles` `.update({ gender, city_name, city_lat, city_lon }).eq('id', userId)` → `/renk-analizi`. Kaydediliyor/hata durumları. Build hatasız. Nilay testleri yaptı, geçti.
+- **2026-10-19:** Başlangıç 3/3: 'Devam et' butonu (cinsiyet + şehir seçilmeden pasif) → `getSession` ile kullanıcı id'si → `profiles` `.update({ gender, city_name, city_lat, city_lon }).eq('id', userId)` → `/renk-analizi`. Kaydediliyor/hata durumları. Build hatasız. Nilay testleri yaptı, geçti. 3 adım tek commit: `03291a9`, push edildi. Sıradaki: renk analizi mantığı (`colorQuestions.ts`, `palettes.ts`, `colorScoring.ts` + Vitest).
+- **2026-10-19:** Renk analizi 1/3: `types.ts`'e `Season`, `ColorAnswerOption`, `ColorQuestion`, `ColorAnswers`; `src/data/colorQuestions.ts` (TRD §5'teki 8 soru, her cevapta `warmth` / `depth` puanı). Tip kontrolü hatasız. Commit edilmedi.
+- **2026-10-19:** Renk analizi 2/3: kontrast sorusu güncellendi (#25). `vitest` 5.0.5 kuruldu (dev), `npm test` = `vitest run`. `src/logic/colorScoring.ts` (`scoreColorAnswers` → `{ season, warmth, depth }`, beraberlik kuralları) + `colorScoring.test.ts` (8 test, hepsi geçti). Build + lint hatasız. Nilay testleri çalıştırdı, geçti.
+- **2026-10-19:** Renk analizi 3/3: `types.ts`'e `PaletteColor`, `SeasonPalette`; `src/data/palettes.ts` (`Record<Season, SeasonPalette>`: ad, emoji 🌸🌊🍂❄️, 10 renk + 3 kaçın; adlar TRD §5, hex'ler yaklaşık). `ColorAnalysisPage`'de geçici önizleme: 4 paletin hepsi (sohbet ekranı gelince kaldırılacak). Build + 8 test + lint hatasız. Nilay renkleri kontrol etti, tamam.
 
 ## Öğrenilen React / TS kavramları
 > Bir kavram ilk kez kullanıldığında buraya 1 satırlık tanımıyla eklenir. Tekrar sormadan önce buraya bak.
@@ -103,6 +108,10 @@
 | Bekletme (debounce) | `useEffect` içinde `setTimeout`; metin tekrar değişirse temizlik fonksiyonu `clearTimeout` ile eski aramayı iptal eder. Her harfte değil, yazma bitince 1 istek | `OnboardingPage.tsx` |
 | `try / catch / finally` | `try` dene, hata çıkarsa `catch` yakala, her durumda `finally` çalışır | `OnboardingPage.tsx` |
 | Supabase'e yazma | `.from('profiles').update({ sütun: değer }).eq('id', userId)` = `UPDATE profiles SET ... WHERE id = ...`; RLS yine de sadece kendi satırına izin verir | `OnboardingPage.tsx` |
+| `Record<Anahtar, Değer>` (TS) | Anahtar → değer sözlüğü; R'deki isimli liste gibi: `{ veins: 'green' }` | `src/types.ts` → `ColorAnswers` |
+| Saf fonksiyon | Aynı girdiye hep aynı çıktı; internete, ekrana, veritabanına dokunmaz → test etmesi kolay | `colorScoring.ts` |
+| Vitest testi | `it('ne test ediliyor', () => { expect(gerçek).toBe(beklenen) })`; `npm test` hepsini çalıştırır. `toEqual` nesneleri alan alan karşılaştırır | `colorScoring.test.ts` |
+| `.find` | Dizide koşula uyan ilk elemanı bulur, yoksa `undefined` | `colorScoring.ts` |
 | `{ }` JSX içinde | JavaScript değeri yazmak için kapı: `{name}`, `style={{ ... }}` | `ColorSwatch.tsx` |
 
 ## Dikkat / öğrenilen dersler
@@ -110,4 +119,5 @@
 - Netlify'da AI agent, "Upgrade to protect" (Pro) gibi ücretli/gereksiz özellikler var → kullanmıyoruz.
 - `localhost` = "bu bilgisayar". Localhost'tan yapılan kaydın doğrulama linki telefonda açılmaz; bilgisayarda tıkla (canlı sitede sorun yok).
 - 2026-10-14: C: diski tamamen doldu (0 MB, yazma hatası). npm önbelleği + Temp silindi → ~1 GB boşaldı. Disk dolarsa npm/git bozulabilir; boş alanı kontrol et.
+- 2026-10-19: Disk yine doldu (`npm install` sırasında 0 MB). npm önbelleği temizlendi; Vitest sonrası ~240 MB boş. Disk dolu iken npm yanıltıcı "ERESOLVE / vite@undefined" hatası verdi — sürüm sorunu değildi. Nilay'ın bilgisayarda yer açması gerekiyor.
 - `!` ile komut çalıştırırken `!` mesajın en başında olmalı (önünde boş satır olursa komut çalışmaz).

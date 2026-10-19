@@ -145,9 +145,9 @@ Aynı sayı frontend'de `WARDROBE_LIMIT = 50` sabiti olarak da kullanılır (`sr
 5. Doğal saç rengin? — sarı / açık kumral (açık +1) · orta kumral (0) · koyu kahve / siyah (koyu +1) · kızıl (sıcak +1)
 6. Göz rengin? — açık mavi / yeşil / açık ela (açık +1) · koyu ela / kahve (0) · çok koyu kahve / siyah (koyu +1)
 7. Ten rengin? — çok açık / açık (açık +1) · buğday (0) · esmer / koyu (koyu +1)
-8. Saçınla tenin arasında belirgin bir fark var mı? — evet, keskin fark (koyu +1) / hayır, birbirine yakın (açık +1)
+8. Saçınla tenin arasında belirgin bir fark var mı? — evet, keskin fark, ör. siyah saç + açık ten (koyu +1) / hayır, birbirine yakın, ör. sarı saç + açık ten, koyu saç + esmer ten (0)
 
-**Beraberlik kuralı:** Alt ton 0 ise → 4. sorunun cevabı belirler. Derinlik 0 ise → 5. sorunun cevabı belirler (orta kumral → açık).
+**Beraberlik kuralı:** Alt ton 0 ise → 4. sorunun cevabı belirler. Derinlik 0 ise → 5. sorunun cevabı belirler (orta kumral ve kızıl → açık).
 **Saf fonksiyon:** `scoreColorAnswers(answers) → { season, warmth, depth }` — Vitest ile test edilir.
 
 **Paletler** (`src/data/palettes.ts`, her biri `{ name, hex }`):
