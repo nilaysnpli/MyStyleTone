@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { colorQuestions } from '../data/colorQuestions'
 import { scoreColorAnswers } from '../logic/colorScoring'
 import { supabase } from '../lib/supabaseClient'
+import { getColorExplanation } from '../lib/api'
 import ColorResult from '../components/ColorResult'
 import type { ColorAnswers, ColorQuestion, Season } from '../types'
 import styles from './ColorAnalysisPage.module.css'
@@ -9,8 +10,14 @@ import styles from './ColorAnalysisPage.module.css'
 function ColorAnalysisPage() {
   // Veritabanındaki kayıtlı sonuç (yoksa null → sorular gösterilir)
   const [savedSeason, setSavedSeason] = useState<Season | null>(null)
+  const [savedAnswers, setSavedAnswers] = useState<ColorAnswers | null>(null)
   const [isLoadingSaved, setIsLoadingSaved] = useState(true)
   const [loadError, setLoadError] = useState('')
+
+  // AI açıklaması (Edge Function: color-explanation)
+  const [explanation, setExplanation] = useState<string | null>(null)
+  const [isExplaining, setIsExplaining] = useState(false)
+  const [explainError, setExplainError] = useState('')
 
   // Cevaplar: soru id → cevap id, ör. { veins: 'green' }
   const [answers, setAnswers] = useState<ColorAnswers>({})
@@ -21,21 +28,66 @@ function ColorAnalysisPage() {
   const [isSaving, setIsSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
 
+  // Gemini'den açıklama iste, ekranda göster ve profile kaydet
+  // (kaydedilince bir dahaki açılışta Gemini'ye tekrar gidilmez — AI bütçesi, TRD §9)
+  async function loadExplanation(finalAnswers: ColorAnswers) {
+    setIsExplaining(true)
+    setExplainError('')
+
+    try {
+      const text = await getColorExplanation(scoreColorAnswers(finalAnswers))
+      setExplanation(text)
+
+      const { data: sessionData } = await supabase.auth.getSession()
+      const userId = sessionData.session?.user.id
+      const { error } = await supabase
+        .from('profiles')
+        .update({ color_explanation: text })
+        .eq('id', userId)
+      if (error) {
+        // Ekranda zaten görünüyor; kaydedilemezse bir sonraki açılışta yeniden istenir
+        console.error('Renk açıklaması kaydedilemedi:', error.code, error.message)
+      }
+    } catch (error) {
+      setExplainError(error instanceof Error ? error.message : 'Açıklama yüklenemedi.')
+    } finally {
+      setIsExplaining(false)
+    }
+  }
+
   // Sayfa açılınca bir kez: daha önce kaydedilmiş bir sonuç var mı?
   useEffect(() => {
-    async function loadSavedSeason() {
-      const { data: profile, error } = await supabase.from('profiles').select('season').single()
+    // React geliştirme modunda effect'i iki kez çalıştırır; ilkinin sonucu yok sayılır,
+    // yoksa Gemini'ye iki istek giderdi.
+    let isCancelled = false
+
+    async function loadSavedResult() {
+      const { data: profile, error } = await supabase
+        .from('profiles')
+        .select('season, color_answers, color_explanation')
+        .single()
+      if (isCancelled) return
 
       if (error) {
         console.error('Kayıtlı renk sonucu okunamadı:', error.code, error.message)
         setLoadError('Renk analizin yüklenemedi. Sayfayı yenileyip tekrar dene.')
       } else {
         setSavedSeason(profile.season)
+        setSavedAnswers(profile.color_answers)
+        setExplanation(profile.color_explanation)
+
+        // Sonuç var ama açıklama yok (ör. önceki seferde yarıda kaldı) → şimdi iste
+        if (profile.season && profile.color_answers && !profile.color_explanation) {
+          loadExplanation(profile.color_answers)
+        }
       }
       setIsLoadingSaved(false)
     }
 
-    loadSavedSeason()
+    loadSavedResult()
+    return () => {
+      isCancelled = true
+    }
   }, [])
 
   const isFinished = currentIndex === colorQuestions.length
@@ -74,13 +126,18 @@ function ColorAnalysisPage() {
       return
     }
 
-    // Kaydedildi: artık bu bizim kayıtlı sonucumuz
+    // Kaydedildi: artık bu bizim kayıtlı sonucumuz → açıklamasını iste
     setSavedSeason(result.season)
+    setSavedAnswers(finalAnswers)
+    setExplanation(null)
+    loadExplanation(finalAnswers)
   }
 
   // Testi baştan başlat (kayıtlı sonuç, yeni test kaydedilene kadar veritabanında kalır)
   function handleRetake() {
     setSavedSeason(null)
+    setExplanation(null)
+    setExplainError('')
     setAnswers({})
     setCurrentIndex(0)
   }
@@ -115,8 +172,35 @@ function ColorAnalysisPage() {
     return (
       <section>
         <h1>Renk analizi</h1>
-        <ColorResult season={savedSeason} />
-        <button type="button" className={styles.retakeButton} onClick={handleRetake}>
+        <ColorResult season={savedSeason}>
+          {/* AI açıklaması: yüklenirken gri iskelet, hata olursa tekrar dene */}
+          {isExplaining && (
+            <div className={styles.skeleton} aria-label="Açıklaman yazılıyor">
+              <span />
+              <span />
+              <span />
+            </div>
+          )}
+          {explainError && savedAnswers && (
+            <p className={styles.error}>
+              {explainError}{' '}
+              <button
+                type="button"
+                className={styles.retryButton}
+                onClick={() => loadExplanation(savedAnswers)}
+              >
+                Tekrar dene
+              </button>
+            </p>
+          )}
+          {explanation && <p className={styles.explanation}>{explanation}</p>}
+        </ColorResult>
+        <button
+          type="button"
+          className={styles.retakeButton}
+          onClick={handleRetake}
+          disabled={isExplaining}
+        >
           Renk analizini yeniden yap
         </button>
       </section>

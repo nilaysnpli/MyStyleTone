@@ -14,7 +14,7 @@
 | Kimlik doğrulama | **Supabase Auth** (e-posta + şifre) | |
 | Dosya depolama | **Supabase Storage** (gizli bucket) | |
 | Sunucu kodu | **Supabase Edge Functions** (Deno + TypeScript) | AI anahtarını gizlemek için |
-| AI | **Google Gemini API** — ücretsiz katman, görsel destekli güncel "Flash" modeli | Model adı ortam değişkeninde (`GEMINI_MODEL`); kodlamaya başlarken güncel ücretsiz model ve limitler kontrol edilecek |
+| AI | **Google Gemini API** — ücretsiz katman, `gemini-3.5-flash-lite` (görsel destekli) | Model adı ortam değişkeninde (`GEMINI_MODEL`). 2026-10-19 limitleri: Flash-Lite 15 istek/dk, **500 istek/gün**; 3.8 Flash 5/dk, **20/gün** (yedek, kalite gerekirse) |
 | Hava durumu | **Open-Meteo** (forecast + geocoding) | Anahtar gerekmez |
 | Test | **Vitest** | Sadece saf mantık fonksiyonları (ör. renk puanlama) |
 | Yayınlama | **Netlify** (ücretsiz plan) | Vercel Hobby planı ticari olmayan kullanım içindir; staj projesi olduğu için Netlify seçildi |
@@ -252,7 +252,7 @@ Tüm fonksiyonlar:
 ## 11. Geliştirme ortamı
 - Node.js 24 (kurulu), npm, Git (kurulu), VS Code önerilir.
 - Geliştirme **doğrudan bulut Supabase projesine** karşı yapılır (yerel Supabase için gereken Docker kurulumundan kaçınmak için).
-- Edge Function'lar Supabase CLI ile deploy edilir; Docker gerektirmeyen yöntem kurulum sırasında doğrulanacak.
+- Edge Function'lar Supabase CLI ile Docker'sız deploy edilir: `npx supabase functions deploy <ad> --use-api` (proje `supabase link` ile bağlı).
 - Komutlar (proje oluşturulduktan sonra güncellenecek):
   - `npm run dev` — geliştirme sunucusu
   - `npm run build` — üretim derlemesi

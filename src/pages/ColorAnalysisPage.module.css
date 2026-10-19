@@ -109,3 +109,56 @@
 .retakeButton:hover {
   background: var(--color-secondary);
 }
+
+.retakeButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* AI açıklaması: bej kutu, rahat okunur satırlar */
+.explanation {
+  max-width: 560px;
+  margin: 0 0 var(--space-3);
+  padding: 12px var(--space-2);
+  border-radius: var(--radius);
+  background: var(--color-secondary);
+  line-height: 1.5;
+}
+
+/* Yüklenirken iskelet: metnin geleceği yerde yanıp sönen gri çizgiler */
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 560px;
+  margin-bottom: var(--space-3);
+}
+
+.skeleton span {
+  height: 14px;
+  border-radius: 4px;
+  background: var(--color-secondary);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+/* Son çizgi kısa: paragraf sonu gibi görünsün */
+.skeleton span:last-child {
+  width: 60%;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+/* Hareket azaltma ayarı açık olanlarda animasyon yok */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton span {
+    animation: none;
+  }
+}

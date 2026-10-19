@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import ColorSwatch from './ColorSwatch'
 import { palettes } from '../data/palettes'
@@ -6,10 +7,11 @@ import styles from './ColorResult.module.css'
 
 type ColorResultProps = {
   season: Season
+  children?: ReactNode // başlığın altına konacak içerik (ör. AI açıklaması)
 }
 
-// Renk analizi sonucu: başlık + yakışan renkler + kaçınılacak renkler
-function ColorResult({ season }: ColorResultProps) {
+// Renk analizi sonucu: başlık + (açıklama) + yakışan renkler + kaçınılacak renkler
+function ColorResult({ season, children }: ColorResultProps) {
   const palette = palettes[season]
 
   return (
@@ -18,6 +20,8 @@ function ColorResult({ season }: ColorResultProps) {
       <h2 className={styles.title}>
         Sen bir <strong>{palette.name}</strong>sın {palette.emoji}
       </h2>
+
+      {children}
 
       <h3 className={styles.subtitle}>Sana yakışan renkler</h3>
       <div className={styles.swatches}>

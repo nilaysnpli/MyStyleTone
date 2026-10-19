@@ -33,8 +33,8 @@ Hedef: Kayıt olup soruları cevaplayabilen ve mevsimini gören kullanıcı.
 
 ## Hafta 3 — 26 Ekim – 1 Kasım · İlk AI + Gardırop
 Hedef: AI'ın yazdığı renk açıklaması + fotoğraf yüklenip etiketlenen gardırop.
-- ☐ **React kavramları:** `useEffect`, veri çekme, yükleniyor/hata durumları
-- ☐ İlk Edge Function: `_shared/gemini.ts` + `color-explanation` → sonuç ekranında göster
+- ☑ **React kavramları:** `useEffect`, veri çekme, yükleniyor/hata durumları
+- ☑ İlk Edge Function: `_shared/gemini.ts` + `color-explanation` → sonuç ekranında göster
 - ☐ SQL migration: `wardrobe_items` + RLS + 50 parça trigger'ı; `wardrobe` bucket + politikalar
 - ☐ `imageResize.ts` (küçült + EXIF temizle) — EXIF'in silindiğini bir GPS'li fotoğrafla doğrula
 - ☐ `tag-item` fonksiyonu
