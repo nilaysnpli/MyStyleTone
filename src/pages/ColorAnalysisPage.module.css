@@ -1,0 +1,91 @@
+.progress {
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 560px;
+}
+
+/* Bir soru + cevabı */
+.exchange {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+/* Asistan balonu: solda, bej */
+.assistantBubble {
+  align-self: flex-start;
+  max-width: 85%;
+  margin: 0;
+  padding: 12px var(--space-2);
+  border-radius: var(--radius) var(--radius) var(--radius) 4px;
+  background: var(--color-secondary);
+  line-height: 1.4;
+}
+
+/* Kullanıcı balonu: sağda, terrakota */
+.userBubble {
+  align-self: flex-end;
+  max-width: 85%;
+  margin: 0;
+  padding: 12px var(--space-2);
+  border-radius: var(--radius) var(--radius) 4px var(--radius);
+  background: var(--color-accent);
+  color: #fff;
+  line-height: 1.4;
+}
+
+/* Cevap seçenekleri: yan yana, sığmazsa alt satıra */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+
+.chip {
+  padding: 10px var(--space-2);
+  border: 2px solid var(--color-accent);
+  border-radius: 999px; /* hap şekli */
+  background: #fff;
+  color: var(--color-accent);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.chip:hover {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+/* Bağlantı gibi görünen buton */
+.backLink {
+  margin-top: var(--space-3);
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.error {
+  font-size: 14px;
+  color: var(--color-error);
+}
+
+.retryButton {
+  padding: 4px 12px;
+  border: 1px solid var(--color-error);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--color-error);
+  font-size: 14px;
+  cursor: pointer;
+}

@@ -1,0 +1,41 @@
+.title {
+  font-size: 26px;
+  font-weight: 400;
+  margin-bottom: var(--space-3);
+}
+
+.subtitle {
+  font-size: 16px;
+  margin-bottom: var(--space-1);
+}
+
+/* Kutucuklar yan yana, sığmazsa alt satıra */
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+}
+
+/* Kaçınılacak renkler soluk görünür */
+.avoid {
+  opacity: 0.5;
+}
+
+/* Buton gibi görünen bağlantı */
+.nextButton {
+  display: block;
+  max-width: 420px;
+  padding: 14px;
+  border-radius: var(--radius);
+  background: var(--color-accent);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+.nextButton:hover {
+  background: var(--color-accent-hover);
+}

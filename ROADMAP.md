@@ -29,7 +29,7 @@ Hedef: Kayıt olup soruları cevaplayabilen ve mevsimini gören kullanıcı.
 - ☐ Aydınlatma metni sayfası (taslak — `kvkk-privacy` kuralındaki başlıklarla)
 - ☑ Başlangıç sayfası: cinsiyet + şehir arama (Open-Meteo geocoding) → `profiles`'a kaydet
 - ☑ `colorQuestions.ts`, `palettes.ts`, `colorScoring.ts` + **Vitest testleri**
-- ☐ Renk analizi sohbet ekranı (sorular, ilerleme, geri dönme) → sonuç ekranı (palet)
+- ☑ Renk analizi sohbet ekranı (sorular, ilerleme, geri dönme) → sonuç ekranı (palet)
 
 ## Hafta 3 — 26 Ekim – 1 Kasım · İlk AI + Gardırop
 Hedef: AI'ın yazdığı renk açıklaması + fotoğraf yüklenip etiketlenen gardırop.

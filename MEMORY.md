@@ -34,6 +34,7 @@
 | 25 | 2026-10-19 | Kontrast sorusu: cevaplara örnek eklendi; "birbirine yakın" → **0** (eskiden açık +1) | Koyu saç + esmer ten de "yakın"dır; açık puanı vermek yanlış sonuç veriyordu |
 
 ## Açık sorular
+- Aydınlatma metnine: `color_answers` (saç/göz/ten rengi cevapları) da kişisel veri olarak yazılacak (amaç: renk analizi; hesap silinince CASCADE ile silinir).
 - Şehir araması yazılan metni Open-Meteo'ya (İsviçre) gönderiyor (e-posta/id gitmez). Aydınlatma metninde üçüncü taraf olarak anılacak; yurt dışı rıza metnine eklenip eklenmeyeceği aydınlatma sayfası yazılırken Nilay'a sorulacak.
 - Teslim tarihi kesin değil: 16 mi 23 Kasım haftası mı? (Plan ikisine de uyuyor.)
 - Gemini'nin güncel ücretsiz modeli ve limitleri → Hafta 3 başında kontrol edilecek.
@@ -66,7 +67,10 @@
 - **2026-10-19:** Başlangıç 3/3: 'Devam et' butonu (cinsiyet + şehir seçilmeden pasif) → `getSession` ile kullanıcı id'si → `profiles` `.update({ gender, city_name, city_lat, city_lon }).eq('id', userId)` → `/renk-analizi`. Kaydediliyor/hata durumları. Build hatasız. Nilay testleri yaptı, geçti. 3 adım tek commit: `03291a9`, push edildi. Sıradaki: renk analizi mantığı (`colorQuestions.ts`, `palettes.ts`, `colorScoring.ts` + Vitest).
 - **2026-10-19:** Renk analizi 1/3: `types.ts`'e `Season`, `ColorAnswerOption`, `ColorQuestion`, `ColorAnswers`; `src/data/colorQuestions.ts` (TRD §5'teki 8 soru, her cevapta `warmth` / `depth` puanı). Tip kontrolü hatasız. Commit edilmedi.
 - **2026-10-19:** Renk analizi 2/3: kontrast sorusu güncellendi (#25). `vitest` 5.0.5 kuruldu (dev), `npm test` = `vitest run`. `src/logic/colorScoring.ts` (`scoreColorAnswers` → `{ season, warmth, depth }`, beraberlik kuralları) + `colorScoring.test.ts` (8 test, hepsi geçti). Build + lint hatasız. Nilay testleri çalıştırdı, geçti.
-- **2026-10-19:** Renk analizi 3/3: `types.ts`'e `PaletteColor`, `SeasonPalette`; `src/data/palettes.ts` (`Record<Season, SeasonPalette>`: ad, emoji 🌸🌊🍂❄️, 10 renk + 3 kaçın; adlar TRD §5, hex'ler yaklaşık). `ColorAnalysisPage`'de geçici önizleme: 4 paletin hepsi (sohbet ekranı gelince kaldırılacak). Build + 8 test + lint hatasız. Nilay renkleri kontrol etti, tamam.
+- **2026-10-19:** Renk analizi 3/3: `types.ts`'e `PaletteColor`, `SeasonPalette`; `src/data/palettes.ts` (`Record<Season, SeasonPalette>`: ad, emoji 🌸🌊🍂❄️, 10 renk + 3 kaçın; adlar TRD §5, hex'ler yaklaşık). `ColorAnalysisPage`'de geçici önizleme: 4 paletin hepsi (sohbet ekranı gelince kaldırılacak). Build + 8 test + lint hatasız. Nilay renkleri kontrol etti, tamam. 3 adım tek commit: `df40586`, push edildi. Sıradaki: renk analizi sohbet ekranı (sorular, ilerleme, geri dönme) → sonuç ekranı (palet) → `profiles`'a season + color_answers kaydet.
+- **2026-10-19:** Sohbet ekranı 1/3: `ColorAnalysisPage` geçici palet önizlemesi kaldırıldı; `answers` (ColorAnswers) + `currentIndex` state, cevaplanmışlar balon (solda soru, sağda cevap), şu anki soru chip'lerle, 'Soru N / 8', '← Önceki soru'. `ColorAnalysisPage.module.css`. Build + lint hatasız. Nilay testleri yaptı, geçti.
+- **2026-10-19:** Sohbet ekranı 2/3: `src/components/ColorResult.tsx` + `.module.css` (props `season`; 'Sen bir **X**sın 🍂', 10 renk, soluk 3 kaçın, `/kombin` butonu-link). `ColorAnalysisPage`: bitince erken `return` ile `scoreColorAnswers(answers)` → `<ColorResult>` (sonuç state'te değil, türetiliyor). Build + lint hatasız. Nilay testleri yaptı, geçti.
+- **2026-10-19:** Sohbet ekranı 3/3: son cevapta `saveResult(newAnswers)` → `profiles` update `season`, `color_answers` (jsonb), `color_explanation: null`; sonuç ekranında 'Sonucun kaydediliyor…' ve hata + 'Tekrar dene'. Fonksiyonlar erken `return`'ün üstüne taşındı. Build + lint + 8 test hatasız. Nilay testleri yaptı, geçti (Supabase'de 8 anahtar, tekrar girişte /kombin).
 
 ## Öğrenilen React / TS kavramları
 > Bir kavram ilk kez kullanıldığında buraya 1 satırlık tanımıyla eklenir. Tekrar sormadan önce buraya bak.
@@ -112,6 +116,11 @@
 | Saf fonksiyon | Aynı girdiye hep aynı çıktı; internete, ekrana, veritabanına dokunmaz → test etmesi kolay | `colorScoring.ts` |
 | Vitest testi | `it('ne test ediliyor', () => { expect(gerçek).toBe(beklenen) })`; `npm test` hepsini çalıştırır. `toEqual` nesneleri alan alan karşılaştırır | `colorScoring.test.ts` |
 | `.find` | Dizide koşula uyan ilk elemanı bulur, yoksa `undefined` | `colorScoring.ts` |
+| Yayma (spread) `{ ...nesne, [anahtar]: değer }` | Nesneyi kopyalayıp bir alanı ekler/değiştirir. State asla doğrudan değiştirilmez, kopyası verilir; React değişikliği ancak yeni nesneyle fark eder | `ColorAnalysisPage.tsx` → `handleAnswer` |
+| `?.` (optional chaining) | Soldaki değer `undefined` ise hata vermeden `undefined` döner: `selectedOption?.label` | `ColorAnalysisPage.tsx` |
+| `.slice(baş, son)` | Dizinin bir parçasını kopyalar (son hariç): ilk N soru | `ColorAnalysisPage.tsx` |
+| Türetilmiş değer | Başka state'ten hesaplanabilen şeyi ayrı state yapma; her çizimde yeniden hesapla (`result = scoreColorAnswers(answers)`) | `ColorAnalysisPage.tsx` |
+| `setX` hemen değiştirmez | `setAnswers(yeni)` sonrası aynı fonksiyonda `answers` hâlâ eski değerdir; yeni değeri bir değişkende tut (`newAnswers`) ve onu kullan | `ColorAnalysisPage.tsx` → `handleAnswer` |
 | `{ }` JSX içinde | JavaScript değeri yazmak için kapı: `{name}`, `style={{ ... }}` | `ColorSwatch.tsx` |
 
 ## Dikkat / öğrenilen dersler
