@@ -55,7 +55,9 @@
 - **2026-10-14:** Kayıt formu UI'ı (`SignupPage.tsx` + `.module.css`): 6 state, kontrollü input'lar, 3 işaretsiz onay kutusu, kutular işaretlenmeden buton pasif; submit şimdilik sadece geçici mesaj gösteriyor. Nilay 7 maddelik testi yaptı, hepsi geçti. Commit `469453a`, push edildi. 
 - **2026-10-14:** `@supabase/supabase-js` 2.117 kuruldu; `src/lib/supabaseClient.ts`; `SignupPage` gerçek `signUp` yapıyor (onaylar `options.data`, `emailRedirectTo` = origin + `/giris`, yükleniyor/hata/başarılı durumları; React 19 tiplerinde `FormEvent` yerine `SubmitEvent`). Supabase URL Configuration: Site URL = Netlify, Redirect URLs = localhost:5173/** + netlify/**. Nilay kendi e-postasıyla kayıt oldu → `profiles`'ta trigger satırı oluştu, bilgisayarda doğrulama linki `/giris`'e döndü. Netlify'a `VITE_SUPABASE_URL` + `VITE_SUPABASE_PUBLISHABLE_KEY` eklendi. Commit `ae4a5b7`, push edildi; canlı pakette Supabase adresi doğrulandı. 
 - **2026-10-14:** `LoginPage` (signInWithPassword, Türkçe hata mesajları, başarıda geçici olarak `/kombin`'e `navigate`, "Kayıt ol" linki). Form stili `src/styles/AuthForm.module.css`'e taşındı (iki sayfa ortak). Nilay 3 testi yaptı, geçti. Commit `4fad449`, push edildi.
-- **2026-10-14:** Oturum kontrolü: `App.tsx` `session` state + `useEffect`/`onAuthStateChange`, `isCheckingSession` ile "Yükleniyor…"; `RequireAuth` (children) korunan 5 sayfayı sarar; giriş yapmışsa /giris ve /kayit → /kombin; NavBar sadece oturum varken. Nilay 5 testi yaptı (gizli pencere dahil), geçti. Commit `c3a602f`, push edildi. Sıradaki: çıkış → oturum kontrolü + yönlendirme kuralları (giriş yoksa `/giris`) → giriş/kayıt/gizlilik ekranlarında NavBar'ı gizle (Nilay menüde kayıt linki olmadığını sordu).
+- **2026-10-14:** Oturum kontrolü: `App.tsx` `session` state + `useEffect`/`onAuthStateChange`, `isCheckingSession` ile "Yükleniyor…"; `RequireAuth` (children) korunan 5 sayfayı sarar; giriş yapmışsa /giris ve /kayit → /kombin; NavBar sadece oturum varken. Nilay 5 testi yaptı (gizli pencere dahil), geçti. Commit `c3a602f`, push edildi.
+- **2026-10-14:** Profil sayfasına "Çıkış yap" (signOut; yönlendirmeyi App + RequireAuth zinciri yapıyor) + aydınlatma metni linki. Nilay 3 testi yaptı, geçti. Commit `1b1da9d`, push edildi. Sıradaki: profiles'tan okuma → giriş sonrası yönlendirme kuralları (gender/city yoksa /baslangic, season yoksa /renk-analizi, yoksa /kombin).
+- **2026-10-19:** `src/components/HomeRedirect.tsx`: `profiles`'tan `gender, city_name, season` okur → /baslangic, /renk-analizi veya /kombin. `/` (oturum varsa) bu component'i gösterir; /giris ve /kayit oturum varsa `/`'e gider; `LoginPage` artık kendisi `navigate` etmiyor. Build hatasız. Nilay testleri yaptı, geçti. Sıradaki: aydınlatma metni sayfası (`/gizlilik`) veya başlangıç sayfası.
 
 ## Öğrenilen React / TS kavramları
 > Bir kavram ilk kez kullanıldığında buraya 1 satırlık tanımıyla eklenir. Tekrar sormadan önce buraya bak.
@@ -90,6 +92,7 @@
 | `onClick` | Butona tıklanınca çalışan olay; form dışı butonlarda `type="button"` | `ProfilePage.tsx` |
 | RLS (SQL) | Her sorguya veritabanının eklediği `WHERE id = auth.uid()`; `using` = hangi satırlar, `with check` = değişiklik sonrası kontrol | `create_profiles.sql` |
 | Trigger (SQL) | "Bu olay olunca şu fonksiyonu çalıştır"; yeni kullanıcı → profil satırı | `create_profiles.sql` |
+| Supabase'den okuma | `supabase.from('tablo').select('sütunlar').single()` = SQL'deki `SELECT sütunlar FROM tablo` (+ RLS'nin WHERE'i); `.single()` tek satır bekler | `HomeRedirect.tsx` |
 | `{ }` JSX içinde | JavaScript değeri yazmak için kapı: `{name}`, `style={{ ... }}` | `ColorSwatch.tsx` |
 
 ## Dikkat / öğrenilen dersler

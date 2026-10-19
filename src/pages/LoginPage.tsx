@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { SubmitEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import { supabase } from '../lib/supabaseClient'
 import styles from '../styles/AuthForm.module.css'
 
@@ -9,9 +9,6 @@ function LoginPage() {
   const [password, setPassword] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
-
-  // Kod içinden başka sayfaya geçmek için
-  const navigate = useNavigate()
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -34,8 +31,8 @@ function LoginPage() {
       return
     }
 
-    // Geçici: başlangıç / renk analizi yönlendirme kuralları sonraki adımda
-    navigate('/kombin')
+    // Başarılı: burada yönlendirme yok. Oturum açılınca App, /giris yerine
+    // ana adrese (/) gönderir; HomeRedirect profile bakıp doğru sayfayı seçer.
   }
 
   return (

@@ -4,6 +4,7 @@ import type { Session } from '@supabase/supabase-js'
 import { supabase } from './lib/supabaseClient'
 import NavBar from './components/NavBar'
 import RequireAuth from './components/RequireAuth'
+import HomeRedirect from './components/HomeRedirect'
 import LoginPage from './pages/LoginPage'
 import SignupPage from './pages/SignupPage'
 import PrivacyPage from './pages/PrivacyPage'
@@ -43,11 +44,12 @@ function App() {
       {/* Adres → sayfa tablosu */}
       <main>
         <Routes>
-          <Route path="/" element={<Navigate to={session ? '/kombin' : '/giris'} replace />} />
+          {/* Ana adres: giriş yapmışsa profiline göre doğru sayfaya, yapmamışsa girişe */}
+          <Route path="/" element={session ? <HomeRedirect /> : <Navigate to="/giris" replace />} />
 
-          {/* Herkese açık sayfalar (giriş yapmışsa giriş/kayıt yerine kombine gider) */}
-          <Route path="/giris" element={session ? <Navigate to="/kombin" replace /> : <LoginPage />} />
-          <Route path="/kayit" element={session ? <Navigate to="/kombin" replace /> : <SignupPage />} />
+          {/* Herkese açık sayfalar (giriş yapmışsa ana adrese gider, oradan yönlendirilir) */}
+          <Route path="/giris" element={session ? <Navigate to="/" replace /> : <LoginPage />} />
+          <Route path="/kayit" element={session ? <Navigate to="/" replace /> : <SignupPage />} />
           <Route path="/gizlilik" element={<PrivacyPage />} />
 
           {/* Sadece giriş yapmış kullanıcının sayfaları */}
