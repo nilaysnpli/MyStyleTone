@@ -111,11 +111,13 @@ MyStyleTone/
 | `description` | text | kısa, ör. "uzun kollu keten gömlek" |
 | `created_at` | timestamptz | |
 
-**Limit:** `BEFORE INSERT` trigger'ı kullanıcının parça sayısı **50** veya üstündeyse hata fırlatır.
+**Ek kısıtlar** (migration `20261019000000_create_wardrobe.sql`): `user_id` varsayılanı `auth.uid()`; `image_path`'in ilk klasörü `user_id` olmalı; `color_hex` `#RRGGBB` biçiminde; `seasons` en az 1 değer ve sadece `all/spring/summer/autumn/winter`; `user_id` indeksli.
+
+**Limit:** `BEFORE INSERT` trigger'ı kullanıcının parça sayısı **50** veya üstündeyse `WARDROBE_LIMIT` hatası fırlatır.
 Aynı sayı frontend'de `WARDROBE_LIMIT = 50` sabiti olarak da kullanılır (`src/data/categories.ts`).
 
 ### Storage
-- Bucket: `wardrobe`, **public değil**.
+- Bucket: `wardrobe`, **public değil**; sadece `image/jpeg`, en fazla 2 MB.
 - Yol: `{user_id}/{item_id}.jpg`
 - Politika: kullanıcı sadece ilk klasörü kendi `auth.uid()` değeri olan dosyaları okuyabilir/yazabilir/silebilir
   (`(storage.foldername(name))[1] = auth.uid()::text`).
