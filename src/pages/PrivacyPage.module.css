@@ -1,0 +1,36 @@
+/* Uzun metin: satırlar çok uzamasın, okunması kolay olsun */
+.page {
+  max-width: 680px;
+  line-height: 1.6;
+}
+
+.page h2 {
+  font-size: 18px;
+  margin-top: var(--space-4);
+  margin-bottom: var(--space-1);
+}
+
+.page ul {
+  padding-left: var(--space-3);
+}
+
+.page li {
+  margin-bottom: 4px;
+}
+
+.page a {
+  color: var(--color-accent);
+}
+
+.meta {
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+/* Demo uyarısı kutusu */
+.notice {
+  padding: 12px var(--space-2);
+  border-radius: var(--radius);
+  background: var(--color-secondary);
+  font-size: 14px;
+}

@@ -32,15 +32,15 @@
 | 23 | 2026-10-13 | GitHub deposu **private** | Daha güvenli başlangıç; istenirse sonra public yapılır |
 | 24 | 2026-10-19 | Renk beraberliği: derinlik 0 ve saç **kızıl** → açık (TRD §5) | Kural kızılı kapsamıyordu; kızıl saç çoğunlukla açık tenle gelir |
 | 25 | 2026-10-19 | Kontrast sorusu: cevaplara örnek eklendi; "birbirine yakın" → **0** (eskiden açık +1) | Koyu saç + esmer ten de "yakın"dır; açık puanı vermek yanlış sonuç veriyordu |
+| 26 | 2026-10-19 | Aydınlatma metni: veri sorumlusu **Nilay** (bireysel geliştirici), iletişim = **mystyletone.destek@gmail.com** (proje için açılan ücretsiz Gmail) | Kişisel adres herkese açık sitede görünmesin; KVKK başvuruları ayrı kutuda toplansın |
+| 27 | 2026-10-19 | Yurt dışı rıza kutusuna **Netlify (ABD)** ve **Open-Meteo (İsviçre)** eklendi | İkisi de IP (+ şehir metni) görüyor; açık rıza eksiksiz olsun |
 
 ## Açık sorular
-- Aydınlatma metnine: `color_answers` (saç/göz/ten rengi cevapları) da kişisel veri olarak yazılacak (amaç: renk analizi; hesap silinince CASCADE ile silinir).
-- Şehir araması yazılan metni Open-Meteo'ya (İsviçre) gönderiyor (e-posta/id gitmez). Aydınlatma metninde üçüncü taraf olarak anılacak; yurt dışı rıza metnine eklenip eklenmeyeceği aydınlatma sayfası yazılırken Nilay'a sorulacak.
 - Teslim tarihi kesin değil: 16 mi 23 Kasım haftası mı? (Plan ikisine de uyuyor.)
 - Gemini'nin güncel ücretsiz modeli ve limitleri → Hafta 3 başında kontrol edilecek.
 - Gemini anahtarı `AQ...` ile başlıyor (beklenen `AIza...` değil — Google biçimi değiştirmiş olabilir). AI Studio otomatik oluşturdu. İlk gerçek çağrıda (Hafta 3, `color-explanation`) çalıştığı doğrulanacak; çalışmazsa AI Studio → API keys tablosundan doğru anahtar alınıp Supabase secret güncellenecek.
 - Supabase CLI ile Edge Function'ları Docker olmadan deploy etme → Hafta 3'te doğrulanacak.
-- Supabase'in yerleşik e-posta servisi sadece proje ekibindeki adreslere ve saatte birkaç e-posta gönderiyor → demo/test kullanıcıları (Hafta 6) için ücretsiz bir SMTP gerekebilir. Hafta 5'te karar verilecek.
+- Supabase'in yerleşik e-posta servisi sadece proje ekibindeki adreslere ve saatte birkaç e-posta gönderiyor → demo/test kullanıcıları (Hafta 6) için ücretsiz bir SMTP gerekebilir. Hafta 5'te karar verilecek. Aday: `mystyletone.destek@gmail.com` (Gmail SMTP, uygulama şifresi).
 
 ## İlerleme
 - **2026-10-12:** Planlama bitti. Doküman dosyaları ve `.claude/rules` oluşturuldu, yerel git deposu başlatıldı. Sıradaki adım: Hafta 1 kurulumu.
@@ -70,7 +70,8 @@
 - **2026-10-19:** Renk analizi 3/3: `types.ts`'e `PaletteColor`, `SeasonPalette`; `src/data/palettes.ts` (`Record<Season, SeasonPalette>`: ad, emoji 🌸🌊🍂❄️, 10 renk + 3 kaçın; adlar TRD §5, hex'ler yaklaşık). `ColorAnalysisPage`'de geçici önizleme: 4 paletin hepsi (sohbet ekranı gelince kaldırılacak). Build + 8 test + lint hatasız. Nilay renkleri kontrol etti, tamam. 3 adım tek commit: `df40586`, push edildi. Sıradaki: renk analizi sohbet ekranı (sorular, ilerleme, geri dönme) → sonuç ekranı (palet) → `profiles`'a season + color_answers kaydet.
 - **2026-10-19:** Sohbet ekranı 1/3: `ColorAnalysisPage` geçici palet önizlemesi kaldırıldı; `answers` (ColorAnswers) + `currentIndex` state, cevaplanmışlar balon (solda soru, sağda cevap), şu anki soru chip'lerle, 'Soru N / 8', '← Önceki soru'. `ColorAnalysisPage.module.css`. Build + lint hatasız. Nilay testleri yaptı, geçti.
 - **2026-10-19:** Sohbet ekranı 2/3: `src/components/ColorResult.tsx` + `.module.css` (props `season`; 'Sen bir **X**sın 🍂', 10 renk, soluk 3 kaçın, `/kombin` butonu-link). `ColorAnalysisPage`: bitince erken `return` ile `scoreColorAnswers(answers)` → `<ColorResult>` (sonuç state'te değil, türetiliyor). Build + lint hatasız. Nilay testleri yaptı, geçti.
-- **2026-10-19:** Sohbet ekranı 3/3: son cevapta `saveResult(newAnswers)` → `profiles` update `season`, `color_answers` (jsonb), `color_explanation: null`; sonuç ekranında 'Sonucun kaydediliyor…' ve hata + 'Tekrar dene'. Fonksiyonlar erken `return`'ün üstüne taşındı. Build + lint + 8 test hatasız. Nilay testleri yaptı, geçti (Supabase'de 8 anahtar, tekrar girişte /kombin).
+- **2026-10-19:** Sohbet ekranı 3/3: son cevapta `saveResult(newAnswers)` → `profiles` update `season`, `color_answers` (jsonb), `color_explanation: null`; sonuç ekranında 'Sonucun kaydediliyor…' ve hata + 'Tekrar dene'. Fonksiyonlar erken `return`'ün üstüne taşındı. Build + lint + 8 test hatasız. Nilay testleri yaptı, geçti (Supabase'de 8 anahtar, tekrar girişte /kombin). 3 adım tek commit: `a1e41b6`, push edildi. Sıradaki: Hafta 2'nin son maddesi — aydınlatma metni (`/gizlilik`).
+- **2026-10-19:** Aydınlatma metni: `PrivacyPage.tsx` + `.module.css` (demo uyarısı; 8 bölüm: veri sorumlusu, veriler, amaç, hukuki sebep md.5/2-c + md.9, aktarım: Supabase/Gemini/Netlify/Open-Meteo, saklama, md.11 hakları, 18+). Sorumlu adı / e-posta / tarih dosyanın üstünde sabit. Kayıt formu rıza kutusu + DESIGN.md + kvkk kuralı güncellendi (#26, #27). Build + lint hatasız. İletişim adresi mystyletone.destek@gmail.com yapıldı. Nilay deneme maili gönderdi, ulaştı. **Hafta 2 tamamlandı.** Not: mailto linki Nilay'ın Chrome'unda Gmail işleyicisi ayarlı olmadığı için boş açılıyor — kod hatası değil.
 
 ## Öğrenilen React / TS kavramları
 > Bir kavram ilk kez kullanıldığında buraya 1 satırlık tanımıyla eklenir. Tekrar sormadan önce buraya bak.

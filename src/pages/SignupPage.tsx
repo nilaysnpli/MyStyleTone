@@ -123,8 +123,8 @@ function SignupPage() {
             checked={hasTransferConsent}
             onChange={(event) => setHasTransferConsent(event.target.checked)}
           />
-          Verilerimin yurt dışındaki sunuculara (Supabase — Almanya, Google Gemini — ABD)
-          aktarılmasına açık rıza veriyorum.
+          Verilerimin yurt dışındaki sunuculara (Supabase — Almanya, Google Gemini — ABD,
+          Netlify — ABD, Open-Meteo — İsviçre) aktarılmasına açık rıza veriyorum.
         </label>
 
         <button type="submit" className={styles.button} disabled={!canSubmit}>

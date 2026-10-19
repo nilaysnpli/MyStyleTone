@@ -48,7 +48,7 @@ Bu renkler `src/styles/global.css` içinde CSS değişkeni olarak tanımlanır (
 - E-posta, şifre
 - ☐ 18 yaşından büyüğüm *(zorunlu)*
 - ☐ [Aydınlatma metnini](/gizlilik) okudum *(zorunlu)*
-- ☐ Verilerimin yurt dışındaki sunuculara (Supabase — Almanya, Google Gemini — ABD) aktarılmasına açık rıza veriyorum *(zorunlu, **ayrı kutu**, başlangıçta işaretsiz)*
+- ☐ Verilerimin yurt dışındaki sunuculara (Supabase — Almanya, Google Gemini — ABD, Netlify — ABD, Open-Meteo — İsviçre) aktarılmasına açık rıza veriyorum *(zorunlu, **ayrı kutu**, başlangıçta işaretsiz)*
 - Kutuların üçü de işaretlenmeden "Kayıt ol" butonu pasif kalır.
 
 ### 2. Başlangıç
