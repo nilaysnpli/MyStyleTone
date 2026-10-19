@@ -27,7 +27,7 @@ Hedef: Kayıt olup soruları cevaplayabilen ve mevsimini gören kullanıcı.
 - ☑ Kayıt sayfası: e-posta, şifre, 3 onay kutusu (18+, aydınlatma, yurt dışı aktarım)
 - ☑ Giriş / çıkış, oturum kontrolü, giriş sonrası yönlendirme kuralları
 - ☐ Aydınlatma metni sayfası (taslak — `kvkk-privacy` kuralındaki başlıklarla)
-- ☐ Başlangıç sayfası: cinsiyet + şehir arama (Open-Meteo geocoding) → `profiles`'a kaydet
+- ☑ Başlangıç sayfası: cinsiyet + şehir arama (Open-Meteo geocoding) → `profiles`'a kaydet
 - ☐ `colorQuestions.ts`, `palettes.ts`, `colorScoring.ts` + **Vitest testleri**
 - ☐ Renk analizi sohbet ekranı (sorular, ilerleme, geri dönme) → sonuç ekranı (palet)
 

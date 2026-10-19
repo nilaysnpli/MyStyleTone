@@ -32,6 +32,7 @@
 | 23 | 2026-10-13 | GitHub deposu **private** | Daha güvenli başlangıç; istenirse sonra public yapılır |
 
 ## Açık sorular
+- Şehir araması yazılan metni Open-Meteo'ya (İsviçre) gönderiyor (e-posta/id gitmez). Aydınlatma metninde üçüncü taraf olarak anılacak; yurt dışı rıza metnine eklenip eklenmeyeceği aydınlatma sayfası yazılırken Nilay'a sorulacak.
 - Teslim tarihi kesin değil: 16 mi 23 Kasım haftası mı? (Plan ikisine de uyuyor.)
 - Gemini'nin güncel ücretsiz modeli ve limitleri → Hafta 3 başında kontrol edilecek.
 - Gemini anahtarı `AQ...` ile başlıyor (beklenen `AIza...` değil — Google biçimi değiştirmiş olabilir). AI Studio otomatik oluşturdu. İlk gerçek çağrıda (Hafta 3, `color-explanation`) çalıştığı doğrulanacak; çalışmazsa AI Studio → API keys tablosundan doğru anahtar alınıp Supabase secret güncellenecek.
@@ -57,7 +58,10 @@
 - **2026-10-14:** `LoginPage` (signInWithPassword, Türkçe hata mesajları, başarıda geçici olarak `/kombin`'e `navigate`, "Kayıt ol" linki). Form stili `src/styles/AuthForm.module.css`'e taşındı (iki sayfa ortak). Nilay 3 testi yaptı, geçti. Commit `4fad449`, push edildi.
 - **2026-10-14:** Oturum kontrolü: `App.tsx` `session` state + `useEffect`/`onAuthStateChange`, `isCheckingSession` ile "Yükleniyor…"; `RequireAuth` (children) korunan 5 sayfayı sarar; giriş yapmışsa /giris ve /kayit → /kombin; NavBar sadece oturum varken. Nilay 5 testi yaptı (gizli pencere dahil), geçti. Commit `c3a602f`, push edildi.
 - **2026-10-14:** Profil sayfasına "Çıkış yap" (signOut; yönlendirmeyi App + RequireAuth zinciri yapıyor) + aydınlatma metni linki. Nilay 3 testi yaptı, geçti. Commit `1b1da9d`, push edildi. Sıradaki: profiles'tan okuma → giriş sonrası yönlendirme kuralları (gender/city yoksa /baslangic, season yoksa /renk-analizi, yoksa /kombin).
-- **2026-10-19:** `src/components/HomeRedirect.tsx`: `profiles`'tan `gender, city_name, season` okur → /baslangic, /renk-analizi veya /kombin. `/` (oturum varsa) bu component'i gösterir; /giris ve /kayit oturum varsa `/`'e gider; `LoginPage` artık kendisi `navigate` etmiyor. Build hatasız. Nilay testleri yaptı, geçti. Sıradaki: aydınlatma metni sayfası (`/gizlilik`) veya başlangıç sayfası.
+- **2026-10-19:** `src/components/HomeRedirect.tsx`: `profiles`'tan `gender, city_name, season` okur → /baslangic, /renk-analizi veya /kombin. `/` (oturum varsa) bu component'i gösterir; /giris ve /kayit oturum varsa `/`'e gider; `LoginPage` artık kendisi `navigate` etmiyor. Build hatasız. Nilay testleri yaptı, geçti. Commit `901f147`, push edildi. Sıradaki: aydınlatma metni sayfası (`/gizlilik`) veya başlangıç sayfası.
+- **2026-10-19:** Başlangıç sayfası 1/3: `src/types.ts` (`Gender`), `OnboardingPage` cinsiyet kartları (`selectedGender` state, `.map` ile 3 buton, `aria-pressed`) + `.module.css`. Build hatasız. Nilay testleri yaptı, geçti (commit edilmedi).
+- **2026-10-19:** Başlangıç 2/3: `src/lib/geocoding.ts` (`searchCities`, Open-Meteo, en fazla 5 sonuç), `types.ts`'e `City`. `OnboardingPage`: yazdıkça arama (`useEffect` + 400 ms `setTimeout`, temizlikte `clearTimeout` + `isCancelled`), en az 2 harf, `searchedQuery` ile 'Sonuç bulunamadı' yanıp sönmez; seçilince 'Seçilen: …'. Build hatasız. Nilay testleri yaptı, geçti (commit edilmedi).
+- **2026-10-19:** Başlangıç 3/3: 'Devam et' butonu (cinsiyet + şehir seçilmeden pasif) → `getSession` ile kullanıcı id'si → `profiles` `.update({ gender, city_name, city_lat, city_lon }).eq('id', userId)` → `/renk-analizi`. Kaydediliyor/hata durumları. Build hatasız. Nilay testleri yaptı, geçti.
 
 ## Öğrenilen React / TS kavramları
 > Bir kavram ilk kez kullanıldığında buraya 1 satırlık tanımıyla eklenir. Tekrar sormadan önce buraya bak.
@@ -93,6 +97,12 @@
 | RLS (SQL) | Her sorguya veritabanının eklediği `WHERE id = auth.uid()`; `using` = hangi satırlar, `with check` = değişiklik sonrası kontrol | `create_profiles.sql` |
 | Trigger (SQL) | "Bu olay olunca şu fonksiyonu çalıştır"; yeni kullanıcı → profil satırı | `create_profiles.sql` |
 | Supabase'den okuma | `supabase.from('tablo').select('sütunlar').single()` = SQL'deki `SELECT sütunlar FROM tablo` (+ RLS'nin WHERE'i); `.single()` tek satır bekler | `HomeRedirect.tsx` |
+| Birleşim tipi (TS) | `type Gender = 'female' \| 'male' \| 'unspecified'`: sadece bu değerlerden biri olabilir (SQL'deki CHECK gibi) | `src/types.ts` |
+| Listeyi `.map` ile çizmek | Diziden JSX üretmek (R'deki `lapply` gibi); her öğeye benzersiz `key` verilir | `OnboardingPage.tsx` |
+| `fetch` | Tarayıcıdan bir adrese istek atıp cevabı almak; `await response.json()` ile veriye çevrilir | `src/lib/geocoding.ts` |
+| Bekletme (debounce) | `useEffect` içinde `setTimeout`; metin tekrar değişirse temizlik fonksiyonu `clearTimeout` ile eski aramayı iptal eder. Her harfte değil, yazma bitince 1 istek | `OnboardingPage.tsx` |
+| `try / catch / finally` | `try` dene, hata çıkarsa `catch` yakala, her durumda `finally` çalışır | `OnboardingPage.tsx` |
+| Supabase'e yazma | `.from('profiles').update({ sütun: değer }).eq('id', userId)` = `UPDATE profiles SET ... WHERE id = ...`; RLS yine de sadece kendi satırına izin verir | `OnboardingPage.tsx` |
 | `{ }` JSX içinde | JavaScript değeri yazmak için kapı: `{name}`, `style={{ ... }}` | `ColorSwatch.tsx` |
 
 ## Dikkat / öğrenilen dersler
