@@ -64,7 +64,7 @@ Hedef: Tüm MVP özellikleri bitmiş.
 - ☐ Görsel bütünlük turu: logo / site başlığı, tutarlı başlık boyutları ve boşluklar, gerekirse ücretsiz bir Google yazı tipi
 - ☐ 2–3 test kullanıcısıyla deneme; geri bildirimleri düzelt
 - ☐ Demo hesabı + örnek gardırop hazırla (kendi kıyafet fotoğrafların, yüzsüz)
-- ☐ Demo'dan 1 gün önce: Supabase projesi aktif mi? Gemini limiti dolmuş mu?
+- ☐ Demo'dan 1 gün önce: Supabase projesi aktif mi? Gemini limiti dolmuş mu? Netlify kredisi yetiyor mu, son sürüm yayında mı?
 - ☐ Kısa sunum: problem → akış → mimari → KVKK önlemleri → öğrendiklerim
 - ☐ README.md (kurulum adımları)
 

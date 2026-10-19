@@ -3,6 +3,9 @@
 [build]
   command = "npm run build"   # siteyi derle
   publish = "dist"            # derlenen dosyaların klasörü
+  # Kredi tasarrufu (MEMORY #30): son commit mesajında "[deploy]" yoksa derlemeyi ATLA.
+  # Netlify kuralı: komut 0 ile biterse atlar, 1 ile biterse derler.
+  ignore = "git log -1 --pretty=%B | grep -qF '[deploy]' && exit 1 || exit 0"
 
 [build.environment]
   NODE_VERSION = "24"         # bilgisayarımızdaki Node sürümüyle aynı
