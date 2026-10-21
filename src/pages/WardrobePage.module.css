@@ -24,3 +24,38 @@
   background: var(--color-secondary);
   font-size: 15px;
 }
+
+.addButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.counter {
+  margin-top: calc(-1 * var(--space-1)); /* başlığa yakın dursun */
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.hint,
+.empty {
+  font-size: 15px;
+  color: var(--color-text-muted);
+}
+
+.error {
+  font-size: 14px;
+  color: var(--color-error);
+}
+
+/* Izgara: telefonda 2, geniş ekranda 4 sütun */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-2);
+}
+
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

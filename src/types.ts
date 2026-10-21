@@ -63,3 +63,11 @@ export type ItemTags = {
   seasons: ItemSeason[]
   description: string // ör. "uzun kollu keten gömlek"
 }
+
+// Gardıroptaki kayıtlı bir parça (wardrobe_items satırı + gösterim için fotoğraf linki)
+export type WardrobeItem = ItemTags & {
+  id: string
+  image_path: string // Storage yolu: {user_id}/{id}.jpg
+  created_at: string
+  imageUrl: string | null // kısa ömürlü signed URL (1 saat); alınamadıysa null
+}

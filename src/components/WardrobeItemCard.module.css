@@ -1,0 +1,43 @@
+.card {
+  overflow: hidden; /* fotoğrafın köşeleri de yuvarlansın */
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: #fff;
+}
+
+/* Kare fotoğraf: her kart aynı boyda olsun, fotoğraf kırpılarak sığsın */
+.image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  background: var(--color-secondary);
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-1);
+}
+
+.category {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.color {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.colorDot {
+  flex-shrink: 0; /* uzun renk adında küçülmesin */
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border);
+}
