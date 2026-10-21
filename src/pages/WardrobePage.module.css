@@ -1,0 +1,26 @@
+.addButton {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  margin-bottom: var(--space-3);
+  padding: 14px;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--color-accent);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.addButton:hover {
+  background: var(--color-accent-hover);
+}
+
+.success {
+  max-width: 420px;
+  padding: 12px var(--space-2);
+  border-radius: var(--radius);
+  background: var(--color-secondary);
+  font-size: 15px;
+}

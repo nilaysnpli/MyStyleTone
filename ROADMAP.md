@@ -38,7 +38,7 @@ Hedef: AI'ın yazdığı renk açıklaması + fotoğraf yüklenip etiketlenen ga
 - ☑ SQL migration: `wardrobe_items` + RLS + 50 parça trigger'ı; `wardrobe` bucket + politikalar
 - ☑ `imageResize.ts` (küçült + EXIF temizle) — EXIF'in silindiğini bir GPS'li fotoğrafla doğrula
 - ☑ `tag-item` fonksiyonu
-- ☐ Gardırop: parça ekleme akışı (yüz uyarısı → etiketleme → düzenle → kaydet)
+- ☑ Gardırop: parça ekleme akışı (yüz uyarısı → etiketleme → düzenle → kaydet)
 - ☐ Gardırop listesi (signed URL), kategori filtresi, sayaç, silme (fotoğrafla birlikte)
 
 ## Hafta 4 — 2–8 Kasım · Kombin önerisi (genel)
