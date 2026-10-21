@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import AddItemFlow from '../components/AddItemFlow'
 import WardrobeItemCard from '../components/WardrobeItemCard'
-import { listWardrobeItems } from '../lib/wardrobe'
+import { deleteWardrobeItem, listWardrobeItems } from '../lib/wardrobe'
 import { supabase } from '../lib/supabaseClient'
 import { WARDROBE_LIMIT, categoryLabels } from '../data/categories'
 import type { WardrobeCategory, WardrobeItem } from '../types'
@@ -85,6 +85,14 @@ function WardrobePage() {
     setReloadKey(reloadKey + 1) // listeyi yenile
   }
 
+  // Kart onaylayınca çağırır. Hata olursa fırlatır, kart mesajı kendisi gösterir.
+  async function handleDelete(itemToDelete: WardrobeItem) {
+    await deleteWardrobeItem(itemToDelete)
+    // Veritabanına tekrar sormaya gerek yok: silineni listeden çıkar (yeni dizi!)
+    setItems((currentItems) => currentItems.filter((item) => item.id !== itemToDelete.id))
+    setSuccessMessage('')
+  }
+
   function handleStartAdding() {
     setSuccessMessage('')
     setIsAdding(true)
@@ -160,7 +168,7 @@ function WardrobePage() {
 
       <div className={styles.grid}>
         {visibleItems.map((item) => (
-          <WardrobeItemCard key={item.id} item={item} />
+          <WardrobeItemCard key={item.id} item={item} onDelete={() => handleDelete(item)} />
         ))}
       </div>
     </section>

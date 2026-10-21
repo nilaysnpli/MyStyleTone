@@ -39,7 +39,7 @@ Hedef: AI'ın yazdığı renk açıklaması + fotoğraf yüklenip etiketlenen ga
 - ☑ `imageResize.ts` (küçült + EXIF temizle) — EXIF'in silindiğini bir GPS'li fotoğrafla doğrula
 - ☑ `tag-item` fonksiyonu
 - ☑ Gardırop: parça ekleme akışı (yüz uyarısı → etiketleme → düzenle → kaydet)
-- ☐ Gardırop listesi (signed URL), kategori filtresi, sayaç, silme (fotoğrafla birlikte)
+- ☑ Gardırop listesi (signed URL), kategori filtresi, sayaç, silme (fotoğrafla birlikte)
 
 ## Hafta 4 — 2–8 Kasım · Kombin önerisi (genel)
 Hedef: Fotoğraf + ortam + hava → kombin kartı.

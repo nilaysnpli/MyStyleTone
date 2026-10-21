@@ -85,3 +85,21 @@ export async function listWardrobeItems(): Promise<WardrobeItem[]> {
     imageUrl: signedUrls?.find((signed) => signed.path === row.image_path)?.signedUrl ?? null,
   }))
 }
+
+// Parçayı sil (KVKK #8: fotoğrafı da). Sıra önemli: önce fotoğraf, sonra satır.
+// Satır silinemezse kart fotoğrafsız kalır ve kullanıcı tekrar silebilir;
+// tersi olsaydı listede görünmeyen, silinemeyen bir fotoğraf depoda kalırdı.
+export async function deleteWardrobeItem(item: WardrobeItem): Promise<void> {
+  const { error: removeError } = await supabase.storage.from(BUCKET).remove([item.image_path])
+  if (removeError) {
+    console.error('Fotoğraf silinemedi:', removeError.message)
+    throw new Error('Parça silinemedi. Tekrar dener misin?')
+  }
+
+  // SQL: DELETE FROM wardrobe_items WHERE id = ... (RLS: sadece kendi satırın)
+  const { error: deleteError } = await supabase.from('wardrobe_items').delete().eq('id', item.id)
+  if (deleteError) {
+    console.error('Parça silinemedi:', deleteError.code, deleteError.message)
+    throw new Error('Parça silinemedi. Tekrar dener misin?')
+  }
+}
