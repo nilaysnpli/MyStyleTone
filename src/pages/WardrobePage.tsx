@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react'
 import AddItemFlow from '../components/AddItemFlow'
 import WardrobeItemCard from '../components/WardrobeItemCard'
 import { listWardrobeItems } from '../lib/wardrobe'
-import { WARDROBE_LIMIT } from '../data/categories'
-import type { WardrobeItem } from '../types'
+import { supabase } from '../lib/supabaseClient'
+import { WARDROBE_LIMIT, categoryLabels } from '../data/categories'
+import type { WardrobeCategory, WardrobeItem } from '../types'
 import styles from './WardrobePage.module.css'
 
 function WardrobePage() {
@@ -16,6 +17,31 @@ function WardrobePage() {
   // Ekleme kutusu açık mı?
   const [isAdding, setIsAdding] = useState(false)
   const [successMessage, setSuccessMessage] = useState('')
+
+  // Filtre: 'all' = Tümü
+  const [selectedCategory, setSelectedCategory] = useState<WardrobeCategory | 'all'>('all')
+  // Cinsiyet "Erkek" ise "Elbise" filtresi gizlenir (DESIGN.md §6)
+  const [isMale, setIsMale] = useState(false)
+
+  // Açılışta bir kez: profildeki cinsiyet
+  useEffect(() => {
+    let isCancelled = false
+
+    async function loadGender() {
+      const { data: profile, error } = await supabase.from('profiles').select('gender').single()
+      if (error) {
+        // Kritik değil: okunamazsa tüm filtreler görünür
+        console.error('Cinsiyet okunamadı:', error.code, error.message)
+        return
+      }
+      if (!isCancelled) setIsMale(profile.gender === 'male')
+    }
+
+    loadGender()
+    return () => {
+      isCancelled = true
+    }
+  }, [])
 
   // Açılışta ve reloadKey her değiştiğinde parçaları yükle
   useEffect(() => {
@@ -43,7 +69,15 @@ function WardrobePage() {
     }
   }, [reloadKey])
 
-  const isFull = items.length >= WARDROBE_LIMIT // türetilmiş değer
+  // Türetilmiş değerler: her çizimde eldeki listeden hesaplanır, veritabanına tekrar sorulmaz
+  const isFull = items.length >= WARDROBE_LIMIT
+  const filterOptions = (Object.keys(categoryLabels) as WardrobeCategory[]).filter(
+    (category) => !(isMale && category === 'dress'),
+  )
+  const visibleItems =
+    selectedCategory === 'all'
+      ? items
+      : items.filter((item) => item.category === selectedCategory)
 
   function handleSaved() {
     setIsAdding(false)
@@ -95,8 +129,37 @@ function WardrobePage() {
         <p className={styles.empty}>Gardırobun henüz boş. İlk parçanı ekleyerek başla!</p>
       )}
 
+      {/* Kategori filtresi: sadece gardıropta parça varsa */}
+      {items.length > 0 && (
+        <div className={styles.filters}>
+          <button
+            type="button"
+            className={styles.chip}
+            aria-pressed={selectedCategory === 'all'}
+            onClick={() => setSelectedCategory('all')}
+          >
+            Tümü
+          </button>
+          {filterOptions.map((category) => (
+            <button
+              key={category}
+              type="button"
+              className={styles.chip}
+              aria-pressed={selectedCategory === category}
+              onClick={() => setSelectedCategory(category)}
+            >
+              {categoryLabels[category]}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {items.length > 0 && visibleItems.length === 0 && (
+        <p className={styles.empty}>Bu kategoride henüz parça yok.</p>
+      )}
+
       <div className={styles.grid}>
-        {items.map((item) => (
+        {visibleItems.map((item) => (
           <WardrobeItemCard key={item.id} item={item} />
         ))}
       </div>
