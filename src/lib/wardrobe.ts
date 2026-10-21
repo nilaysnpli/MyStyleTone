@@ -1,5 +1,6 @@
 // Gardırop veritabanı + fotoğraf deposu işlemleri tek yerde
 import { supabase } from './supabaseClient'
+import { capitalizeFirst } from '../logic/text'
 import type { ItemTags, WardrobeItem } from '../types'
 
 const BUCKET = 'wardrobe'
@@ -32,11 +33,11 @@ export async function saveWardrobeItem(image: Blob, tags: ItemTags): Promise<voi
     id: itemId,
     image_path: imagePath,
     category: tags.category,
-    color_name: tags.color_name.trim(),
+    color_name: capitalizeFirst(tags.color_name), // "mavi" → "Mavi"
     color_hex: tags.color_hex,
     pattern: tags.pattern,
     seasons: tags.seasons,
-    description: tags.description.trim(),
+    description: capitalizeFirst(tags.description),
   })
 
   if (insertError) {

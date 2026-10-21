@@ -36,11 +36,11 @@ Fotoğrafta insan varsa kişiyi değil, sadece kıyafeti değerlendir.
 - is_clothing: fotoğrafta bir kıyafet, ayakkabı veya aksesuar varsa true, yoksa false.
 - category: top (tişört, gömlek, kazak, bluz), bottom (pantolon, etek, şort), dress (elbise, tulum),
   shoes, outerwear (ceket, mont, kaban, hırka), accessory (çanta, şapka, kemer, atkı, takı).
-- color_name: baskın rengin kısa Türkçe adı, küçük harfle (ör. "lacivert", "krem", "hardal").
+- color_name: baskın rengin kısa Türkçe adı, ilk harfi büyük (ör. "Lacivert", "Krem", "Açık mavi").
 - color_hex: baskın rengin #RRGGBB kodu.
 - pattern: plain (düz), striped (çizgili), checked (ekose/kareli), floral (çiçekli), printed (baskılı/desenli), other.
 - seasons: uygun mevsimler; her mevsime uygunsa sadece ["all"].
-- description: parçanın Türkçe, kısa tarifi, en fazla 6 kelime (ör. "uzun kollu keten gömlek"). Marka yazma.`
+- description: parçanın Türkçe, kısa tarifi, en fazla 6 kelime, ilk harfi büyük (ör. "Uzun kollu keten gömlek"). Marka yazma.`
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -94,6 +94,10 @@ Deno.serve(async (req) => {
       return errorResponse('AI_ERROR', 'Fotoğraf etiketlenemedi. Tekrar dener misin?', 502)
     }
 
+    // Sadece ilk harfi büyüt (Türkçe: i → İ). Tarayıcıdaki capitalizeFirst ile aynı kural.
+    const capitalizeFirst = (text: string) =>
+      text.trim().charAt(0).toLocaleUpperCase('tr') + text.trim().slice(1)
+
     // Buraya geldiysek tipler doğrulandı; TypeScript'e bunu açıkça söylüyoruz
     const seasonList = seasons as string[]
     // "all" başka mevsimlerle birlikte geldiyse sadece "all" kalsın; tekrarları at
@@ -101,11 +105,11 @@ Deno.serve(async (req) => {
 
     return jsonResponse({
       category,
-      color_name: (color_name as string).trim().toLocaleLowerCase('tr'),
+      color_name: capitalizeFirst(color_name as string),
       color_hex: (color_hex as string).toUpperCase(),
       pattern,
       seasons: cleanSeasons,
-      description: (description as string).trim(),
+      description: capitalizeFirst(description as string),
     })
   } catch (error) {
     if (error instanceof GeminiError && error.code === 'RATE_LIMIT') {

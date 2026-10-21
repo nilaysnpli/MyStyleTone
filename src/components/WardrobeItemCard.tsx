@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { categoryLabels } from '../data/categories'
+import { capitalizeFirst } from '../logic/text'
 import type { WardrobeItem } from '../types'
 import styles from './WardrobeItemCard.module.css'
 
@@ -34,7 +35,7 @@ function WardrobeItemCard({ item, onDelete }: WardrobeItemCardProps) {
   return (
     <article className={styles.card}>
       {item.imageUrl ? (
-        <img src={item.imageUrl} alt={item.description} className={styles.image} loading="lazy" />
+        <img src={item.imageUrl} alt={capitalizeFirst(item.description)} className={styles.image} loading="lazy" />
       ) : (
         // Fotoğraf linki alınamadıysa renk kutusu yer tutar
         <div className={styles.image} style={{ background: item.color_hex }} />
@@ -53,7 +54,7 @@ function WardrobeItemCard({ item, onDelete }: WardrobeItemCardProps) {
         <span className={styles.category}>{categoryLabels[item.category]}</span>
         <span className={styles.color}>
           <span className={styles.colorDot} style={{ background: item.color_hex }} />
-          {item.color_name}
+          {capitalizeFirst(item.color_name)}
         </span>
       </div>
 
