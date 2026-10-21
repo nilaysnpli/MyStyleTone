@@ -1,0 +1,32 @@
+// Gardırop sabitleri: veritabanı kodları → ekranda görünen Türkçe adlar
+// Kodlar (anahtarlar) create_wardrobe.sql'deki CHECK kısıtlarıyla AYNI olmalı.
+import type { ClothingPattern, ItemSeason, WardrobeCategory } from '../types'
+
+// En fazla parça sayısı (veritabanındaki trigger ile aynı sayı)
+export const WARDROBE_LIMIT = 50
+
+export const categoryLabels: Record<WardrobeCategory, string> = {
+  top: 'Üst giyim',
+  bottom: 'Alt giyim',
+  dress: 'Elbise / tulum',
+  shoes: 'Ayakkabı',
+  outerwear: 'Dış giyim',
+  accessory: 'Aksesuar',
+}
+
+export const patternLabels: Record<ClothingPattern, string> = {
+  plain: 'Düz',
+  striped: 'Çizgili',
+  checked: 'Ekose',
+  floral: 'Çiçekli',
+  printed: 'Baskılı',
+  other: 'Diğer',
+}
+
+export const seasonLabels: Record<ItemSeason, string> = {
+  all: 'Her mevsim',
+  spring: 'İlkbahar',
+  summer: 'Yaz',
+  autumn: 'Sonbahar',
+  winter: 'Kış',
+}

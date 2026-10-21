@@ -58,3 +58,17 @@ export async function resizeImage(file: File): Promise<Blob> {
     )
   })
 }
+
+// Blob'u base64 metne çevirir (Edge Function'a JSON içinde fotoğraf göndermek için).
+// FileReader "data:image/jpeg;base64,AAAA..." döndürür; virgülden sonrası asıl veri.
+export function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => {
+      const dataUrl = reader.result as string
+      resolve(dataUrl.slice(dataUrl.indexOf(',') + 1))
+    }
+    reader.onerror = () => reject(new Error('Fotoğraf okunamadı.'))
+    reader.readAsDataURL(blob)
+  })
+}

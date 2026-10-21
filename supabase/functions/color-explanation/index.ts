@@ -2,7 +2,7 @@
 // Girdi: { season, warmth, depth } → Çıktı: { explanation }
 // Gemini'ye sadece mevsim ve puanlar gider; e-posta, id, isim GİTMEZ (KVKK).
 
-import { createClient } from 'npm:@supabase/supabase-js@2'
+import { getUserClient } from '../_shared/auth.ts'
 import { askGeminiJson, GeminiError } from '../_shared/gemini.ts'
 import { corsHeaders, errorResponse, jsonResponse } from '../_shared/http.ts'
 
@@ -28,18 +28,8 @@ Deno.serve(async (req) => {
     return new Response('ok', { headers: corsHeaders })
   }
 
-  // 1) Giriş yapmış kullanıcı mı? Token'ı Supabase Auth'a sorarak doğrula.
-  const authHeader = req.headers.get('Authorization')
-  if (!authHeader) {
-    return errorResponse('UNAUTHORIZED', 'Lütfen tekrar giriş yap.', 401)
-  }
-  const supabase = createClient(
-    Deno.env.get('SUPABASE_URL')!,
-    Deno.env.get('SUPABASE_ANON_KEY')!,
-    { global: { headers: { Authorization: authHeader } } },
-  )
-  const { error: userError } = await supabase.auth.getUser()
-  if (userError) {
+  // 1) Giriş yapmış kullanıcı mı?
+  if (!(await getUserClient(req))) {
     return errorResponse('UNAUTHORIZED', 'Lütfen tekrar giriş yap.', 401)
   }
 

@@ -48,3 +48,18 @@ export type SeasonPalette = {
   colors: PaletteColor[] // yakışan renkler
   avoid: PaletteColor[] // kaçınılacak renkler
 }
+
+// Gardırop etiketleri — değerler veritabanındaki CHECK kısıtlarıyla AYNI (create_wardrobe.sql)
+export type WardrobeCategory = 'top' | 'bottom' | 'dress' | 'shoes' | 'outerwear' | 'accessory'
+export type ClothingPattern = 'plain' | 'striped' | 'checked' | 'floral' | 'printed' | 'other'
+export type ItemSeason = 'all' | Season
+
+// tag-item'ın döndürdüğü etiketler (kullanıcı kaydetmeden önce düzeltebilir)
+export type ItemTags = {
+  category: WardrobeCategory
+  color_name: string // Türkçe, ör. "lacivert"
+  color_hex: string // ör. "#1F2A44"
+  pattern: ClothingPattern
+  seasons: ItemSeason[]
+  description: string // ör. "uzun kollu keten gömlek"
+}

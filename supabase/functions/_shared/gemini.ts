@@ -19,13 +19,25 @@ type GeminiResponse = {
 }
 
 // İstemi ve beklenen JSON şemasını gönderir, Gemini'nin doldurduğu JSON'u döndürür.
+// imageBase64 verilirse (küçültülmüş JPEG) fotoğraf da istemle birlikte gider.
 // Dönen değer "unknown": çağıran fonksiyon alanları kullanmadan önce doğrulamalı.
-export async function askGeminiJson(prompt: string, responseSchema: object): Promise<unknown> {
+export async function askGeminiJson(
+  prompt: string,
+  responseSchema: object,
+  imageBase64?: string,
+): Promise<unknown> {
   const apiKey = Deno.env.get('GEMINI_API_KEY')
   const model = Deno.env.get('GEMINI_MODEL')
   if (!apiKey || !model) {
     throw new GeminiError('AI_ERROR', 'GEMINI_API_KEY veya GEMINI_MODEL eksik')
   }
+
+  // Mesajın parçaları: önce (varsa) fotoğraf, sonra metin
+  const parts: object[] = []
+  if (imageBase64) {
+    parts.push({ inlineData: { mimeType: 'image/jpeg', data: imageBase64 } })
+  }
+  parts.push({ text: prompt })
 
   const response = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
@@ -36,7 +48,7 @@ export async function askGeminiJson(prompt: string, responseSchema: object): Pro
         'x-goog-api-key': apiKey, // anahtar adreste değil başlıkta: loglarda görünmesin
       },
       body: JSON.stringify({
-        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        contents: [{ role: 'user', parts }],
         generationConfig: {
           responseMimeType: 'application/json', // serbest metin değil, JSON yaz
           responseSchema, // hangi alanlar olacak
@@ -55,9 +67,9 @@ export async function askGeminiJson(prompt: string, responseSchema: object): Pro
   }
 
   const data: GeminiResponse = await response.json()
-  const parts = data.candidates?.[0]?.content?.parts ?? []
+  const answerParts = data.candidates?.[0]?.content?.parts ?? []
   // "Düşünme" parçalarını atla, sadece asıl cevabı birleştir
-  const text = parts
+  const text = answerParts
     .filter((part) => !part.thought)
     .map((part) => part.text ?? '')
     .join('')

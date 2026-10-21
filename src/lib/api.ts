@@ -1,7 +1,9 @@
 // Edge Function çağrıları TEK yerde. Component'ler doğrudan fetch yapmaz, buradaki fonksiyonları kullanır.
 import { FunctionsHttpError } from '@supabase/supabase-js'
 import { supabase } from './supabaseClient'
+import { blobToBase64 } from './imageResize'
 import type { ColorScoreResult } from '../logic/colorScoring'
+import type { ItemTags } from '../types'
 
 const GENERIC_ERROR = 'Bir şeyler ters gitti. Biraz sonra tekrar dene.'
 
@@ -34,4 +36,21 @@ export async function getColorExplanation(result: ColorScoreResult): Promise<str
     throw new Error(GENERIC_ERROR)
   }
   return data.explanation
+}
+
+// Kıyafet fotoğrafını etiketlet (Edge Function: tag-item). Hiçbir şey kaydedilmez.
+// Dikkat: buraya sadece resizeImage'dan geçmiş (küçültülmüş, EXIF'siz) fotoğraf verilir.
+export async function tagItem(resizedImage: Blob): Promise<ItemTags> {
+  const imageBase64 = await blobToBase64(resizedImage)
+  const { data, error } = await supabase.functions.invoke('tag-item', {
+    body: { imageBase64 },
+  })
+
+  if (error) {
+    throw new Error(await readErrorMessage(error))
+  }
+  if (typeof data?.category !== 'string' || !Array.isArray(data?.seasons)) {
+    throw new Error(GENERIC_ERROR)
+  }
+  return data as ItemTags
 }
