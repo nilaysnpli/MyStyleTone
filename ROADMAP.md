@@ -36,7 +36,7 @@ Hedef: AI'ın yazdığı renk açıklaması + fotoğraf yüklenip etiketlenen ga
 - ☑ **React kavramları:** `useEffect`, veri çekme, yükleniyor/hata durumları
 - ☑ İlk Edge Function: `_shared/gemini.ts` + `color-explanation` → sonuç ekranında göster
 - ☑ SQL migration: `wardrobe_items` + RLS + 50 parça trigger'ı; `wardrobe` bucket + politikalar
-- ☐ `imageResize.ts` (küçült + EXIF temizle) — EXIF'in silindiğini bir GPS'li fotoğrafla doğrula
+- ☑ `imageResize.ts` (küçült + EXIF temizle) — EXIF'in silindiğini bir GPS'li fotoğrafla doğrula
 - ☐ `tag-item` fonksiyonu
 - ☐ Gardırop: parça ekleme akışı (yüz uyarısı → etiketleme → düzenle → kaydet)
 - ☐ Gardırop listesi (signed URL), kategori filtresi, sayaç, silme (fotoğrafla birlikte)
