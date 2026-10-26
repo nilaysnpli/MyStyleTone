@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { suggestOutfit } from '../lib/api'
 import { resizeImage } from '../lib/imageResize'
+import AddItemFlow from '../components/AddItemFlow'
 import OutfitCard from '../components/OutfitCard'
 import { occasionLabels } from '../data/categories'
 import type { Occasion, OutfitSuggestion } from '../types'
@@ -16,6 +17,9 @@ function OutfitPage() {
   const [startImage, setStartImage] = useState<Blob | null>(null)
   const [previewUrl, setPreviewUrl] = useState('')
   const [isPreparingImage, setIsPreparingImage] = useState(false)
+  // "＋ Gardıroba ekle": sadece kullanıcı basarsa fotoğraf kaydedilir (KVKK #6)
+  const [isAddingToWardrobe, setIsAddingToWardrobe] = useState(false)
+  const [isSavedToWardrobe, setIsSavedToWardrobe] = useState(false)
 
   const [isSuggesting, setIsSuggesting] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
@@ -54,6 +58,7 @@ function OutfitPage() {
       // KVKK: ham dosya asla gönderilmez; önce küçült + EXIF'i sil
       const resized = await resizeImage(file)
       setSuggestion(null) // eski kart eski fotoğrafa göreydi
+      setIsSavedToWardrobe(false) // yeni fotoğraf henüz gardıropta değil
       setStartImage(resized)
       setPreviewUrl(URL.createObjectURL(resized))
     } catch (error) {
@@ -65,6 +70,7 @@ function OutfitPage() {
 
   function handleRemoveImage() {
     setSuggestion(null) // kart artık olmayan fotoğrafa göre kurulmuştu
+    setIsSavedToWardrobe(false)
     setStartImage(null)
     setPreviewUrl('') // effect'in temizliği eski adresi bellekten siler
   }
@@ -95,17 +101,41 @@ function OutfitPage() {
       <h1>Kombin oluştur</h1>
 
       <h2 className={styles.label}>Başlangıç parçası (isteğe bağlı)</h2>
-      {startImage && previewUrl ? (
+      {startImage && previewUrl && isAddingToWardrobe ? (
+        // Aynı fotoğrafla gardırop ekleme akışı: seçme adımı atlanır, etiketleme başlar
+        <AddItemFlow
+          initialImage={startImage}
+          onCancel={() => setIsAddingToWardrobe(false)}
+          onSaved={() => {
+            setIsAddingToWardrobe(false)
+            setIsSavedToWardrobe(true)
+          }}
+        />
+      ) : startImage && previewUrl ? (
         <div className={styles.startItem}>
           <img src={previewUrl} alt="Başlangıç parçası" className={styles.preview} />
-          <button
-            type="button"
-            className={styles.removeButton}
-            onClick={handleRemoveImage}
-            disabled={isSuggesting}
-          >
-            ✕ kaldır
-          </button>
+          <div className={styles.startActions}>
+            {isSavedToWardrobe ? (
+              <p className={styles.saved}>Gardırobuna eklendi ✓</p>
+            ) : (
+              <button
+                type="button"
+                className={styles.removeButton}
+                onClick={() => setIsAddingToWardrobe(true)}
+                disabled={isSuggesting}
+              >
+                ＋ Gardıroba ekle
+              </button>
+            )}
+            <button
+              type="button"
+              className={styles.removeButton}
+              onClick={handleRemoveImage}
+              disabled={isSuggesting}
+            >
+              ✕ kaldır
+            </button>
+          </div>
         </div>
       ) : (
         <>

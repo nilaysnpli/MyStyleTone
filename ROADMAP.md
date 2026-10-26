@@ -48,7 +48,7 @@ Hedef: Fotoğraf + ortam + hava → kombin kartı.
 - ☑ Kombin oluştur ekranı: fotoğraf yükle / ortam chip'leri / hava kutusu
 - ☑ `OutfitCard` component'i (renk kutucukları, bağlam satırı, neden, hava notu)
 - ☑ Tek seferlik fotoğrafın **kaydedilmediğini** doğrula (Storage + tablo boş kalmalı)
-- ☐ "＋ Gardıroba ekle" butonu (tek seferlik fotoğrafı ekleme akışına sokar)
+- ☑ "＋ Gardıroba ekle" butonu (tek seferlik fotoğrafı ekleme akışına sokar)
 
 ## Hafta 5 — 9–13 Kasım · Gardırop eşleştirme + KVKK tamamlama
 Hedef: Tüm MVP özellikleri bitmiş.

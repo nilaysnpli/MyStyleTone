@@ -15,10 +15,12 @@ const seasonOptions = Object.keys(seasonLabels) as ItemSeason[]
 type AddItemFlowProps = {
   onCancel: () => void // kullanıcı vazgeçince (fonksiyon da prop olarak verilebilir)
   onSaved: () => void // parça kaydedilince
+  // İsteğe bağlı: zaten küçültülmüş bir fotoğrafla başla (Kombin ekranındaki "＋ Gardıroba ekle")
+  initialImage?: Blob
 }
 
 // Gardıroba parça ekleme: fotoğraf seç → küçült → AI etiketlesin → düzenle → kaydet
-function AddItemFlow({ onCancel, onSaved }: AddItemFlowProps) {
+function AddItemFlow({ onCancel, onSaved, initialImage }: AddItemFlowProps) {
   const [resizedImage, setResizedImage] = useState<Blob | null>(null)
   const [previewUrl, setPreviewUrl] = useState('')
   const [tags, setTags] = useState<ItemTags | null>(null)
@@ -54,28 +56,48 @@ function AddItemFlow({ onCancel, onSaved }: AddItemFlowProps) {
     }
   }, [previewUrl])
 
-  async function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0]
-    event.target.value = '' // aynı dosya tekrar seçilirse de onChange çalışsın
-    if (!file) return
-
+  // Küçültülmüş fotoğrafı göster ve AI'a etiketlet (yeni seçilen ya da dışarıdan gelen)
+  async function tagImage(resized: Blob) {
     setErrorMessage('')
     setTags(null)
-    setResizedImage(null)
     setIsTagging(true)
-
+    setResizedImage(resized)
+    setPreviewUrl(URL.createObjectURL(resized))
     try {
-      // KVKK: ham dosya asla gönderilmez; önce küçült + EXIF'i sil
-      const resized = await resizeImage(file)
-      setResizedImage(resized)
-      setPreviewUrl(URL.createObjectURL(resized))
-
       setTags(await tagItem(resized))
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Fotoğraf etiketlenemedi.')
     } finally {
       setIsTagging(false)
     }
+  }
+
+  // Dışarıdan fotoğraf geldiyse etiketlemeyi kendiliğinden başlat.
+  // setTimeout + clearTimeout: geliştirme modunda effect iki kez çalışır; ilkinin
+  // zamanlayıcısı temizlikte iptal olur → Gemini'ye tek istek gider.
+  useEffect(() => {
+    if (!initialImage) return
+    const timer = setTimeout(() => tagImage(initialImage), 0)
+    return () => clearTimeout(timer)
+  }, [initialImage]) // fotoğraf değişmedikçe tekrar çalışmaz
+
+  async function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    event.target.value = '' // aynı dosya tekrar seçilirse de onChange çalışsın
+    if (!file) return
+
+    setErrorMessage('')
+    setIsTagging(true)
+    let resized: Blob
+    try {
+      // KVKK: ham dosya asla gönderilmez; önce küçült + EXIF'i sil
+      resized = await resizeImage(file)
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Fotoğraf açılamadı.')
+      setIsTagging(false)
+      return
+    }
+    await tagImage(resized)
   }
 
   return (
