@@ -4,7 +4,7 @@
 
 ## Uygulanan 10 önlem — her özellikte kontrol et
 1. **Aydınlatma metni** (`/gizlilik`): hangi veri, hangi amaçla, nerede saklanır, ne kadar süre, kullanıcı hakları (KVKK md. 11), iletişim.
-2. **Yurt dışı aktarım açık rızası:** Supabase (Almanya), Gemini (ABD), Netlify (ABD, site barındırma — IP) ve Open-Meteo (İsviçre, şehir arama / hava — IP + şehir metni) Türkiye dışında sayılır. Kayıtta aydınlatma onayından **ayrı**, başlangıçta **işaretsiz** kutu. Zaman damgası `profiles.transfer_consent_at` alanına yazılır.
+2. **Yurt dışı aktarım açık rızası:** Supabase (Almanya), Gemini (ABD), Netlify (ABD, site barındırma — IP) ve Open-Meteo (İsviçre, şehir arama — IP + şehir metni; hava — şehir merkez koordinatı, sunucumuz üzerinden) Türkiye dışında sayılır. Kayıtta aydınlatma onayından **ayrı**, başlangıçta **işaretsiz** kutu. Zaman damgası `profiles.transfer_consent_at` alanına yazılır.
 3. **Veri minimizasyonu:** selfie yok, kesin konum yok (sadece şehir), cinsiyette "belirtmek istemiyorum" var, kombin geçmişi yok. Yeni bir alan eklemeden önce sor: *gerçekten gerekli mi?*
 4. **EXIF temizleme:** Yüklenen her fotoğraf önce tarayıcıda `imageResize.ts` ile yeniden kodlanır. Ham dosya **asla** doğrudan Storage'a veya AI'a gönderilmez.
 5. **Yüz uyarısı:** Her fotoğraf yükleme noktasında "Sadece kıyafeti çek, yüzün görünmesin."

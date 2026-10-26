@@ -3,7 +3,7 @@ import styles from './PrivacyPage.module.css'
 // Değişirse sadece burayı güncelle
 const DATA_CONTROLLER_NAME = 'Nilay'
 const CONTACT_EMAIL = 'mystyletone.destek@gmail.com'
-const LAST_UPDATED = '19 Ekim 2026'
+const LAST_UPDATED = '26 Ekim 2026'
 
 // KVKK md. 10 aydınlatma metni (taslak — avukat görüşü değildir)
 function PrivacyPage() {
@@ -85,9 +85,10 @@ function PrivacyPage() {
           gardırop fotoğrafların burada saklanır.
         </li>
         <li>
-          <strong>Google Gemini — ABD:</strong> yapay zekâ hizmeti. Kıyafet fotoğrafları, kıyafet
-          etiketleri, mevsim sonucun, cinsiyet seçimin, seçtiğin ortam ve hava durumu metni (ör.
-          "İzmir, 18°C, yağmurlu") gönderilir. E-postan, kullanıcı numaran ve adın{' '}
+          <strong>Google Gemini — ABD:</strong> yapay zekâ hizmeti. Kıyafet fotoğrafları, gardırobundaki
+          parçaların etiketleri (renk, kategori gibi; kombin önerisinde fotoğrafları gönderilmez), renk
+          analizi sonucun (renk tipin, ör. İlkbahar), cinsiyet seçimin, seçtiğin ortam ve hava durumu
+          metni (ör. "İzmir, 18°C, yağmurlu") gönderilir. E-postan, kullanıcı numaran ve adın{' '}
           <strong>gönderilmez</strong>. Ücretsiz katman kullanıldığı için Google, gönderilen içeriği
           kendi hizmetlerini geliştirmek için kullanabilir; bu yüzden fotoğraflarda yüzünün
           görünmemesini istiyoruz.
@@ -98,7 +99,8 @@ function PrivacyPage() {
         </li>
         <li>
           <strong>Open-Meteo — İsviçre:</strong> şehir arama ve hava durumu. Şehir ararken yazdığın
-          metni ve IP adresini görür.
+          metni ve IP adresini görür. Kombin önerisinde hava durumu için seçtiğin şehrin merkez
+          koordinatı, bizim sunucumuz üzerinden gönderilir (bu istekte senin IP adresin görünmez).
         </li>
       </ul>
 
