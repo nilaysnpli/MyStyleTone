@@ -91,3 +91,20 @@ export async function suggestOutfit(options: {
   }
   return data as OutfitSuggestion
 }
+
+// Hesabı ve tüm verileri kalıcı olarak sil (Edge Function: delete-account).
+// Sunucu, yazılan e-postanın hesabınkiyle aynı olduğunu ayrıca kontrol eder.
+export async function deleteAccount(confirmEmail: string): Promise<void> {
+  const { data, error } = await supabase.functions.invoke('delete-account', {
+    body: { confirmEmail },
+  })
+
+  if (error) {
+    throw new Error(await readErrorMessage(error))
+  }
+  if (data?.ok !== true) {
+    throw new Error(GENERIC_ERROR)
+  }
+  // Kullanıcı artık yok: oturumu sadece bu tarayıcıda kapat (sunucuya sormaya gerek yok)
+  await supabase.auth.signOut({ scope: 'local' })
+}

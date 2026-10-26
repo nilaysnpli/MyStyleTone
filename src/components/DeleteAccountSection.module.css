@@ -1,0 +1,85 @@
+/* Sayfanın geri kalanından ayrı dursun: üstte çizgi, kırmızı vurgu */
+.dangerZone {
+  max-width: 420px;
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.title {
+  font-size: 16px;
+  color: var(--color-error);
+  margin-bottom: var(--space-1);
+}
+
+/* Açma butonu: kırmızı çerçeveli, dolgusuz (kazara basılmasın diye göze batmaz ama belli olur) */
+.openButton {
+  padding: 10px 16px;
+  border: 1px solid var(--color-error);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-error);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.confirm {
+  padding: var(--space-2);
+  border: 1px solid var(--color-error);
+  border-radius: var(--radius);
+  background: #fff;
+  font-size: 15px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: var(--space-2);
+  font-size: 14px;
+}
+
+.field input {
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  font-size: 16px; /* 16px altı telefonda otomatik yakınlaştırma yapar */
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-1);
+}
+
+/* Asıl silme butonu: dolgulu kırmızı */
+.deleteButton {
+  padding: 10px 16px;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--color-error);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.deleteButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.cancelButton {
+  padding: 10px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--color-text);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.error {
+  margin: var(--space-1) 0 0;
+  font-size: 14px;
+  color: var(--color-error);
+}

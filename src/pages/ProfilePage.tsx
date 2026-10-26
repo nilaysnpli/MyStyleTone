@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { supabase } from '../lib/supabaseClient'
 import GenderPicker from '../components/GenderPicker'
 import CitySearch from '../components/CitySearch'
+import DeleteAccountSection from '../components/DeleteAccountSection'
 import type { City, Gender } from '../types'
 import styles from './ProfilePage.module.css'
 
@@ -142,6 +143,8 @@ function ProfilePage() {
       </button>
 
       {errorMessage && <p className={styles.error}>{errorMessage}</p>}
+
+      <DeleteAccountSection />
     </section>
   )
 }
