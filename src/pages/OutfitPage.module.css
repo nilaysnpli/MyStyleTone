@@ -1,0 +1,166 @@
+.label {
+  font-size: 16px;
+  margin-bottom: var(--space-1);
+}
+
+/* Ortam chip'leri: gardırop filtresiyle aynı görünüm */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+}
+
+.chip {
+  padding: 8px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-text);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.chip[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.weather {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+  font-size: 15px;
+}
+
+.suggestButton {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  margin-bottom: var(--space-2);
+  padding: 14px;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--color-accent);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.suggestButton:hover {
+  background: var(--color-accent-hover);
+}
+
+.suggestButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.error {
+  font-size: 14px;
+  color: var(--color-error);
+}
+
+/* Kartın altındaki ikincil buton: aynı ayarlarla tekrar sor */
+.retryButton {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  padding: 12px;
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius);
+  background: none;
+  color: var(--color-accent);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.retryButton:hover {
+  background: var(--color-secondary);
+}
+
+.retryButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Fotoğraf seç: label buton gibi görünür; asıl buton "Öner" olduğu için çerçeveli (ikincil) */
+.pickButton {
+  display: block;
+  max-width: 420px;
+  margin-bottom: var(--space-1);
+  padding: 12px;
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius);
+  color: var(--color-accent);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+
+.pickButton:hover {
+  background: var(--color-secondary);
+}
+
+/* Klavyeyle odaklanılınca da görünsün */
+.pickButton:focus-within {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Gerçek dosya kutusu: ekranda görünmez ama hâlâ çalışır */
+.fileInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.faceWarning {
+  max-width: 420px;
+  margin-bottom: var(--space-3);
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+/* Seçilen fotoğraf: küçük önizleme + kaldır butonu yan yana */
+.startItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.preview {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: var(--radius);
+  border: 1px solid var(--color-border);
+}
+
+.removeButton {
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--color-text);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.removeButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

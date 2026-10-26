@@ -1,6 +1,6 @@
 // Gardırop sabitleri: veritabanı kodları → ekranda görünen Türkçe adlar
 // Kodlar (anahtarlar) create_wardrobe.sql'deki CHECK kısıtlarıyla AYNI olmalı.
-import type { ClothingPattern, ItemSeason, WardrobeCategory } from '../types'
+import type { ClothingPattern, ItemSeason, Occasion, WardrobeCategory } from '../types'
 
 // En fazla parça sayısı (veritabanındaki trigger ile aynı sayı)
 export const WARDROBE_LIMIT = 50
@@ -29,4 +29,14 @@ export const seasonLabels: Record<ItemSeason, string> = {
   summer: 'Yaz',
   autumn: 'Sonbahar',
   winter: 'Kış',
+}
+
+// Kombin ekranındaki ortam chip'leri (DESIGN.md); kodlar suggest-outfit ile AYNI
+export const occasionLabels: Record<Occasion, string> = {
+  work: 'İş',
+  school: 'Okul',
+  casual: 'Günlük',
+  event: 'Davet',
+  sport: 'Spor',
+  date: 'Randevu',
 }

@@ -3,7 +3,7 @@ import { FunctionsHttpError } from '@supabase/supabase-js'
 import { supabase } from './supabaseClient'
 import { blobToBase64 } from './imageResize'
 import type { ColorScoreResult } from '../logic/colorScoring'
-import type { ItemTags } from '../types'
+import type { ItemTags, Occasion, OutfitSuggestion } from '../types'
 
 const GENERIC_ERROR = 'Bir şeyler ters gitti. Biraz sonra tekrar dene.'
 
@@ -53,4 +53,33 @@ export async function tagItem(resizedImage: Blob): Promise<ItemTags> {
     throw new Error(GENERIC_ERROR)
   }
   return data as ItemTags
+}
+
+// Kombin önerisi iste (Edge Function: suggest-outfit). Kart hiçbir yere kaydedilmez.
+// startImage verilirse sadece resizeImage'dan geçmiş fotoğraf olmalı; o da kaydedilmez.
+export async function suggestOutfit(options: {
+  occasion: Occasion | null
+  useWeather: boolean
+  startImage: Blob | null
+}): Promise<OutfitSuggestion> {
+  const body: { occasion?: Occasion; useWeather: boolean; startItem?: { imageBase64: string } } = {
+    useWeather: options.useWeather,
+  }
+  // Seçilmeyen alanları hiç göndermiyoruz (sunucu "yok" olarak anlar)
+  if (options.occasion) {
+    body.occasion = options.occasion
+  }
+  if (options.startImage) {
+    body.startItem = { imageBase64: await blobToBase64(options.startImage) }
+  }
+
+  const { data, error } = await supabase.functions.invoke('suggest-outfit', { body })
+
+  if (error) {
+    throw new Error(await readErrorMessage(error))
+  }
+  if (typeof data?.title !== 'string' || !Array.isArray(data?.pieces)) {
+    throw new Error(GENERIC_ERROR)
+  }
+  return data as OutfitSuggestion
 }

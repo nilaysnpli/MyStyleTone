@@ -1,0 +1,90 @@
+.card {
+  max-width: 420px;
+  margin-bottom: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: #fff;
+  overflow: hidden; /* köşeler yuvarlak kalsın */
+}
+
+.header,
+.footer {
+  padding: var(--space-2);
+}
+
+.header {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.title {
+  margin-bottom: 4px;
+  font-size: 20px;
+}
+
+.context {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+/* Parça listesi: madde işaretsiz, satır satır */
+.pieces {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  list-style: none;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.piece {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+}
+
+/* Fotoğraf ve renk kutusu aynı boyutta: satırlar hizalı dursun */
+.photo,
+.colorBox {
+  flex-shrink: 0; /* uzun ad yüzünden küçülmesin */
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius);
+  border: 1px solid var(--color-border);
+}
+
+.photo {
+  object-fit: cover;
+}
+
+/* Metinler alt alta */
+.pieceText {
+  display: flex;
+  flex-direction: column;
+}
+
+.slot {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.name {
+  font-weight: 600;
+}
+
+.note {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.reason {
+  margin-bottom: var(--space-1);
+  font-size: 15px;
+}
+
+.weatherNote {
+  margin: 0;
+  padding: var(--space-1) 12px;
+  border-radius: var(--radius);
+  background: var(--color-secondary);
+  font-size: 14px;
+}

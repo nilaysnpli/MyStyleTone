@@ -45,9 +45,9 @@ Hedef: AI'ın yazdığı renk açıklaması + fotoğraf yüklenip etiketlenen ga
 Hedef: Fotoğraf + ortam + hava → kombin kartı.
 - ☑ `_shared/weather.ts` (Open-Meteo + hava kodu → Türkçe)
 - ☑ `suggest-outfit` — **önce sadece genel öneri** (gardırop eşleştirmesi yok)
-- ☐ Kombin oluştur ekranı: fotoğraf yükle / ortam chip'leri / hava kutusu
-- ☐ `OutfitCard` component'i (renk kutucukları, bağlam satırı, neden, hava notu)
-- ☐ Tek seferlik fotoğrafın **kaydedilmediğini** doğrula (Storage + tablo boş kalmalı)
+- ☑ Kombin oluştur ekranı: fotoğraf yükle / ortam chip'leri / hava kutusu
+- ☑ `OutfitCard` component'i (renk kutucukları, bağlam satırı, neden, hava notu)
+- ☑ Tek seferlik fotoğrafın **kaydedilmediğini** doğrula (Storage + tablo boş kalmalı)
 - ☐ "＋ Gardıroba ekle" butonu (tek seferlik fotoğrafı ekleme akışına sokar)
 
 ## Hafta 5 — 9–13 Kasım · Gardırop eşleştirme + KVKK tamamlama

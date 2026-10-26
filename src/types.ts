@@ -64,6 +64,30 @@ export type ItemTags = {
   description: string // ör. "uzun kollu keten gömlek"
 }
 
+// Kombin önerisi (suggest-outfit, TRD §6) -------------------------------------
+
+// Ortam seçimi — Edge Function'daki listeyle AYNI kodlar
+export type Occasion = 'work' | 'school' | 'casual' | 'event' | 'sport' | 'date'
+
+// Kombindeki tek bir parça
+export type OutfitPiece = {
+  slot: WardrobeCategory // kartta hangi satır: üst, alt, ayakkabı...
+  source: 'start' | 'wardrobe' | 'generic' // senin fotoğrafın / gardırobun / genel öneri
+  wardrobe_item_id?: string // sadece source 'wardrobe' ise (Hafta 5)
+  name: string // ör. "Taba loafer"
+  color_name: string
+  color_hex: string
+}
+
+// suggest-outfit'in döndürdüğü kart verisi
+export type OutfitSuggestion = {
+  title: string // ör. "Ofiste Rahat Şıklık"
+  context: { city?: string; tempC?: number; condition?: string; occasion?: string }
+  pieces: OutfitPiece[]
+  reason: string
+  weather_note?: string
+}
+
 // Gardıroptaki kayıtlı bir parça (wardrobe_items satırı + gösterim için fotoğraf linki)
 export type WardrobeItem = ItemTags & {
   id: string

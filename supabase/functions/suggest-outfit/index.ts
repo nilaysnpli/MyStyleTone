@@ -68,6 +68,23 @@ type OutfitPiece = {
   color_hex: string
 }
 
+// Listeden rastgele `count` tane farklı eleman seçer.
+// Her istekte farklı "öne çıkan renkler" → Gemini hep aynı güvenli nötrleri seçmesin.
+function pickRandom(list: string[], count: number): string[] {
+  const shuffled = [...list].sort(() => Math.random() - 0.5) // kopyayı karıştır
+  return shuffled.slice(0, count)
+}
+
+// Ortama göre parçaların tarzı gerçekten farklı olsun
+const occasionStyleHints: Record<string, string> = {
+  work: 'derli toplu, ofise uygun (kumaş pantolon, gömlek, blazer, loafer gibi)',
+  school: 'rahat ama özenli, bütün gün giyilebilir (jean, sweatshirt, sneaker gibi)',
+  casual: 'rahat, gündelik (tişört, jean, şort, sneaker gibi)',
+  event: 'şık, özel gün için (elbise veya takım, topuklu / klasik ayakkabı gibi)',
+  sport: 'hareket rahatlığı veren spor giyim (eşofman, tayt, spor ayakkabı gibi)',
+  date: 'şık ama rahat, özenli bir buluşma görünümü',
+}
+
 // tag-item ile aynı kural: sadece ilk harf büyük (Türkçe i → İ)
 const capitalizeFirst = (text: string) =>
   text.trim().charAt(0).toLocaleUpperCase('tr') + text.trim().slice(1)
@@ -136,7 +153,10 @@ Deno.serve(async (req) => {
   }
 
   // 5) İstem
-  const occasionText = occasion ? occasionLabels[occasion as string] : 'belirtilmedi (günlük kullanım)'
+  const occasionText = occasion
+    ? `${occasionLabels[occasion as string]} — ${occasionStyleHints[occasion as string]}`
+    : 'belirtilmedi (günlük kullanım)'
+  const accentColors = pickRandom(palette.colors, 2)
   const weatherText = weather ? weatherToText(profile.city_name ?? 'Şehir', weather) : 'dikkate alınmayacak'
   const startText = imageBase64
     ? `Kullanıcı bir fotoğraf yükledi. Fotoğraftaki TEK kıyafet parçası kombinin başlangıç parçasıdır:
@@ -155,7 +175,10 @@ Kullanıcı için tek bir kombin öner.
 ${startText}
 
 Kurallar:
-- Paletteki renkleri tercih et; kaçınılacak renkleri hiçbir parçada önerme (başlangıç parçası hariç).
+- Bu kombinde öne çıkacak renkler: ${accentColors.join(' ve ')}. Başlangıç parçası dışındaki en az bir parça bu renklerden biri olsun.
+  Diğer parçalarda paletin geri kalanını kullan; her parçayı nötr renklerden (krem, gri, bej, camel) seçme.
+- Kaçınılacak renkleri hiçbir parçada önerme (başlangıç parçası hariç).
+- Parça türleri ortamın tarzına uysun.
 - Kombin: ya üst (top) + alt (bottom) ya da elbise (dress); ayrıca ayakkabı (shoes).
   Hava veya ortam gerektiriyorsa dış giyim (outerwear), istersen 1 aksesuar (accessory) ekle. Her slot en fazla 1 kez.
 - Cinsiyet erkekse elbise önerme. Unisex ise herkesin giyebileceği parçalar öner.
