@@ -57,10 +57,10 @@ Hedef: Tüm MVP özellikleri bitmiş.
 - ☑ Profil sayfası: cinsiyet/şehir değiştir, renk analizini yenile
 - ☑ `delete-account` fonksiyonu + "Hesabımı sil" akışı — silindikten sonra Storage ve tabloları kontrol et
 - ☑ `kvkk-privacy` kuralındaki kontrol listesinin tamamını tek tek doğrula
-- ☐ Mobil görünüm turu (gerçek telefonda)
+- ◐ Mobil görünüm turu (gerçek telefonda) — 2026-10-26 Chrome telefon görünümünde (iPhone SE + büyük ekran) sorun yok; **gerçek telefonda kamera testi kaldı** (ev Wi-Fi veya hotspot)
 
 ## Hafta 6 — 16–20 Kasım · Cila, test, demo
-- ☐ Hata ve boş durum mesajlarını gözden geçir
+- ☑ Hata ve boş durum mesajlarını gözden geçir
 - ☐ Görsel bütünlük turu: logo / site başlığı, tutarlı başlık boyutları ve boşluklar, gerekirse ücretsiz bir Google yazı tipi
 - ☐ 2–3 test kullanıcısıyla deneme; geri bildirimleri düzelt
 - ☐ Demo hesabı + örnek gardırop hazırla (kendi kıyafet fotoğrafların, yüzsüz)

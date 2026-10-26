@@ -391,7 +391,7 @@ Kurallar:
     })
   } catch (error) {
     if (error instanceof GeminiError && error.code === 'RATE_LIMIT') {
-      return errorResponse('RATE_LIMIT', 'Şu an çok yoğunuz, bir dakika sonra tekrar dener misin?', 429)
+      return errorResponse('RATE_LIMIT', 'Şu an çok yoğunuz. Birkaç dakika sonra tekrar dener misin?', 429)
     }
     // Sadece kısa hata mesajı (fotoğraf / istem / cevap asla)
     console.error('suggest-outfit:', error instanceof Error ? error.message : 'bilinmeyen hata')

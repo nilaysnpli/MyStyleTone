@@ -1,14 +1,19 @@
 // Edge Function çağrıları TEK yerde. Component'ler doğrudan fetch yapmaz, buradaki fonksiyonları kullanır.
-import { FunctionsHttpError } from '@supabase/supabase-js'
+import { FunctionsFetchError, FunctionsHttpError } from '@supabase/supabase-js'
 import { supabase } from './supabaseClient'
 import { blobToBase64 } from './imageResize'
 import type { ColorScoreResult } from '../logic/colorScoring'
 import type { ItemTags, Occasion, OutfitSuggestion } from '../types'
 
 const GENERIC_ERROR = 'Bir şeyler ters gitti. Biraz sonra tekrar dene.'
+const NETWORK_ERROR = 'Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.'
 
 // Fonksiyon hata döndürdüyse, bizim yazdığımız Türkçe mesajı ({ error: { message } }) çıkar
 async function readErrorMessage(error: unknown): Promise<string> {
+  // İstek sunucuya hiç ulaşmadı (internet yok / koptu): sunucunun mesajı da yok
+  if (error instanceof FunctionsFetchError) {
+    return NETWORK_ERROR
+  }
   if (error instanceof FunctionsHttpError) {
     try {
       const body = await error.context.json()

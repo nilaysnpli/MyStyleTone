@@ -76,7 +76,7 @@ Marka, ürün veya link önerme. Başlık, madde işareti veya emoji kullanma.`
     return jsonResponse({ explanation: explanation.trim() })
   } catch (error) {
     if (error instanceof GeminiError && error.code === 'RATE_LIMIT') {
-      return errorResponse('RATE_LIMIT', 'Şu an çok yoğunuz, bir dakika sonra tekrar dener misin?', 429)
+      return errorResponse('RATE_LIMIT', 'Şu an çok yoğunuz. Birkaç dakika sonra tekrar dener misin?', 429)
     }
     // Sadece kısa hata mesajı loglanır (istem / cevap değil)
     console.error('color-explanation:', error instanceof Error ? error.message : 'bilinmeyen hata')

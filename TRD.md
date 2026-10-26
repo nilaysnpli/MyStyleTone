@@ -165,7 +165,7 @@ Sonuç kaydedilince **tek** Gemini çağrısı (`color-explanation`) 2–4 cüml
 Tüm fonksiyonlar:
 - Kullanıcının oturum token'ını (`Authorization` başlığı) doğrular; yoksa `401`.
 - Hataları `{ error: { code, message } }` biçiminde döner. `message` Türkçe ve kullanıcıya gösterilebilir olur.
-- Gemini `429` (limit) → `code: "RATE_LIMIT"`, mesaj: "Şu an çok yoğunuz, bir dakika sonra tekrar dener misin?"
+- Gemini `429` (limit) → `code: "RATE_LIMIT"`, mesaj: "Şu an çok yoğunuz. Birkaç dakika sonra tekrar dener misin?" (dakikalık ve günlük limit ayırt edilmediği için "bir dakika" denmez)
 - **Görsel içeriği veya kişisel veriyi loglamaz.**
 
 ### `tag-item`
