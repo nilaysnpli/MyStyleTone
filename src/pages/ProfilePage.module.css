@@ -1,3 +1,51 @@
+.question {
+  font-size: 18px;
+  margin-bottom: var(--space-1);
+}
+
+.status {
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.saved {
+  margin-top: var(--space-1);
+  font-size: 14px;
+}
+
+.saveButton {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  margin-top: var(--space-3);
+  padding: 14px;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--color-accent);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.saveButton:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+
+.saveButton:disabled {
+  background: var(--color-border);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+/* Bağlantılar alt alta, bilgi formundan ayrı dursun */
+.links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: var(--space-4) 0 var(--space-3);
+}
+
 /* İkincil buton: çerçeveli, dolgusuz (ana eylem değil) */
 .signOutButton {
   padding: 12px 20px;

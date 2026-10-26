@@ -1,92 +1,12 @@
+/* Kartlar → GenderPicker.module.css, şehir arama → CitySearch.module.css */
+
 .question {
   font-size: 18px;
   margin-bottom: var(--space-1);
 }
 
-/* Telefonda kartlar alt alta */
-.cards {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  max-width: 420px;
-}
-
-.card {
-  padding: var(--space-2);
-  border: 2px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-secondary);
-  color: var(--color-text);
-  font-size: 16px;
-  text-align: left;
-  cursor: pointer;
-}
-
-.card:hover {
-  border-color: var(--color-accent-hover);
-}
-
-/* Seçili kart: terrakota çerçeve */
-.cardSelected {
-  border-color: var(--color-accent);
-  font-weight: 600;
-}
-
 .note {
   margin-top: var(--space-3);
-  font-size: 14px;
-  color: var(--color-text-muted);
-}
-
-.cityField {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  max-width: 420px;
-  font-size: 14px;
-}
-
-.cityField input {
-  padding: 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: #fff;
-  font-size: 16px; /* 16px altı telefonda otomatik yakınlaştırma yapar */
-}
-
-/* Öneri listesi: madde işaretsiz, kutunun hemen altında */
-.cityList {
-  list-style: none;
-  margin: 4px 0 0;
-  padding: 0;
-  max-width: 420px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: #fff;
-  overflow: hidden;
-}
-
-.cityOption {
-  width: 100%;
-  padding: 12px;
-  border: none;
-  border-bottom: 1px solid var(--color-border);
-  background: none;
-  color: var(--color-text);
-  font-size: 16px;
-  text-align: left;
-  cursor: pointer;
-}
-
-.cityList li:last-child .cityOption {
-  border-bottom: none;
-}
-
-.cityOption:hover {
-  background: var(--color-secondary);
-}
-
-.status {
   font-size: 14px;
   color: var(--color-text-muted);
 }
