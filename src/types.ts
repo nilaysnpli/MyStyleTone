@@ -73,7 +73,8 @@ export type Occasion = 'work' | 'school' | 'casual' | 'event' | 'sport' | 'date'
 export type OutfitPiece = {
   slot: WardrobeCategory // kartta hangi satır: üst, alt, ayakkabı...
   source: 'start' | 'wardrobe' | 'generic' // senin fotoğrafın / gardırobun / genel öneri
-  wardrobe_item_id?: string // sadece source 'wardrobe' ise (Hafta 5)
+  wardrobe_item_id?: string // sadece source 'wardrobe' ise
+  image_url?: string // gardırop parçasının süreli fotoğraf linki (1 saat)
   name: string // ör. "Taba loafer"
   color_name: string
   color_hex: string

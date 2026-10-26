@@ -52,7 +52,7 @@ Hedef: Fotoğraf + ortam + hava → kombin kartı.
 
 ## Hafta 5 — 9–13 Kasım · Gardırop eşleştirme + KVKK tamamlama
 Hedef: Tüm MVP özellikleri bitmiş.
-- ☐ `suggest-outfit`: gardırop etiketlerini ekle, `wardrobe_item_id` doğrulaması, kartta kendi fotoğrafı
+- ☑ `suggest-outfit`: gardırop etiketlerini ekle, `wardrobe_item_id` doğrulaması, kartta kendi fotoğrafı
 - ☐ "Gardıroptan seç" ile başlangıç parçası
 - ☐ Profil sayfası: cinsiyet/şehir değiştir, renk analizini yenile
 - ☐ `delete-account` fonksiyonu + "Hesabımı sil" akışı — silindikten sonra Storage ve tabloları kontrol et

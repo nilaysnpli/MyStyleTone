@@ -194,6 +194,7 @@ Tüm fonksiyonlar:
   4. Başlangıç parçası fotoğrafsa: fotoğraf Gemini'ye gider ama **hiçbir yere kaydedilmez**.
   5. Gemini'ye yapılandırılmış JSON şeması ile tek istek.
   6. Dönen `wardrobe_item_id` değerlerini doğrula: gerçekten bu kullanıcının listesinde yoksa o parçayı genel öneriye çevir.
+     Uygulama: Gemini'ye gerçek id değil isteğe özel kısa numara (`P1`, `P2`…) gider; sunucu numarayı gerçek parçaya çevirir, listede olmayan numara → genel öneri. Gardırop parçasının ad/renk/kategorisi veritabanından alınır.
 - **Çıktı:**
   ```ts
   {
@@ -203,6 +204,7 @@ Tüm fonksiyonlar:
       slot: 'top' | 'bottom' | 'dress' | 'shoes' | 'outerwear' | 'accessory';
       source: 'start' | 'wardrobe' | 'generic';
       wardrobe_item_id?: string;
+      image_url?: string;                // gardırop parçası: 1 saatlik signed URL (sunucu üretir)
       name: string;                      // "Taba loafer"
       color_name: string;
       color_hex: string;

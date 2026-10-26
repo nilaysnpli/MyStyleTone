@@ -1,8 +1,10 @@
-// Kombin önerisi (TRD §6) — ŞİMDİLİK SADECE GENEL ÖNERİ (gardırop eşleştirmesi Hafta 5'te)
+// Kombin önerisi (TRD §6): önce gardıroptan, uygun yoksa genel parça
 // Girdi: { startItem?: { imageBase64 }, occasion?, useWeather }
 // Çıktı: { title, context, pieces, reason, weather_note? }
 // Tek seferlik fotoğraf sadece Gemini'ye gider: Storage'a, tabloya veya loga YAZILMAZ (KVKK #6).
 // Gemini'ye e-posta, id, isim veya koordinat GİTMEZ; hava sadece kısa metin olarak gider.
+// Gardırop: sadece METİN etiketleri gider (fotoğraf değil). Parçalar Gemini'ye gerçek id ile değil,
+// bu isteğe özel kısa numarayla (P1, P2...) gösterilir; numarayı gerçek parçaya sunucu çevirir.
 
 import { getUserClient } from '../_shared/auth.ts'
 import { askGeminiJson, GeminiError } from '../_shared/gemini.ts'
@@ -28,8 +30,11 @@ const genderTexts: Record<string, string> = {
 
 // Kartta parçalar hep bu sırayla görünür (DESIGN.md)
 const SLOTS = ['top', 'bottom', 'dress', 'shoes', 'outerwear', 'accessory']
-// Şimdilik sadece iki kaynak var; 'wardrobe' Hafta 5'te eklenecek
-const SOURCES = ['start', 'generic']
+// Parça nereden geliyor: yüklenen fotoğraf / kullanıcının gardırobu / genel öneri
+const SOURCES = ['start', 'wardrobe', 'generic']
+
+// Gardırop fotoğrafının süreli linki (listWardrobeItems ile aynı: 1 saat)
+const SIGNED_URL_SECONDS = 3600
 
 // tag-item ile aynı sınır
 const MAX_BASE64_LENGTH = 2_800_000
@@ -46,6 +51,7 @@ const responseSchema = {
         properties: {
           slot: { type: 'STRING', enum: SLOTS },
           source: { type: 'STRING', enum: SOURCES },
+          wardrobe_ref: { type: 'STRING' }, // sadece source "wardrobe" ise: "P3" gibi
           name: { type: 'STRING' },
           color_name: { type: 'STRING' },
           color_hex: { type: 'STRING' },
@@ -63,16 +69,23 @@ const responseSchema = {
 type OutfitPiece = {
   slot: string
   source: string
+  wardrobe_item_id?: string // gerçek id (sadece gardırop parçası)
+  image_url?: string // gardırop fotoğrafının süreli linki
   name: string
   color_name: string
   color_hex: string
 }
 
-// Listeden rastgele `count` tane farklı eleman seçer.
-// Her istekte farklı "öne çıkan renkler" → Gemini hep aynı güvenli nötrleri seçmesin.
-function pickRandom(list: string[], count: number): string[] {
-  const shuffled = [...list].sort(() => Math.random() - 0.5) // kopyayı karıştır
-  return shuffled.slice(0, count)
+// wardrobe_items'tan okuduğumuz sütunlar
+type WardrobeRow = {
+  id: string
+  category: string
+  color_name: string
+  color_hex: string
+  pattern: string
+  seasons: string[]
+  description: string
+  image_path: string
 }
 
 // Ortama göre parçaların tarzı gerçekten farklı olsun
@@ -142,7 +155,20 @@ Deno.serve(async (req) => {
     return errorResponse('NO_SEASON', 'Önce renk analizini tamamlaman gerekiyor.', 400)
   }
 
-  // 4) Hava durumu (isteğe bağlı). Open-Meteo çalışmazsa havasız devam ederiz.
+  // 4) Gardırop: sadece metin etiketleri (RLS: sadece kendi parçaları gelir).
+  // Okunamazsa gardıropsuz, genel öneriyle devam ederiz.
+  const { data: wardrobeRows, error: wardrobeError } = await supabase
+    .from('wardrobe_items')
+    .select('id, category, color_name, color_hex, pattern, seasons, description, image_path')
+  if (wardrobeError) {
+    console.error('suggest-outfit: gardırop okunamadı')
+  }
+  const wardrobe = (wardrobeRows ?? []) as WardrobeRow[]
+  // Kısa numara → gerçek parça: "P1" → ilk satır. Gemini sadece numarayı görür.
+  const wardrobeByRef = new Map<string, WardrobeRow>()
+  wardrobe.forEach((item, index) => wardrobeByRef.set(`P${index + 1}`, item))
+
+  // 5) Hava durumu (isteğe bağlı). Open-Meteo çalışmazsa havasız devam ederiz.
   let weather: Weather | null = null
   if (useWeather && profile.city_lat !== null && profile.city_lon !== null) {
     try {
@@ -152,41 +178,63 @@ Deno.serve(async (req) => {
     }
   }
 
-  // 5) İstem
+  // 6) İstem
   const occasionText = occasion
     ? `${occasionLabels[occasion as string]} — ${occasionStyleHints[occasion as string]}`
     : 'belirtilmedi (günlük kullanım)'
-  const accentColors = pickRandom(palette.colors, 2)
   const weatherText = weather ? weatherToText(profile.city_name ?? 'Şehir', weather) : 'dikkate alınmayacak'
   const startText = imageBase64
     ? `Kullanıcı bir fotoğraf yükledi. Fotoğraftaki TEK kıyafet parçası kombinin başlangıç parçasıdır:
 onu source "start" olarak listeye koy ve kombini ona göre kur. Fotoğrafta insan varsa kişiyi değil, sadece kıyafeti değerlendir.
 start_is_clothing: fotoğrafta bir kıyafet, ayakkabı veya aksesuar varsa true, yoksa false.`
-    : `Başlangıç parçası yok; bütün parçaları sen öner. start_is_clothing: true yaz.`
+    : `Başlangıç parçası yok; kombini gardıroptan ve genel parçalardan sen kur. start_is_clothing: true yaz.`
+  // Her satır: "P3: shoes, Siyah (#1A1A1A), desen plain, mevsim all — Deri bot"
+  const wardrobeText =
+    wardrobe.length > 0
+      ? wardrobe
+          .map(
+            (item, index) =>
+              `P${index + 1}: ${item.category}, ${item.color_name} (${item.color_hex}), ` +
+              `desen ${item.pattern}, mevsim ${item.seasons.join('/')} — ${item.description}`,
+          )
+          .join('\n')
+      : 'Gardırop boş.'
 
   const prompt = `Sen sıcak ve samimi bir stil danışmanısın. Türkçe yaz, kullanıcıya "sen" diye hitap et.
 Kullanıcı için tek bir kombin öner.
 - Cinsiyet: ${genderTexts[profile.gender ?? 'unspecified'] ?? genderTexts.unspecified}
-- Renk paleti (${palette.name}): ${palette.colors.join(', ')}
+- Renk tipi: ${palette.name} (bu yılın mevsimi DEĞİL, kişinin renk analizi sonucu)
+- Renk paleti: ${palette.colors.join(', ')}
 - Kaçınılacak renkler: ${palette.avoid.join(', ')}
 - Ortam: ${occasionText}
 - Hava: ${weatherText}
 
 ${startText}
 
+Kullanıcının gardırobu (numara: kategori, renk, desen, mevsim — açıklama):
+${wardrobeText}
+
 Kurallar:
-- Bu kombinde öne çıkacak renkler: ${accentColors.join(' ve ')}. Başlangıç parçası dışındaki en az bir parça bu renklerden biri olsun.
-  Diğer parçalarda paletin geri kalanını kullan; her parçayı nötr renklerden (krem, gri, bej, camel) seçme.
-- Kaçınılacak renkleri hiçbir parçada önerme (başlangıç parçası hariç).
+- GARDIROP ZORUNLU: Kullanıcı kombini kendi kıyafetleriyle yapacak. Bir slot için gardıropta o kategoride,
+  havaya ve mevsime uygun bir parça varsa o slotu MUTLAKA gardıroptan doldur: source "wardrobe", wardrobe_ref alanına
+  numarası (ör. "P3"); name, color_name, color_hex alanlarına o parçanın kendi bilgisini yaz.
+  Ortama tam uymasa da en yakın gardırop parçasını seç. source "generic" SADECE o kategoride gardıropta
+  hiç parça yoksa ya da olanlar havaya/mevsime hiç uymuyorsa (ör. soğukta şort) kullanılır.
+- Kaçınılacak renkler sadece YÜZE YAKIN parçalarda (top, dress, outerwear) önemlidir; alt giyim, ayakkabı ve
+  aksesuarda bu renkler serbesttir. Yüze yakın slot için kaçınılacak renkte olmayan gardırop parçası varsa onu tercih et;
+  yoksa kaçınılacak renkteki gardırop parçasını yine de kullanabilirsin. Genel parçalarda kaçınılacak renkleri önerme.
+- Genel parçaların renkleri: gardırop parçalarıyla uyumlu, paletten ve O PARÇA TÜRÜNDE SIK KULLANILAN, çok yönlü bir ton seç
+  (ör. çanta ve ayakkabıda taba, kahve, krem, camel; mercan çanta veya mercan sweatshirt gibi zor bulunan renklerden kaçın).
 - Parça türleri ortamın tarzına uysun.
 - Kombin: ya üst (top) + alt (bottom) ya da elbise (dress); ayrıca ayakkabı (shoes).
   Hava veya ortam gerektiriyorsa dış giyim (outerwear), istersen 1 aksesuar (accessory) ekle. Her slot en fazla 1 kez.
 - Cinsiyet erkekse elbise önerme. Unisex ise herkesin giyebileceği parçalar öner.
-- Başlangıç parçası dışındaki her parça source "generic".
-- name: parçanın kısa Türkçe adı, en fazla 4 kelime, ilk harfi büyük (ör. "Taba loafer"). Marka, ürün veya link yazma.
+- Başlangıç parçası source "start"; diğerleri "wardrobe" ya da "generic".
+- name (genel parça): kısa Türkçe ad, en fazla 4 kelime, ilk harfi büyük (ör. "Taba loafer"). Marka, ürün veya link yazma.
 - color_name: kısa Türkçe renk adı, ilk harfi büyük. color_hex: #RRGGBB.
 - title: 2–4 kelimelik başlık (ör. "Ofiste Rahat Şıklık").
-- reason: 1–3 cümle; renklerin paletle ve ortamla nasıl uyduğunu anlat.
+- reason: 1–3 cümle; renklerin renk tipiyle ve ortamla nasıl uyduğunu anlat. Renk tipinden bahsederken
+  "${palette.name} renk tipin" de; "${palette.name} mevsimi" deme (mevsimle karışmasın).
 - weather_note: sadece hava dikkate alınıyorsa, 1 kısa cümlelik pratik öneri (ör. yağmur için su geçirmez ayakkabı). Yoksa boş bırak.`
 
   try {
@@ -200,7 +248,7 @@ Kurallar:
       )
     }
 
-    // 6) Cevabı doğrula
+    // 7) Cevabı doğrula
     const { title, pieces, reason, weather_note } = result ?? {}
     if (
       typeof title !== 'string' || title.trim() === '' ||
@@ -213,10 +261,11 @@ Kurallar:
 
     // Kurallara uymayan parçayı atla (tüm kartı çöpe atmak yerine)
     const usedSlots = new Set<string>()
+    const usedRefs = new Set<string>()
     const validPieces: OutfitPiece[] = []
     for (const piece of pieces as Record<string, unknown>[]) {
       const isValid =
-        typeof piece?.slot === 'string' && SLOTS.includes(piece.slot) && !usedSlots.has(piece.slot) &&
+        typeof piece?.slot === 'string' && SLOTS.includes(piece.slot) &&
         typeof piece.source === 'string' && SOURCES.includes(piece.source) &&
         typeof piece.name === 'string' && piece.name.trim() !== '' &&
         typeof piece.color_name === 'string' && piece.color_name.trim() !== '' &&
@@ -224,15 +273,41 @@ Kurallar:
       if (!isValid) {
         continue
       }
-      usedSlots.add(piece.slot as string)
-      validPieces.push({
-        slot: piece.slot as string,
-        // Fotoğraf yoksa "start" olamaz
-        source: imageBase64 ? (piece.source as string) : 'generic',
-        name: capitalizeFirst(piece.name as string),
-        color_name: capitalizeFirst(piece.color_name as string),
-        color_hex: (piece.color_hex as string).toUpperCase(),
-      })
+
+      // Gardırop numarası gerçekten bu kullanıcının listesinde mi? (TRD §6 adım 6)
+      const ref = typeof piece.wardrobe_ref === 'string' ? piece.wardrobe_ref.trim().toUpperCase() : ''
+      const wardrobeItem =
+        piece.source === 'wardrobe' && !usedRefs.has(ref) ? wardrobeByRef.get(ref) : undefined
+
+      let finalPiece: OutfitPiece
+      if (wardrobeItem) {
+        // Bilgiler Gemini'den değil veritabanından: kartta kullanıcının kaydettiği etiketler görünür
+        usedRefs.add(ref)
+        finalPiece = {
+          slot: wardrobeItem.category,
+          source: 'wardrobe',
+          wardrobe_item_id: wardrobeItem.id,
+          name: capitalizeFirst(wardrobeItem.description),
+          color_name: capitalizeFirst(wardrobeItem.color_name),
+          color_hex: wardrobeItem.color_hex.toUpperCase(),
+        }
+      } else {
+        // Numara yok / uydurma / tekrar → genel öneriye çevir. Fotoğraf yoksa "start" da olamaz.
+        finalPiece = {
+          slot: piece.slot as string,
+          source: piece.source === 'start' && imageBase64 ? 'start' : 'generic',
+          name: capitalizeFirst(piece.name as string),
+          color_name: capitalizeFirst(piece.color_name as string),
+          color_hex: (piece.color_hex as string).toUpperCase(),
+        }
+      }
+
+      // Her slot en fazla 1 kez (gardırop parçasında slot veritabanındaki kategoridir)
+      if (usedSlots.has(finalPiece.slot)) {
+        continue
+      }
+      usedSlots.add(finalPiece.slot)
+      validPieces.push(finalPiece)
     }
     if (validPieces.length < 2) {
       console.error('suggest-outfit: geçerli parça sayısı yetersiz')
@@ -240,6 +315,22 @@ Kurallar:
     }
     // Sabit sıra: Üst → Alt → Elbise → Ayakkabı → Dış giyim → Aksesuar
     validPieces.sort((a, b) => SLOTS.indexOf(a.slot) - SLOTS.indexOf(b.slot))
+
+    // Gardırop parçalarının fotoğrafı: tek istekte süreli linkler (kullanıcı adına → Storage RLS geçerli).
+    // Link alınamazsa kart renk kutusunu gösterir; öneri yine gider.
+    const wardrobePieces = validPieces.filter((piece) => piece.wardrobe_item_id)
+    if (wardrobePieces.length > 0) {
+      const paths = wardrobePieces.map(
+        (piece) => wardrobe.find((item) => item.id === piece.wardrobe_item_id)!.image_path,
+      )
+      const { data: signedUrls } = await supabase.storage
+        .from('wardrobe')
+        .createSignedUrls(paths, SIGNED_URL_SECONDS)
+      wardrobePieces.forEach((piece, index) => {
+        const url = signedUrls?.[index]?.signedUrl
+        if (url) piece.image_url = url
+      })
+    }
 
     // Kartın bağlam satırı: "İzmir · 18°C · yağmurlu · İş"
     const context: { city?: string; tempC?: number; condition?: string; occasion?: string } = {}

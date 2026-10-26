@@ -21,12 +21,13 @@ function OutfitCard({ suggestion, startImageUrl }: OutfitCardProps) {
 
       <ul className={styles.pieces}>
         {suggestion.pieces.map((piece) => {
-          // Fotoğraftan gelen parça → fotoğrafın kendisi; diğerleri → renk kutucuğu
-          const showPhoto = piece.source === 'start' && startImageUrl !== null
+          // Yüklenen fotoğraf / gardırop fotoğrafı; ikisi de yoksa (genel parça) renk kutucuğu
+          const photoUrl =
+            piece.source === 'start' ? startImageUrl : piece.source === 'wardrobe' ? piece.image_url : null
           return (
             <li key={piece.slot} className={styles.piece}>
-              {showPhoto ? (
-                <img src={startImageUrl} alt={piece.name} className={styles.photo} />
+              {photoUrl ? (
+                <img src={photoUrl} alt={piece.name} className={styles.photo} loading="lazy" />
               ) : (
                 <div
                   className={styles.colorBox}
@@ -39,6 +40,7 @@ function OutfitCard({ suggestion, startImageUrl }: OutfitCardProps) {
                 <span className={styles.name}>{piece.name}</span>
                 <span className={styles.note}>
                   {piece.color_name}
+                  {piece.source === 'wardrobe' && ' · Gardırobundan'}
                   {piece.source === 'generic' && ' · Gardırobunda yok'}
                 </span>
               </div>
