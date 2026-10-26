@@ -1,5 +1,5 @@
 // Kombin önerisi (TRD §6): önce gardıroptan, uygun yoksa genel parça
-// Girdi: { startItem?: { imageBase64 }, occasion?, useWeather }
+// Girdi: { startItem?: { imageBase64 } | { wardrobeItemId }, occasion?, useWeather }
 // Çıktı: { title, context, pieces, reason, weather_note? }
 // Tek seferlik fotoğraf sadece Gemini'ye gider: Storage'a, tabloya veya loga YAZILMAZ (KVKK #6).
 // Gemini'ye e-posta, id, isim veya koordinat GİTMEZ; hava sadece kısa metin olarak gider.
@@ -102,6 +102,19 @@ const occasionStyleHints: Record<string, string> = {
 const capitalizeFirst = (text: string) =>
   text.trim().charAt(0).toLocaleUpperCase('tr') + text.trim().slice(1)
 
+// Gardırop satırı → kart parçası. Bilgiler Gemini'den değil veritabanından:
+// kartta kullanıcının kaydettiği etiketler görünür, slot = kategori
+function wardrobeRowToPiece(item: WardrobeRow): OutfitPiece {
+  return {
+    slot: item.category,
+    source: 'wardrobe',
+    wardrobe_item_id: item.id,
+    name: capitalizeFirst(item.description),
+    color_name: capitalizeFirst(item.color_name),
+    color_hex: item.color_hex.toUpperCase(),
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
@@ -129,16 +142,24 @@ Deno.serve(async (req) => {
     return errorResponse('BAD_REQUEST', 'Hava durumu seçimi geçersiz.', 400)
   }
 
+  // Başlangıç parçası: ya tek seferlik fotoğraf ya da gardıroptan bir parça (ikisi birden değil)
   let imageBase64: string | undefined
+  let startWardrobeItemId: string | undefined
   if (startItem !== undefined) {
-    const image = (startItem as { imageBase64?: unknown })?.imageBase64
-    if (typeof image !== 'string' || image.length === 0) {
+    const { imageBase64: image, wardrobeItemId } = (startItem ?? {}) as {
+      imageBase64?: unknown
+      wardrobeItemId?: unknown
+    }
+    if (typeof image === 'string' && image.length > 0 && wardrobeItemId === undefined) {
+      if (image.length > MAX_BASE64_LENGTH) {
+        return errorResponse('BAD_REQUEST', 'Fotoğraf çok büyük.', 400)
+      }
+      imageBase64 = image
+    } else if (typeof wardrobeItemId === 'string' && wardrobeItemId !== '' && image === undefined) {
+      startWardrobeItemId = wardrobeItemId // gerçekten bu kullanıcının mı? gardırop okununca bakılır
+    } else {
       return errorResponse('BAD_REQUEST', 'Başlangıç parçası geçersiz.', 400)
     }
-    if (image.length > MAX_BASE64_LENGTH) {
-      return errorResponse('BAD_REQUEST', 'Fotoğraf çok büyük.', 400)
-    }
-    imageBase64 = image
   }
 
   // 3) Profili oku (RLS: sadece kendi satırı gelir)
@@ -168,6 +189,15 @@ Deno.serve(async (req) => {
   const wardrobeByRef = new Map<string, WardrobeRow>()
   wardrobe.forEach((item, index) => wardrobeByRef.set(`P${index + 1}`, item))
 
+  // Gardıroptan seçilen başlangıç parçası bu kullanıcının listesinde mi? (RLS'li okuma → başkasınınki gelmez)
+  const startWardrobeItem = startWardrobeItemId
+    ? wardrobe.find((item) => item.id === startWardrobeItemId)
+    : undefined
+  if (startWardrobeItemId && !startWardrobeItem) {
+    return errorResponse('BAD_REQUEST', 'Seçtiğin parça gardırobunda bulunamadı. Sayfayı yenileyip tekrar dene.', 400)
+  }
+  const startWardrobeRef = startWardrobeItem ? `P${wardrobe.indexOf(startWardrobeItem) + 1}` : undefined
+
   // 5) Hava durumu (isteğe bağlı). Open-Meteo çalışmazsa havasız devam ederiz.
   let weather: Weather | null = null
   if (useWeather && profile.city_lat !== null && profile.city_lon !== null) {
@@ -187,7 +217,10 @@ Deno.serve(async (req) => {
     ? `Kullanıcı bir fotoğraf yükledi. Fotoğraftaki TEK kıyafet parçası kombinin başlangıç parçasıdır:
 onu source "start" olarak listeye koy ve kombini ona göre kur. Fotoğrafta insan varsa kişiyi değil, sadece kıyafeti değerlendir.
 start_is_clothing: fotoğrafta bir kıyafet, ayakkabı veya aksesuar varsa true, yoksa false.`
-    : `Başlangıç parçası yok; kombini gardıroptan ve genel parçalardan sen kur. start_is_clothing: true yaz.`
+    : startWardrobeRef
+      ? `Kullanıcı başlangıç parçası olarak gardırobundan ${startWardrobeRef} numaralı parçayı seçti.
+Bu parçayı MUTLAKA source "wardrobe", wardrobe_ref "${startWardrobeRef}" olarak listeye koy ve kombini ona göre kur. start_is_clothing: true yaz.`
+      : `Başlangıç parçası yok; kombini gardıroptan ve genel parçalardan sen kur. start_is_clothing: true yaz.`
   // Her satır: "P3: shoes, Siyah (#1A1A1A), desen plain, mevsim all — Deri bot"
   const wardrobeText =
     wardrobe.length > 0
@@ -281,16 +314,8 @@ Kurallar:
 
       let finalPiece: OutfitPiece
       if (wardrobeItem) {
-        // Bilgiler Gemini'den değil veritabanından: kartta kullanıcının kaydettiği etiketler görünür
         usedRefs.add(ref)
-        finalPiece = {
-          slot: wardrobeItem.category,
-          source: 'wardrobe',
-          wardrobe_item_id: wardrobeItem.id,
-          name: capitalizeFirst(wardrobeItem.description),
-          color_name: capitalizeFirst(wardrobeItem.color_name),
-          color_hex: wardrobeItem.color_hex.toUpperCase(),
-        }
+        finalPiece = wardrobeRowToPiece(wardrobeItem)
       } else {
         // Numara yok / uydurma / tekrar → genel öneriye çevir. Fotoğraf yoksa "start" da olamaz.
         finalPiece = {
@@ -309,6 +334,17 @@ Kurallar:
       usedSlots.add(finalPiece.slot)
       validPieces.push(finalPiece)
     }
+    // Gemini gardıroptan seçilen başlangıç parçasını unuttuysa: aynı slottakinin yerine onu koy
+    if (startWardrobeItem && !validPieces.some((piece) => piece.wardrobe_item_id === startWardrobeItem.id)) {
+      const startPiece = wardrobeRowToPiece(startWardrobeItem)
+      const sameSlotIndex = validPieces.findIndex((piece) => piece.slot === startPiece.slot)
+      if (sameSlotIndex >= 0) {
+        validPieces[sameSlotIndex] = startPiece
+      } else {
+        validPieces.push(startPiece)
+      }
+    }
+
     if (validPieces.length < 2) {
       console.error('suggest-outfit: geçerli parça sayısı yetersiz')
       return errorResponse('AI_ERROR', 'Kombin şu an önerilemedi. Tekrar dener misin?', 502)

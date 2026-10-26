@@ -57,12 +57,18 @@ export async function tagItem(resizedImage: Blob): Promise<ItemTags> {
 
 // Kombin önerisi iste (Edge Function: suggest-outfit). Kart hiçbir yere kaydedilmez.
 // startImage verilirse sadece resizeImage'dan geçmiş fotoğraf olmalı; o da kaydedilmez.
+// Başlangıç parçası ya fotoğraf (startImage) ya da gardırop parçası (startWardrobeItemId), ikisi birden değil.
 export async function suggestOutfit(options: {
   occasion: Occasion | null
   useWeather: boolean
   startImage: Blob | null
+  startWardrobeItemId: string | null
 }): Promise<OutfitSuggestion> {
-  const body: { occasion?: Occasion; useWeather: boolean; startItem?: { imageBase64: string } } = {
+  const body: {
+    occasion?: Occasion
+    useWeather: boolean
+    startItem?: { imageBase64: string } | { wardrobeItemId: string }
+  } = {
     useWeather: options.useWeather,
   }
   // Seçilmeyen alanları hiç göndermiyoruz (sunucu "yok" olarak anlar)
@@ -71,6 +77,8 @@ export async function suggestOutfit(options: {
   }
   if (options.startImage) {
     body.startItem = { imageBase64: await blobToBase64(options.startImage) }
+  } else if (options.startWardrobeItemId) {
+    body.startItem = { wardrobeItemId: options.startWardrobeItemId }
   }
 
   const { data, error } = await supabase.functions.invoke('suggest-outfit', { body })

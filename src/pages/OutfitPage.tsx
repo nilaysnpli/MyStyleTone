@@ -4,8 +4,9 @@ import { suggestOutfit } from '../lib/api'
 import { resizeImage } from '../lib/imageResize'
 import AddItemFlow from '../components/AddItemFlow'
 import OutfitCard from '../components/OutfitCard'
-import { occasionLabels } from '../data/categories'
-import type { Occasion, OutfitSuggestion } from '../types'
+import WardrobePicker from '../components/WardrobePicker'
+import { categoryLabels, occasionLabels } from '../data/categories'
+import type { Occasion, OutfitSuggestion, WardrobeItem } from '../types'
 import styles from './OutfitPage.module.css'
 
 function OutfitPage() {
@@ -20,6 +21,9 @@ function OutfitPage() {
   // "＋ Gardıroba ekle": sadece kullanıcı basarsa fotoğraf kaydedilir (KVKK #6)
   const [isAddingToWardrobe, setIsAddingToWardrobe] = useState(false)
   const [isSavedToWardrobe, setIsSavedToWardrobe] = useState(false)
+  // Ya da gardıroptan seçilen başlangıç parçası (fotoğrafla aynı anda olmaz)
+  const [startWardrobeItem, setStartWardrobeItem] = useState<WardrobeItem | null>(null)
+  const [isPickingFromWardrobe, setIsPickingFromWardrobe] = useState(false)
 
   const [isSuggesting, setIsSuggesting] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
@@ -68,11 +72,19 @@ function OutfitPage() {
     }
   }
 
-  function handleRemoveImage() {
-    setSuggestion(null) // kart artık olmayan fotoğrafa göre kurulmuştu
+  function handleSelectWardrobeItem(item: WardrobeItem) {
+    setSuggestion(null) // eski kart başka başlangıç parçasına göreydi
+    setStartWardrobeItem(item)
+    setIsPickingFromWardrobe(false)
+  }
+
+  // "✕ kaldır": fotoğraf da gardırop seçimi de temizlenir
+  function handleRemoveStart() {
+    setSuggestion(null) // kart artık olmayan parçaya göre kurulmuştu
     setIsSavedToWardrobe(false)
     setStartImage(null)
     setPreviewUrl('') // effect'in temizliği eski adresi bellekten siler
+    setStartWardrobeItem(null)
   }
 
   // Seçili chip'e tekrar basınca seçim kalkar (ortam isteğe bağlı)
@@ -84,7 +96,12 @@ function OutfitPage() {
     setIsSuggesting(true)
     setErrorMessage('')
     try {
-      const result = await suggestOutfit({ occasion: selectedOccasion, useWeather, startImage })
+      const result = await suggestOutfit({
+        occasion: selectedOccasion,
+        useWeather,
+        startImage,
+        startWardrobeItemId: startWardrobeItem?.id ?? null,
+      })
       setSuggestion(result)
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Bir şeyler ters gitti.')
@@ -96,13 +113,11 @@ function OutfitPage() {
   // Object.keys → ['work', 'school', ...]; sözlükteki sırayla chip'ler
   const occasions = Object.keys(occasionLabels) as Occasion[]
 
-  return (
-    <section>
-      <h1>Kombin oluştur</h1>
-
-      <h2 className={styles.label}>Başlangıç parçası (isteğe bağlı)</h2>
-      {startImage && previewUrl && isAddingToWardrobe ? (
-        // Aynı fotoğrafla gardırop ekleme akışı: seçme adımı atlanır, etiketleme başlar
+  // "Başlangıç parçası" bölümü: duruma göre tamamen farklı içerik (her durum kendi return'ü ile)
+  function renderStartItem() {
+    // 1) Yüklenen fotoğraf gardıroba ekleniyor: seçme adımı atlanır, etiketleme başlar
+    if (startImage && isAddingToWardrobe) {
+      return (
         <AddItemFlow
           initialImage={startImage}
           onCancel={() => setIsAddingToWardrobe(false)}
@@ -111,7 +126,19 @@ function OutfitPage() {
             setIsSavedToWardrobe(true)
           }}
         />
-      ) : startImage && previewUrl ? (
+      )
+    }
+
+    // 2) Gardıroptan parça seçiliyor
+    if (isPickingFromWardrobe) {
+      return (
+        <WardrobePicker onSelect={handleSelectWardrobeItem} onCancel={() => setIsPickingFromWardrobe(false)} />
+      )
+    }
+
+    // 3) Tek seferlik fotoğraf seçildi
+    if (startImage && previewUrl) {
+      return (
         <div className={styles.startItem}>
           <img src={previewUrl} alt="Başlangıç parçası" className={styles.preview} />
           <div className={styles.startActions}>
@@ -127,18 +154,39 @@ function OutfitPage() {
                 ＋ Gardıroba ekle
               </button>
             )}
-            <button
-              type="button"
-              className={styles.removeButton}
-              onClick={handleRemoveImage}
-              disabled={isSuggesting}
-            >
+            <button type="button" className={styles.removeButton} onClick={handleRemoveStart} disabled={isSuggesting}>
               ✕ kaldır
             </button>
           </div>
         </div>
-      ) : (
-        <>
+      )
+    }
+
+    // 4) Gardıroptan parça seçildi (zaten kayıtlı, "Gardıroba ekle" gerekmez)
+    if (startWardrobeItem) {
+      return (
+        <div className={styles.startItem}>
+          {startWardrobeItem.imageUrl ? (
+            <img src={startWardrobeItem.imageUrl} alt={startWardrobeItem.description} className={styles.preview} />
+          ) : (
+            <div className={styles.preview} style={{ backgroundColor: startWardrobeItem.color_hex }} />
+          )}
+          <div className={styles.startActions}>
+            <p className={styles.saved}>
+              {categoryLabels[startWardrobeItem.category]}: {startWardrobeItem.description}
+            </p>
+            <button type="button" className={styles.removeButton} onClick={handleRemoveStart} disabled={isSuggesting}>
+              ✕ kaldır
+            </button>
+          </div>
+        </div>
+      )
+    }
+
+    // 5) Henüz başlangıç parçası yok: iki seçenek yan yana
+    return (
+      <>
+        <div className={styles.startButtons}>
           {/* Gerçek dosya kutusu görünmez; label'a tıklamak onu açar (AddItemFlow ile aynı) */}
           <label className={`${styles.pickButton} ${isPreparingImage ? styles.disabled : ''}`}>
             📷 {isPreparingImage ? 'Hazırlanıyor…' : 'Fotoğraf yükle'}
@@ -150,9 +198,26 @@ function OutfitPage() {
               disabled={isPreparingImage}
             />
           </label>
-          <p className={styles.faceWarning}>ⓘ Sadece kıyafeti çek, yüzün görünmesin.</p>
-        </>
-      )}
+          <button
+            type="button"
+            className={styles.pickButton}
+            onClick={() => setIsPickingFromWardrobe(true)}
+            disabled={isPreparingImage}
+          >
+            👕 Gardıroptan seç
+          </button>
+        </div>
+        <p className={styles.faceWarning}>ⓘ Sadece kıyafeti çek, yüzün görünmesin.</p>
+      </>
+    )
+  }
+
+  return (
+    <section>
+      <h1>Kombin oluştur</h1>
+
+      <h2 className={styles.label}>Başlangıç parçası (isteğe bağlı)</h2>
+      {renderStartItem()}
 
       <h2 className={styles.label}>Ortam (isteğe bağlı)</h2>
       <div className={styles.chips}>

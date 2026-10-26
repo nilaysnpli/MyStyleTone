@@ -88,14 +88,23 @@
   cursor: not-allowed;
 }
 
-/* Fotoğraf seç: label buton gibi görünür; asıl buton "Öner" olduğu için çerçeveli (ikincil) */
-.pickButton {
-  display: block;
+/* İki başlangıç seçeneği yan yana, eşit genişlikte */
+.startButtons {
+  display: flex;
+  gap: var(--space-1);
   max-width: 420px;
   margin-bottom: var(--space-1);
+}
+
+/* Fotoğraf yükle (label) ve Gardıroptan seç (button) aynı görünür;
+   asıl buton "Öner" olduğu için çerçeveli (ikincil) */
+.pickButton {
+  display: block;
+  flex: 1;
   padding: 12px;
   border: 2px solid var(--color-accent);
   border-radius: var(--radius);
+  background: none;
   color: var(--color-accent);
   font-size: 15px;
   font-weight: 600;
@@ -113,7 +122,8 @@
   outline-offset: 2px;
 }
 
-.disabled {
+.disabled,
+.pickButton:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }

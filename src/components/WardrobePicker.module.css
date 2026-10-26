@@ -1,0 +1,75 @@
+.picker {
+  max-width: 420px;
+  margin-bottom: var(--space-3);
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: #fff;
+}
+
+.title {
+  margin-bottom: var(--space-1);
+  font-weight: 600;
+}
+
+.status {
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.error {
+  font-size: 14px;
+  color: var(--color-error);
+}
+
+/* Telefonda bile 3 küçük kare yan yana; çoksa kutu içinde kaydırılır */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-1);
+  max-height: 360px;
+  overflow-y: auto;
+  margin-bottom: var(--space-2);
+}
+
+/* Her parça bir buton: içinde kare fotoğraf + kategori adı */
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  background: none;
+  cursor: pointer;
+  text-align: center;
+}
+
+.item:hover,
+.item:focus-visible {
+  border-color: var(--color-accent);
+}
+
+.image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: calc(var(--radius) - 2px);
+  background: var(--color-secondary);
+}
+
+.label {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.cancelButton {
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--color-text);
+  font-size: 14px;
+  cursor: pointer;
+}
