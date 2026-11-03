@@ -1,0 +1,25 @@
+/* Telefon (varsayılan): sayfanın en üstünde, altı ince çizgili */
+.header {
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-1);
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* Logo ve yazı yan yana (NavBar'daki .brand ile aynı görünüm) */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: var(--text-lg);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+/* --- Geniş ekran --- */
+@media (min-width: 768px) {
+  .mobileOnly {
+    display: none;
+  }
+}

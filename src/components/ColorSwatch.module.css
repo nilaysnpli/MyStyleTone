@@ -14,7 +14,7 @@
 }
 
 .name {
-  font-size: 13px;
+  font-size: var(--text-xs);
   text-align: center;
   color: var(--color-text-muted);
 }

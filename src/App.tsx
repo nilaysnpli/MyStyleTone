@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from 'react-router'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './lib/supabaseClient'
 import NavBar from './components/NavBar'
+import SiteHeader from './components/SiteHeader'
 import RequireAuth from './components/RequireAuth'
 import HomeRedirect from './components/HomeRedirect'
 import LoginPage from './pages/LoginPage'
@@ -38,6 +39,9 @@ function App() {
 
   return (
     <>
+      {/* Logo + site adı: herkese; giriş yapılmışsa sadece telefonda */}
+      <SiteHeader hideOnDesktop={session !== null} />
+
       {/* Menü sadece giriş yapmış kullanıcıya görünür */}
       {session && <NavBar />}
 

@@ -3,7 +3,7 @@
   overflow: hidden; /* fotoğrafın köşeleri de yuvarlansın */
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
-  background: #fff;
+  background: var(--color-surface);
 }
 
 /* Kare fotoğraf: her kart aynı boyda olsun, fotoğraf kırpılarak sığsın */
@@ -23,7 +23,7 @@
 }
 
 .category {
-  font-size: 14px;
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 
@@ -31,7 +31,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: var(--text-xs);
   color: var(--color-text-muted);
 }
 
@@ -54,13 +54,13 @@
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.85);
   color: var(--color-text);
-  font-size: 18px;
+  font-size: var(--text-lg);
   line-height: 1;
   cursor: pointer;
 }
 
 .menuButton:hover {
-  background: #fff;
+  background: var(--color-surface);
 }
 
 /* Onay katmanı: kartın tamamını kaplayan yarı saydam beyaz */
@@ -78,14 +78,14 @@
 
 .question {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--text-base);
   font-weight: 600;
 }
 
 .note,
 .error {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--text-xs);
   color: var(--color-text-muted);
 }
 
@@ -98,8 +98,8 @@
   border: none;
   border-radius: var(--radius);
   background: var(--color-error);
-  color: #fff;
-  font-size: 15px;
+  color: var(--color-on-accent);
+  font-size: var(--text-base);
   font-weight: 600;
   cursor: pointer;
 }
@@ -109,7 +109,7 @@
   border: none;
   background: none;
   color: var(--color-text-muted);
-  font-size: 14px;
+  font-size: var(--text-sm);
   text-decoration: underline;
   cursor: pointer;
 }

@@ -7,8 +7,8 @@
   border: none;
   border-radius: var(--radius);
   background: var(--color-accent);
-  color: #fff;
-  font-size: 16px;
+  color: var(--color-on-accent);
+  font-size: var(--text-base);
   font-weight: 600;
   cursor: pointer;
 }
@@ -22,7 +22,7 @@
   padding: 12px var(--space-2);
   border-radius: var(--radius);
   background: var(--color-secondary);
-  font-size: 15px;
+  font-size: var(--text-base);
 }
 
 .addButton:disabled {
@@ -32,18 +32,18 @@
 
 .counter {
   margin-top: calc(-1 * var(--space-1)); /* başlığa yakın dursun */
-  font-size: 14px;
+  font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
 
 .hint,
 .empty {
-  font-size: 15px;
+  font-size: var(--text-base);
   color: var(--color-text-muted);
 }
 
 .error {
-  font-size: 14px;
+  font-size: var(--text-sm);
   color: var(--color-error);
 }
 
@@ -72,9 +72,9 @@
   padding: 8px 14px;
   border: 1px solid var(--color-border);
   border-radius: 999px; /* hap şekli */
-  background: #fff;
+  background: var(--color-surface);
   color: var(--color-text);
-  font-size: 14px;
+  font-size: var(--text-sm);
   cursor: pointer;
 }
 
@@ -82,5 +82,5 @@
 .chip[aria-pressed='true'] {
   border-color: var(--color-accent);
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
 }

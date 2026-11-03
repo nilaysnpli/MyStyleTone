@@ -54,7 +54,7 @@ gideceği ortama ve hava durumuna göre kombin öneren, yapay zeka destekli bir 
 
 ## Sabit kısıtlar
 - **Sıfır maliyet:** tüm servisler ücretsiz katmanda kalmalı.
-- **Süre:** 12 Ekim 2026'da başladı; teslim 16 veya 23 Kasım haftası.
+- **Süre:** 12 Ekim 2026'da başladı; teslim **16–18 Kasım 2026** (kesin gün sonra belli olacak).
 - **Geliştirici React'e yeni başlıyor:** yapı sade ve öğretici olmalı.
 
 ## Başarı ölçütü (demo günü)

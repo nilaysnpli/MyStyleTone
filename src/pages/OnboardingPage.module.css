@@ -1,18 +1,21 @@
 /* Kartlar → GenderPicker.module.css, şehir arama → CitySearch.module.css */
 
+/* Üstte bölümler arası nefes payı, altta seçeneklere biraz mesafe */
 .question {
-  font-size: 18px;
-  margin-bottom: var(--space-1);
+  font-family: var(--font); /* form etiketi: Playfair değil, sade yazı */
+  font-size: var(--text-base);
+  margin-top: var(--space-4);
+  margin-bottom: var(--space-2);
 }
 
 .note {
   margin-top: var(--space-3);
-  font-size: 14px;
+  font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
 
 .error {
-  font-size: 14px;
+  font-size: var(--text-sm);
   color: var(--color-error);
 }
 
@@ -25,8 +28,8 @@
   border: none;
   border-radius: var(--radius);
   background: var(--color-accent);
-  color: #fff;
-  font-size: 16px;
+  color: var(--color-on-accent);
+  font-size: var(--text-base);
   font-weight: 600;
   cursor: pointer;
 }

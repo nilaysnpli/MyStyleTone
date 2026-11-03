@@ -17,7 +17,9 @@
 | Metin | Koyu antrasit `#2B2B2B` |
 | Vurgu (butonlar) | Yumuşak terrakota `#C8664B` |
 | İkincil | Açık bej `#EDE6DD` |
-| Yazı tipi | Sistem yazı tipi (`system-ui`) — ek yükleme yok |
+| Yazı tipi | Metin: sistem yazı tipi (`system-ui`). Büyük başlıklar (`h1`, `h2`, site adı): **Playfair Display 600** (`@fontsource`, kendi sitemizden; Google'a istek yok). Form etiketi gibi küçük başlıklar sade yazı |
+| Yazı boyutları | `--text-xs` 12 · `--text-sm` 14 · `--text-base` 16 · `--text-lg` 20 · `--text-xl` 26 (h1; geniş ekranda 32) |
+| Logo | Askı (antrasit) + altında 3 yuvarlak: lacivert `#34466B`, kamel `#C19A6B`, gri `#9A9590`. `src/components/Logo.tsx` + `public/favicon.svg` (ikisi aynı tutulur). Giriş yapmışken geniş ekranda menüde, telefonda sayfanın üstünde; giriş yapmamışken her ekranda üstte (`SiteHeader`) |
 | Köşeler | 12px yuvarlak |
 | Boşluklar | 8px katları (8, 16, 24, 32) |
 

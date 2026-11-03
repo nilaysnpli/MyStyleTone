@@ -29,13 +29,13 @@
   gap: 2px;
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius);
-  font-size: 13px;
+  font-size: var(--text-xs);
   color: var(--color-text-muted);
   text-decoration: none;
 }
 
 .icon {
-  font-size: 20px;
+  font-size: var(--text-lg);
 }
 
 /* Şu an açık olan sayfanın bağlantısı */
@@ -57,9 +57,12 @@
   }
 
   .brand {
-    display: block;
-    font-weight: 700;
-    font-size: 20px;
+    display: flex; /* logo ve yazı yan yana, dikeyde ortalı */
+    align-items: center;
+    gap: var(--space-1);
+    font-family: var(--font-heading);
+    font-weight: 600; /* yüklediğimiz tek kalınlık */
+    font-size: 22px;
     color: var(--color-text);
     text-decoration: none;
   }
@@ -72,11 +75,11 @@
   .link {
     flex-direction: row; /* simge ve yazı yan yana */
     gap: var(--space-1);
-    font-size: 16px;
+    font-size: var(--text-base);
   }
 
   .icon {
-    font-size: 16px;
+    font-size: var(--text-base);
   }
 
   .active {

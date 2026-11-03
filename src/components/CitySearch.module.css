@@ -3,15 +3,15 @@
   flex-direction: column;
   gap: 4px;
   max-width: 420px;
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 
 .cityField input {
   padding: 12px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
-  background: #fff;
-  font-size: 16px; /* 16px altı telefonda otomatik yakınlaştırma yapar */
+  background: var(--color-surface);
+  font-size: var(--text-base); /* 16px altı telefonda otomatik yakınlaştırma yapar */
 }
 
 /* Öneri listesi: madde işaretsiz, kutunun hemen altında */
@@ -22,7 +22,7 @@
   max-width: 420px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
-  background: #fff;
+  background: var(--color-surface);
   overflow: hidden;
 }
 
@@ -33,7 +33,7 @@
   border-bottom: 1px solid var(--color-border);
   background: none;
   color: var(--color-text);
-  font-size: 16px;
+  font-size: var(--text-base);
   text-align: left;
   cursor: pointer;
 }
@@ -47,11 +47,11 @@
 }
 
 .status {
-  font-size: 14px;
+  font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
 
 .error {
-  font-size: 14px;
+  font-size: var(--text-sm);
   color: var(--color-error);
 }

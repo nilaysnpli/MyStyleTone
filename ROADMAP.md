@@ -3,7 +3,7 @@
 > Haftalık plan. Her hafta sonunda **çalışan bir şey** olmalı.
 > ☐ = yapılacak · ☑ = bitti. Bir görev bitince işaretle ve `MEMORY.md` ilerleme bölümünü güncelle.
 
-**Başlangıç:** 12 Ekim 2026 (Pzt) · **Özellikler bitiş:** 13 Kasım · **Teslim:** 16 veya 23 Kasım haftası
+**Başlangıç:** 12 Ekim 2026 (Pzt) · **Özellikler bitiş:** 13 Kasım · **Teslim:** 16–18 Kasım (kesin)
 
 ---
 
@@ -59,18 +59,19 @@ Hedef: Tüm MVP özellikleri bitmiş.
 - ☑ `kvkk-privacy` kuralındaki kontrol listesinin tamamını tek tek doğrula
 - ◐ Mobil görünüm turu (gerçek telefonda) — 2026-10-26 Chrome telefon görünümünde (iPhone SE + büyük ekran) sorun yok; **gerçek telefonda kamera testi kaldı** (ev Wi-Fi veya hotspot)
 
-## Hafta 6 — 16–20 Kasım · Cila, test, demo
+## Hafta 6 — 27 Ekim – 13 Kasım · Cila, test, demo (teslim 16 Kasım haftası olduğu için öne çekildi)
 - ☑ Hata ve boş durum mesajlarını gözden geçir
-- ☐ Görsel bütünlük turu: logo / site başlığı, tutarlı başlık boyutları ve boşluklar, gerekirse ücretsiz bir Google yazı tipi
+- ☑ Görsel bütünlük turu: logo / site başlığı, tutarlı başlık boyutları ve boşluklar, gerekirse ücretsiz bir Google yazı tipi
+- ☑ ~~SMTP~~ → SMTP yok (karar #36): test kullanıcıları kayıttan sonra SQL Editor'de elle onaylanır: `update auth.users set email_confirmed_at = now() where email = '...';` — onlara önceden "mail gelmeyecek" denir
+- ☐ Canlıya alma: `git push` + `[deploy]` commit'i (test kullanıcıları localhost'u açamaz, canlı site gerekir)
 - ☐ 2–3 test kullanıcısıyla deneme; geri bildirimleri düzelt
 - ☐ Demo hesabı + örnek gardırop hazırla (kendi kıyafet fotoğrafların, yüzsüz)
 - ☐ Demo'dan 1 gün önce: Supabase projesi aktif mi? Gemini limiti dolmuş mu? Netlify kredisi yetiyor mu, son sürüm yayında mı?
 - ☐ Kısa sunum: problem → akış → mimari → KVKK önlemleri → öğrendiklerim
 - ☐ README.md (kurulum adımları)
 
-## Hafta 7 — 23–27 Kasım · Yedek
-- Teslim 16 Kasım haftasıysa: bitti 🎉
-- Teslim 23 Kasım haftasıysa: geciken işler → sonra "zaman kalırsa" listesi
+## Hafta 7 — 16–18 Kasım · Teslim
+- ☐ Demo öncesi kontrol listesi (Hafta 6'daki madde) → sunum 🎉
 
 ## Zaman kalırsa
 - ☐ Google ile giriş

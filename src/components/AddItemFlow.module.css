@@ -7,13 +7,13 @@
   margin-bottom: var(--space-3);
   padding: var(--space-2);
   border-radius: var(--radius);
-  background: #fff;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
 }
 
 .title {
   margin: 0;
-  font-size: 18px;
+  font-size: var(--text-lg);
 }
 
 /* KVKK yüz uyarısı: gözden kaçmasın */
@@ -22,7 +22,7 @@
   padding: 12px var(--space-2);
   border-radius: var(--radius);
   background: var(--color-secondary);
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 
 /* Label'ı buton gibi göster */
@@ -31,8 +31,8 @@
   padding: 14px;
   border-radius: var(--radius);
   background: var(--color-accent);
-  color: #fff;
-  font-size: 16px;
+  color: var(--color-on-accent);
+  font-size: var(--text-base);
   font-weight: 600;
   text-align: center;
   cursor: pointer;
@@ -64,8 +64,8 @@
   border: none;
   border-radius: var(--radius);
   background: var(--color-accent);
-  color: #fff;
-  font-size: 16px;
+  color: var(--color-on-accent);
+  font-size: var(--text-base);
   font-weight: 600;
   cursor: pointer;
 }
@@ -103,13 +103,13 @@
 
 .status {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
 
 .error {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--text-sm);
   color: var(--color-error);
 }
 
@@ -125,7 +125,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 14px;
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 
@@ -134,9 +134,9 @@
   padding: 10px 12px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
-  background: #fff;
+  background: var(--color-surface);
   color: var(--color-text);
-  font-size: 16px; /* 16px altı iPhone'da sayfayı yakınlaştırır */
+  font-size: var(--text-base); /* 16px altı iPhone'da sayfayı yakınlaştırır */
   font-weight: 400;
 }
 
@@ -156,7 +156,7 @@
   padding: 2px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
-  background: #fff;
+  background: var(--color-surface);
   cursor: pointer;
 }
 
@@ -172,7 +172,7 @@
 
 .seasons legend {
   padding: 0 4px;
-  font-size: 14px;
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 
@@ -180,7 +180,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 15px;
+  font-size: var(--text-base);
   cursor: pointer;
 }
 
@@ -195,7 +195,7 @@
   border: none;
   background: none;
   color: var(--color-text-muted);
-  font-size: 14px;
+  font-size: var(--text-sm);
   text-decoration: underline;
   cursor: pointer;
 }

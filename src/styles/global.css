@@ -11,6 +11,15 @@
   --color-secondary: #ede6dd; /* açık bej — kartlar, chip'ler */
   --color-border: #ddd5ca;
   --color-error: #b3261e;
+  --color-surface: #fff;      /* kartların, kutuların beyaz zemini */
+  --color-on-accent: #fff;    /* terrakota butonun üstündeki yazı */
+
+  /* Yazı boyutları */
+  --text-xs: 12px;   /* dar yerler: menü yazısı, renk adı, kart notu */
+  --text-sm: 14px;   /* ikincil bilgi, etiketler */
+  --text-base: 16px; /* normal metin, butonlar */
+  --text-lg: 20px;   /* bölüm ve kart başlıkları */
+  --text-xl: 26px;   /* sayfa başlığı (telefonda) */
 
   /* Boşluklar (8px katları) */
   --space-1: 8px;
@@ -21,6 +30,7 @@
   /* Diğer */
   --radius: 12px;
   --font: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Playfair Display', Georgia, serif; /* yüklenemezse Georgia */
 }
 
 /* Kutuların genişliğine padding ve border'ı da dahil et (hesaplamayı kolaylaştırır) */
@@ -44,6 +54,25 @@ h2,
 h3 {
   line-height: 1.2;
   margin: 0 0 var(--space-2);
+}
+
+/* Sayfa ve bölüm başlıkları dergi havasında; h3 sade kalır */
+h1,
+h2 {
+  font-family: var(--font-heading);
+  font-weight: 600;
+}
+
+h1 {
+  font-size: var(--text-xl);
+}
+
+h2 {
+  font-size: var(--text-lg);
+}
+
+h3 {
+  font-size: var(--text-base);
 }
 
 p {
@@ -75,5 +104,9 @@ textarea {
 @media (min-width: 768px) {
   #root {
     padding: var(--space-4);
+  }
+
+  h1 {
+    font-size: 32px; /* geniş ekranda biraz daha büyük */
   }
 }
