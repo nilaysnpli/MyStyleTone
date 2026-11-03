@@ -32,6 +32,7 @@ gideceği ortama ve hava durumuna göre kombin öneren, yapay zeka destekli bir 
 - Soru tabanlı renk analizi (selfie **yok**)
 - Tek ekranda kombin önerisi: fotoğraf / gardırop parçası + ortam + hava
 - Önerilerde önce kullanıcının gardırobu kullanılır, gardıropta yoksa genel parça önerilir
+- İkinci kombin modu **"Alışveriş ilhamı"**: gardıroba bakmadan genel parçalar + her parça için Google arama linki (karar #38)
 - Görsel kombin kartı (ekranda gösterilir, **kaydedilmez**)
 - Dijital gardırop: ekle, listele, sil (en fazla 50 parça)
 - Temel KVKK önlemleri (ayrıntılar: `.claude/rules/kvkk-privacy.md`)
@@ -41,7 +42,7 @@ gideceği ortama ve hava durumuna göre kombin öneren, yapay zeka destekli bir 
 - Kombin kartını indirme veya paylaşma
 - Kombin uyum puanı
 - Valiz planlayıcı
-- Alışveriş önerileri / ürün linkleri
+- ~~Alışveriş önerileri / ürün linkleri~~ → 2026-11-03 (karar #38): "Alışveriş ilhamı" modu **var** (parça tarifi + Google arama linki). Hâlâ **yok**: gerçek ürün/mağaza linkleri, fiyat, marka önerisi
 - Renk körlüğü modu
 - Veri kazıma (scraping)
 - Kombin geçmişi / favoriler

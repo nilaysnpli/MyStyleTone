@@ -3,7 +3,7 @@ import { FunctionsFetchError, FunctionsHttpError } from '@supabase/supabase-js'
 import { supabase } from './supabaseClient'
 import { blobToBase64 } from './imageResize'
 import type { ColorScoreResult } from '../logic/colorScoring'
-import type { ItemTags, Occasion, OutfitSuggestion } from '../types'
+import type { ItemTags, Occasion, OutfitMode, OutfitSuggestion } from '../types'
 
 const GENERIC_ERROR = 'Bir şeyler ters gitti. Biraz sonra tekrar dene.'
 const NETWORK_ERROR = 'Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.'
@@ -64,16 +64,19 @@ export async function tagItem(resizedImage: Blob): Promise<ItemTags> {
 // startImage verilirse sadece resizeImage'dan geçmiş fotoğraf olmalı; o da kaydedilmez.
 // Başlangıç parçası ya fotoğraf (startImage) ya da gardırop parçası (startWardrobeItemId), ikisi birden değil.
 export async function suggestOutfit(options: {
+  mode: OutfitMode
   occasion: Occasion | null
   useWeather: boolean
   startImage: Blob | null
   startWardrobeItemId: string | null
 }): Promise<OutfitSuggestion> {
   const body: {
+    mode: OutfitMode
     occasion?: Occasion
     useWeather: boolean
     startItem?: { imageBase64: string } | { wardrobeItemId: string }
   } = {
+    mode: options.mode,
     useWeather: options.useWeather,
   }
   // Seçilmeyen alanları hiç göndermiyoruz (sunucu "yok" olarak anlar)

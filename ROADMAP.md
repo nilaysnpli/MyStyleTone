@@ -63,12 +63,13 @@ Hedef: Tüm MVP özellikleri bitmiş.
 - ☑ Hata ve boş durum mesajlarını gözden geçir
 - ☑ Görsel bütünlük turu: logo / site başlığı, tutarlı başlık boyutları ve boşluklar, gerekirse ücretsiz bir Google yazı tipi
 - ☑ ~~SMTP~~ → SMTP yok (karar #36): test kullanıcıları kayıttan sonra SQL Editor'de elle onaylanır: `update auth.users set email_confirmed_at = now() where email = '...';` — onlara önceden "mail gelmeyecek" denir
+- ☑ Kombin modları (karar #38): "👕 Gardırobumdan" (varsayılan) / "🛍️ Alışveriş ilhamı" (gardıroba bakmaz, genel parçalar + "🔎 İnternette ara" linki)
 - ☐ Canlıya alma: `git push` + `[deploy]` commit'i (test kullanıcıları localhost'u açamaz, canlı site gerekir)
 - ☐ 2–3 test kullanıcısıyla deneme; geri bildirimleri düzelt
 - ☐ Demo hesabı + örnek gardırop hazırla (kendi kıyafet fotoğrafların, yüzsüz)
 - ☐ Demo'dan 1 gün önce: Supabase projesi aktif mi? Gemini limiti dolmuş mu? Netlify kredisi yetiyor mu, son sürüm yayında mı?
 - ☐ Kısa sunum: problem → akış → mimari → KVKK önlemleri → öğrendiklerim
-- ☐ README.md (kurulum adımları)
+- ☑ README.md (kurulum adımları)
 
 ## Hafta 7 — 16–18 Kasım · Teslim
 - ☐ Demo öncesi kontrol listesi (Hafta 6'daki madde) → sunum 🎉

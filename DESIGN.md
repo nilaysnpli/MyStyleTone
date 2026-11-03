@@ -77,6 +77,9 @@ Bu renkler `src/styles/global.css` içinde CSS değişkeni olarak tanımlanır (
 ┌──────────────────────────────┐
 │ Kombin oluştur               │
 │                              │
+│ [👕 Gardırobumdan][🛍️ Alışveriş ilhamı]
+│ Kombin önce kendi kıyafetlerinden kurulur.
+│                              │
 │ Başlangıç parçası (isteğe bağlı)
 │ [📷 Fotoğraf yükle] [👕 Gardıroptan seç]
 │   ⓘ Sadece kıyafeti çek, yüzün görünmesin.
@@ -89,6 +92,7 @@ Bu renkler `src/styles/global.css` içinde CSS değişkeni olarak tanımlanır (
 │ [        Öner        ]       │
 └──────────────────────────────┘
 ```
+- **Mod seçici** (karar #38): "👕 Gardırobumdan" varsayılan. "🛍️ Alışveriş ilhamı" seçilince "Gardıroptan seç" gizlenir, gardıroptan seçilmiş parça ve eski kart temizlenir; fotoğraf kalabilir.
 - Fotoğraf yüklenince küçük önizleme ve "✕ kaldır" görünür.
 - Tek seferlik yüklenen fotoğrafın altında: **"＋ Gardıroba ekle"** butonu.
   Kullanıcı basmazsa fotoğraf hiçbir yere kaydedilmez.
@@ -113,6 +117,8 @@ Bu renkler `src/styles/global.css` içinde CSS değişkeni olarak tanımlanır (
 ```
 - Parça sırası sabit: Üst → Alt → Ayakkabı → Dış giyim → (Aksesuar).
 - Gardıroptan gelen parça → kullanıcının fotoğrafı; genel parça → renk kutucuğu + "Gardırobunda yok" etiketi.
+- **Alışveriş ilhamı** kartında genel parça: renk kutucuğu + "Alışveriş fikri" + **"🔎 İnternette ara"** (Google araması, yeni sekme).
+- "Neden?": renk tipi + ortam + ortamın renk havası + paletine uyan trend renk (parçada varsa adıyla, yoksa küçük parça ipucu).
 - Kart **kaydedilmez**; sayfadan çıkınca kaybolur.
 
 ### 6. Gardırop

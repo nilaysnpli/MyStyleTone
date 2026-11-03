@@ -76,6 +76,13 @@
   color: var(--color-text-muted);
 }
 
+/* Alışveriş modunda parçanın altındaki arama linki */
+.searchLink {
+  margin-top: 2px;
+  font-size: var(--text-sm);
+  color: var(--color-accent);
+}
+
 .reason {
   margin-bottom: var(--space-1);
   font-size: var(--text-base);

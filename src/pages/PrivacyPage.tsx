@@ -3,7 +3,7 @@ import styles from './PrivacyPage.module.css'
 // Değişirse sadece burayı güncelle
 const DATA_CONTROLLER_NAME = 'Nilay'
 const CONTACT_EMAIL = 'mystyletone.destek@gmail.com'
-const LAST_UPDATED = '26 Ekim 2026'
+const LAST_UPDATED = '3 Kasım 2026'
 
 // KVKK md. 10 aydınlatma metni (taslak — avukat görüşü değildir)
 function PrivacyPage() {
@@ -103,6 +103,12 @@ function PrivacyPage() {
           koordinatı, bizim sunucumuz üzerinden gönderilir (bu istekte senin IP adresin görünmez).
         </li>
       </ul>
+      <p>
+        "Alışveriş ilhamı" kartındaki <strong>🔎 İnternette ara</strong> linki, Google'da yeni bir
+        sekmede arama açar. Biz Google'a hiçbir veri göndermeyiz; linke basarsan Google'a kendin
+        gidersin ve arama metni (ör. "Kamel trençkot") ile IP adresin Google'a ulaşır. Orada
+        Google'ın kendi gizlilik politikası geçerlidir.
+      </p>
 
       <h2>6. Ne kadar saklıyoruz?</h2>
       <p>

@@ -1,5 +1,7 @@
-// Kombin önerisi (TRD §6): önce gardıroptan, uygun yoksa genel parça
-// Girdi: { startItem?: { imageBase64 } | { wardrobeItemId }, occasion?, useWeather }
+// Kombin önerisi (TRD §6). İki mod (karar #38):
+//   wardrobe (varsayılan): önce gardıroptan, uygun yoksa genel parça
+//   shopping ("Alışveriş ilhamı"): gardırop OKUNMAZ; tüm parçalar genel + Google arama metni
+// Girdi: { mode?, startItem?: { imageBase64 } | { wardrobeItemId }, occasion?, useWeather }
 // Çıktı: { title, context, pieces, reason, weather_note? }
 // Tek seferlik fotoğraf sadece Gemini'ye gider: Storage'a, tabloya veya loga YAZILMAZ (KVKK #6).
 // Gemini'ye e-posta, id, isim veya koordinat GİTMEZ; hava sadece kısa metin olarak gider.
@@ -10,6 +12,7 @@ import { getUserClient } from '../_shared/auth.ts'
 import { askGeminiJson, GeminiError } from '../_shared/gemini.ts'
 import { corsHeaders, errorResponse, jsonResponse } from '../_shared/http.ts'
 import { paletteNames } from '../_shared/palettes.ts'
+import { paletteTrendsFor, trendSeasonName } from '../_shared/trends.ts'
 import { getWeather, weatherToText, type Weather } from '../_shared/weather.ts'
 
 // Ortam kodu → Türkçe (DESIGN.md'deki chip'lerle aynı adlar)
@@ -27,6 +30,15 @@ const genderTexts: Record<string, string> = {
   male: 'erkek',
   unspecified: 'unisex (cinsiyet belirtilmedi)',
 }
+
+// Google araması için cinsiyet kelimesi ("Kamel trençkot kadın"); belirtilmediyse eklenmez
+const genderSearchWords: Record<string, string> = {
+  female: 'kadın',
+  male: 'erkek',
+  unspecified: '',
+}
+
+const MODES = ['wardrobe', 'shopping']
 
 // Kartta parçalar hep bu sırayla görünür (DESIGN.md)
 const SLOTS = ['top', 'bottom', 'dress', 'shoes', 'outerwear', 'accessory']
@@ -71,6 +83,7 @@ type OutfitPiece = {
   source: string
   wardrobe_item_id?: string // gerçek id (sadece gardırop parçası)
   image_url?: string // gardırop fotoğrafının süreli linki
+  search_query?: string // sadece alışveriş modunda, genel parçada: Google'da aranacak metin
   name: string
   color_name: string
   color_hex: string
@@ -96,6 +109,14 @@ const occasionStyleHints: Record<string, string> = {
   event: 'şık, özel gün için (elbise veya takım, topuklu / klasik ayakkabı gibi)',
   sport: 'hareket rahatlığı veren spor giyim (eşofman, tayt, spor ayakkabı gibi)',
   date: 'şık ama rahat, özenli bir buluşma görünümü',
+}
+
+// Ortamın renk havası (renk psikolojisi; ilham: oggusto.com). Renk yine de HER ZAMAN paletten seçilir.
+const occasionColorHints: Record<string, string> = {
+  work: 'güven veren mavi / lacivert tonları öne çıkabilir; kırmızı gibi iddialı renkler baskın olmasın',
+  casual: 'rahat ve neşeli tonlar (ör. pembe) yakışır',
+  date: 'yumuşak, sıcak tonlar (ör. pembe) rahat ve neşeli gösterir; kırmızı iddialıdır, olacaksa küçük bir vurgu olsun',
+  event: 'doygun, belirgin bir vurgu rengi davete yakışır',
 }
 
 // tag-item ile aynı kural: sadece ilk harf büyük (Türkçe i → İ)
@@ -127,13 +148,18 @@ Deno.serve(async (req) => {
   }
 
   // 2) Girdiyi doğrula
-  let body: { startItem?: unknown; occasion?: unknown; useWeather?: unknown }
+  let body: { mode?: unknown; startItem?: unknown; occasion?: unknown; useWeather?: unknown }
   try {
     body = await req.json()
   } catch {
     return errorResponse('BAD_REQUEST', 'İstek okunamadı.', 400)
   }
   const { startItem, occasion, useWeather } = body
+  const mode = body.mode ?? 'wardrobe' // eski istekler mod göndermez → bugünkü davranış
+  if (typeof mode !== 'string' || !MODES.includes(mode)) {
+    return errorResponse('BAD_REQUEST', 'Öneri türü geçersiz.', 400)
+  }
+  const isShopping = mode === 'shopping'
 
   if (occasion !== undefined && (typeof occasion !== 'string' || !(occasion in occasionLabels))) {
     return errorResponse('BAD_REQUEST', 'Ortam seçimi geçersiz.', 400)
@@ -155,7 +181,7 @@ Deno.serve(async (req) => {
         return errorResponse('BAD_REQUEST', 'Fotoğraf çok büyük.', 400)
       }
       imageBase64 = image
-    } else if (typeof wardrobeItemId === 'string' && wardrobeItemId !== '' && image === undefined) {
+    } else if (typeof wardrobeItemId === 'string' && wardrobeItemId !== '' && image === undefined && !isShopping) {
       startWardrobeItemId = wardrobeItemId // gerçekten bu kullanıcının mı? gardırop okununca bakılır
     } else {
       return errorResponse('BAD_REQUEST', 'Başlangıç parçası geçersiz.', 400)
@@ -177,14 +203,18 @@ Deno.serve(async (req) => {
   }
 
   // 4) Gardırop: sadece metin etiketleri (RLS: sadece kendi parçaları gelir).
+  // Alışveriş modunda hiç okunmaz → Gemini'ye gardırop bilgisi gitmez.
   // Okunamazsa gardıropsuz, genel öneriyle devam ederiz.
-  const { data: wardrobeRows, error: wardrobeError } = await supabase
-    .from('wardrobe_items')
-    .select('id, category, color_name, color_hex, pattern, seasons, description, image_path')
-  if (wardrobeError) {
-    console.error('suggest-outfit: gardırop okunamadı')
+  let wardrobe: WardrobeRow[] = []
+  if (!isShopping) {
+    const { data: wardrobeRows, error: wardrobeError } = await supabase
+      .from('wardrobe_items')
+      .select('id, category, color_name, color_hex, pattern, seasons, description, image_path')
+    if (wardrobeError) {
+      console.error('suggest-outfit: gardırop okunamadı')
+    }
+    wardrobe = (wardrobeRows ?? []) as WardrobeRow[]
   }
-  const wardrobe = (wardrobeRows ?? []) as WardrobeRow[]
   // Kısa numara → gerçek parça: "P1" → ilk satır. Gemini sadece numarayı görür.
   const wardrobeByRef = new Map<string, WardrobeRow>()
   wardrobe.forEach((item, index) => wardrobeByRef.set(`P${index + 1}`, item))
@@ -209,8 +239,10 @@ Deno.serve(async (req) => {
   }
 
   // 6) İstem
+  const colorHint = occasion ? occasionColorHints[occasion as string] : undefined
   const occasionText = occasion
-    ? `${occasionLabels[occasion as string]} — ${occasionStyleHints[occasion as string]}`
+    ? `${occasionLabels[occasion as string]} — ${occasionStyleHints[occasion as string]}` +
+      (colorHint ? `; renk havası: ${colorHint}` : '')
     : 'belirtilmedi (günlük kullanım)'
   const weatherText = weather ? weatherToText(profile.city_name ?? 'Şehir', weather) : 'dikkate alınmayacak'
   const startText = imageBase64
@@ -220,7 +252,9 @@ start_is_clothing: fotoğrafta bir kıyafet, ayakkabı veya aksesuar varsa true,
     : startWardrobeRef
       ? `Kullanıcı başlangıç parçası olarak gardırobundan ${startWardrobeRef} numaralı parçayı seçti.
 Bu parçayı MUTLAKA source "wardrobe", wardrobe_ref "${startWardrobeRef}" olarak listeye koy ve kombini ona göre kur. start_is_clothing: true yaz.`
-      : `Başlangıç parçası yok; kombini gardıroptan ve genel parçalardan sen kur. start_is_clothing: true yaz.`
+      : isShopping
+        ? `Başlangıç parçası yok; kombini genel parçalardan sen kur. start_is_clothing: true yaz.`
+        : `Başlangıç parçası yok; kombini gardıroptan ve genel parçalardan sen kur. start_is_clothing: true yaz.`
   // Her satır: "P3: shoes, Siyah (#1A1A1A), desen plain, mevsim all — Deri bot"
   const wardrobeText =
     wardrobe.length > 0
@@ -233,18 +267,19 @@ Bu parçayı MUTLAKA source "wardrobe", wardrobe_ref "${startWardrobeRef}" olara
           .join('\n')
       : 'Gardırop boş.'
 
-  const prompt = `Sen sıcak ve samimi bir stil danışmanısın. Türkçe yaz, kullanıcıya "sen" diye hitap et.
-Kullanıcı için tek bir kombin öner.
-- Cinsiyet: ${genderTexts[profile.gender ?? 'unspecified'] ?? genderTexts.unspecified}
-- Renk tipi: ${palette.name} (bu yılın mevsimi DEĞİL, kişinin renk analizi sonucu)
-- Renk paleti: ${palette.colors.join(', ')}
-- Kaçınılacak renkler: ${palette.avoid.join(', ')}
-- Ortam: ${occasionText}
-- Hava: ${weatherText}
-
-${startText}
-
-Kullanıcının gardırobu (numara: kategori, renk, desen, mevsim — açıklama):
+  // Moda özel kısım: gardırop listesi + gardırop kuralları YA DA alışveriş ilhamı kuralları
+  const modeRules = isShopping
+    ? `ALIŞVERİŞ İLHAMI: Kullanıcı yeni parça almak için ilham arıyor; gardırobunu bilmiyorsun.
+Kurallar:
+- Tüm parçalar source "generic" (başlangıç fotoğrafı varsa o parça "start"). wardrobe_ref yazma.
+- Mağazalarda kolayca bulunabilen, gerçekçi parçalar öner.
+- name: renk + parça türü, en fazla 4 kelime (ör. "Kamel trençkot", "Lacivert kumaş pantolon") — Google'da aranacak.
+- Renkler paletten. En fazla bir parça paletin canlı/vurgu renklerinden olabilir (kombine ilham katsın);
+  diğerleri o parça türünde sık kullanılan, çok yönlü tonlar olsun.
+- Kaçınılacak renkleri yüze yakın parçalarda (top, dress, outerwear) önerme; alt giyim, ayakkabı ve aksesuarda serbest.
+- "Paletindeki trend renkler" listesi boş değilse, bunlardan birini vurgu parçada MUTLAKA kullan
+  (color_name olarak paletteki adı yaz). Liste boşsa trend renk kullanma; trend için paletten çıkma.`
+    : `Kullanıcının gardırobu (numara: kategori, renk, desen, mevsim — açıklama):
 ${wardrobeText}
 
 Kurallar:
@@ -258,7 +293,32 @@ Kurallar:
   yoksa kaçınılacak renkteki gardırop parçasını yine de kullanabilirsin. Genel parçalarda kaçınılacak renkleri önerme.
 - Genel parçaların renkleri: gardırop parçalarıyla uyumlu, paletten ve O PARÇA TÜRÜNDE SIK KULLANILAN, çok yönlü bir ton seç
   (ör. çanta ve ayakkabıda taba, kahve, krem, camel; mercan çanta veya mercan sweatshirt gibi zor bulunan renklerden kaçın).
-- Parça türleri ortamın tarzına uysun.
+- Trend renkler: gardırobu trend için değiştirme. Genel parça gerekiyorsa "Paletindeki trend renkler"den birini tercih edebilirsin.`
+
+  // Sitenin güncel trendi takip ettiği hissedilsin: iki modda da gider (karar #39).
+  // Eşleştirmeyi sunucu yapar: sadece kullanıcının paletine uyan trendler, palet adıyla.
+  const paletteTrends = paletteTrendsFor(profile.season ?? '', profile.gender ?? 'unspecified')
+  const trendText =
+    paletteTrends.length > 0
+      ? `Paletindeki trend renkler (${trendSeasonName}): ` +
+        paletteTrends.map((match) => `${match.paletteColor} (${match.trend} trendi)`).join(', ')
+      : `Paletindeki trend renkler (${trendSeasonName}): yok — trendden hiç bahsetme`
+
+  const prompt = `Sen sıcak ve samimi bir stil danışmanısın. Türkçe yaz, kullanıcıya "sen" diye hitap et.
+Kullanıcı için tek bir kombin öner.
+- Cinsiyet: ${genderTexts[profile.gender ?? 'unspecified'] ?? genderTexts.unspecified}
+- Renk tipi: ${palette.name} (bu yılın mevsimi DEĞİL, kişinin renk analizi sonucu)
+- Renk paleti: ${palette.colors.join(', ')}
+- Kaçınılacak renkler: ${palette.avoid.join(', ')}
+- Ortam: ${occasionText}
+- Hava: ${weatherText}
+- ${trendText}
+
+${startText}
+
+${modeRules}
+- Parça türleri ortamın tarzına uysun. Ortamın renk havası sadece paletin İÇİNDEN seçim yapmana yardım eder; paletten çıkma.
+- Beyaz / nötr ağırlıklı kombinde havayı aksesuarın rengi belirler; böyle kombinde aksesuarı paletin canlı bir renginden seç.
 - Kombin: ya üst (top) + alt (bottom) ya da elbise (dress); ayrıca ayakkabı (shoes).
   Hava veya ortam gerektiriyorsa dış giyim (outerwear), istersen 1 aksesuar (accessory) ekle. Her slot en fazla 1 kez.
 - Cinsiyet erkekse elbise önerme. Unisex ise herkesin giyebileceği parçalar öner.
@@ -266,8 +326,15 @@ Kurallar:
 - name (genel parça): kısa Türkçe ad, en fazla 4 kelime, ilk harfi büyük (ör. "Taba loafer"). Marka, ürün veya link yazma.
 - color_name: kısa Türkçe renk adı, ilk harfi büyük. color_hex: #RRGGBB.
 - title: 2–4 kelimelik başlık (ör. "Ofiste Rahat Şıklık").
-- reason: 1–3 cümle; renklerin renk tipiyle ve ortamla nasıl uyduğunu anlat. Renk tipinden bahsederken
-  "${palette.name} renk tipin" de; "${palette.name} mevsimi" deme (mevsimle karışmasın).
+- reason: 1–3 cümle (trend ipucuyla en fazla 4); renklerin renk tipiyle ve ortamla nasıl uyduğunu anlat.
+  Renk tipinden bahsederken "${palette.name} renk tipin" de; "${palette.name} mevsimi" deme (mevsimle karışmasın).
+  Ortamın renk havasına uyduysan bunu kısaca söyle (ör. "mavi tonlar ofiste güven verir").
+  TREND: Kombindeki bir parçanın rengi "Paletindeki trend renkler"den biriyse (gardırop parçası da olabilir)
+  trendin adıyla söyle (ör. "Altın sarısı kazağın bu sezonun kadife çiçeği trendine denk geliyor").
+  Kombinde trend renkte parça YOKSA ve liste boş değilse, son cümle olarak küçük bir ipucu ver:
+  listeden bir rengi çanta, eşarp ya da ayakkabı gibi küçük bir parçayla eklemeyi öner
+  (ör. "Bu sezonun trendi kadife çiçeği sarısı; bu kombine o renkte bir eşarp ekleyebilirsin").
+  Liste boşsa trendden hiç bahsetme, uydurma.
 - weather_note: sadece hava dikkate alınıyorsa, 1 kısa cümlelik pratik öneri (ör. yağmur için su geçirmez ayakkabı). Yoksa boş bırak.`
 
   try {
@@ -349,6 +416,16 @@ Kurallar:
       console.error('suggest-outfit: geçerli parça sayısı yetersiz')
       return errorResponse('AI_ERROR', 'Kombin şu an önerilemedi. Tekrar dener misin?', 502)
     }
+    // Alışveriş modu: her genel parçaya Google arama metni ("Kamel trençkot kadın")
+    if (isShopping) {
+      const genderWord = genderSearchWords[profile.gender ?? 'unspecified'] ?? ''
+      for (const piece of validPieces) {
+        if (piece.source === 'generic') {
+          piece.search_query = `${piece.name} ${genderWord}`.trim()
+        }
+      }
+    }
+
     // Sabit sıra: Üst → Alt → Elbise → Ayakkabı → Dış giyim → Aksesuar
     validPieces.sort((a, b) => SLOTS.indexOf(a.slot) - SLOTS.indexOf(b.slot))
 

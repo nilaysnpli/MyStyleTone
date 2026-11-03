@@ -2,7 +2,7 @@
 
 ## Kapsam
 - Sadece `INTENT.md` → "MVP kapsamı — VAR" listesindekiler ve `ROADMAP.md`'deki görevler yapılır.
-- Şunlar **yapılmaz**: topluluk/paylaşım, kart indirme/paylaşma, kombin uyum puanı, valiz planlayıcı, alışveriş önerileri/ürün linkleri, renk körlüğü modu, veri kazıma (scraping), kombin geçmişi/favoriler, selfie analizi, tarayıcı konumu.
+- Şunlar **yapılmaz**: topluluk/paylaşım, kart indirme/paylaşma, kombin uyum puanı, valiz planlayıcı, gerçek ürün/mağaza linkleri, fiyat, marka önerisi ("Alışveriş ilhamı" modundaki parça tarifi + Google arama linki serbest — karar #38), renk körlüğü modu, veri kazıma (scraping), kombin geçmişi/favoriler, selfie analizi, tarayıcı konumu.
 - Yeni bir fikir "küçük" görünse bile kendiliğinden ekleme. Kullanıcıya **tek cümleyle** öner, onay gelirse önce `MEMORY.md` karar kaydına yaz.
 - Takvim sıkışırsa: önce "zaman kalırsa" listesi, sonra cila işleri kesilir. Çekirdek akış (renk analizi → kombin kartı → gardırop) kesilmez.
 

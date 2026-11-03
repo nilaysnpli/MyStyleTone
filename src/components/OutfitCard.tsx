@@ -1,5 +1,6 @@
 import { categoryLabels } from '../data/categories'
 import { formatOutfitContext } from '../logic/outfitContext'
+import { googleSearchUrl } from '../logic/searchLink'
 import type { OutfitSuggestion } from '../types'
 import styles from './OutfitCard.module.css'
 
@@ -41,8 +42,20 @@ function OutfitCard({ suggestion, startImageUrl }: OutfitCardProps) {
                 <span className={styles.note}>
                   {piece.color_name}
                   {piece.source === 'wardrobe' && ' · Gardırobundan'}
-                  {piece.source === 'generic' && ' · Gardırobunda yok'}
+                  {/* search_query sadece alışveriş modunda gelir */}
+                  {piece.source === 'generic' && (piece.search_query ? ' · Alışveriş fikri' : ' · Gardırobunda yok')}
                 </span>
+                {piece.search_query && (
+                  // Yeni sekmede açılır; noopener → Google sayfası bizim sekmemize erişemez
+                  <a
+                    href={googleSearchUrl(piece.search_query)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.searchLink}
+                  >
+                    🔎 İnternette ara
+                  </a>
+                )}
               </div>
             </li>
           )

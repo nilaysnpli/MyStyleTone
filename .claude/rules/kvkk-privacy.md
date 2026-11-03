@@ -18,8 +18,10 @@
 | Gönderilir | Asla gönderilmez |
 |---|---|
 | Kıyafet fotoğrafı (küçültülmüş, EXIF'siz) | E-posta, kullanıcı id'si, isim |
-| Gardırop parçalarının metin etiketleri | Gardırop fotoğrafları (kombin isteğinde) |
+| Gardırop parçalarının metin etiketleri (sadece "Gardırobumdan" modunda; "Alışveriş ilhamı"nda gardırop okunmaz) | Gardırop fotoğrafları (kombin isteğinde) |
 | Mevsim, cinsiyet seçimi, ortam | Şehir koordinatı (sadece hava durumu metni gider: "İzmir, 18°C, yağmurlu") |
+
+**Dış linkler:** "🔎 İnternette ara" Google arama sayfasını yeni sekmede açar (`rel="noopener noreferrer"`). Biz veri göndermeyiz; kullanıcı basarsa kendisi gider — aydınlatma metni §5'te yazıyor.
 
 ## Loglama
 - Edge Function'larda fotoğraf, base64 veri, e-posta veya AI yanıtının tamamı loglanmaz.
