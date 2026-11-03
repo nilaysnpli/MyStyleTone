@@ -9,4 +9,4 @@
 ## Maliyet
 - Ücretli servis, ücretli plan veya kredi kartı isteyen bir şey **önerilmez**.
 - Yeni bir npm paketi ya da harici API önermeden önce: ücretsiz mi, kayıt/anahtar istiyor mu, ticari olmayan kullanım şartı var mı? Bunları söyle.
-- Gemini çağrı bütçesine uy (`TRD.md` §9): renk analizi 1, parça ekleme 1, "Öner" 1. Bunun dışında AI çağrısı ekleme.
+- Gemini çağrı bütçesine uy (`TRD.md` §9): renk analizi 1, parça ekleme 1, "Öner" 1, kombin ince ayarı 1 (karar #40). Bunun dışında AI çağrısı ekleme.

@@ -4,8 +4,15 @@ import { tagItem } from '../lib/api'
 import { saveWardrobeItem } from '../lib/wardrobe'
 import { categoryLabels, patternLabels, seasonLabels } from '../data/categories'
 import { toggleSeason } from '../logic/seasonToggle'
-import type { ClothingPattern, ItemSeason, ItemTags, WardrobeCategory } from '../types'
+import type { ClothingPattern, ItemSeason, ItemTags, PaletteNote, WardrobeCategory } from '../types'
 import styles from './AddItemFlow.module.css'
+
+// Palet yorumunun simgesi; renk de .fit_good / .fit_neutral / .fit_avoid sınıfından gelir
+const fitIcons: Record<PaletteNote['fit'], string> = {
+  good: '✓',
+  neutral: '◐',
+  avoid: '⚠',
+}
 
 // Seçenek listeleri: sözlüklerin anahtarları (kodlar), sözlükteki sırayla
 const categoryOptions = Object.keys(categoryLabels) as WardrobeCategory[]
@@ -24,6 +31,7 @@ function AddItemFlow({ onCancel, onSaved, initialImage }: AddItemFlowProps) {
   const [resizedImage, setResizedImage] = useState<Blob | null>(null)
   const [previewUrl, setPreviewUrl] = useState('')
   const [tags, setTags] = useState<ItemTags | null>(null)
+  const [paletteNote, setPaletteNote] = useState<PaletteNote | null>(null)
   const [isTagging, setIsTagging] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
@@ -60,11 +68,14 @@ function AddItemFlow({ onCancel, onSaved, initialImage }: AddItemFlowProps) {
   async function tagImage(resized: Blob) {
     setErrorMessage('')
     setTags(null)
+    setPaletteNote(null)
     setIsTagging(true)
     setResizedImage(resized)
     setPreviewUrl(URL.createObjectURL(resized))
     try {
-      setTags(await tagItem(resized))
+      const result = await tagItem(resized)
+      setTags(result.tags)
+      setPaletteNote(result.paletteNote)
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Fotoğraf etiketlenemedi.')
     } finally {
@@ -127,6 +138,13 @@ function AddItemFlow({ onCancel, onSaved, initialImage }: AddItemFlowProps) {
 
       {isTagging && <p className={styles.status}>Etiketleniyor…</p>}
       {errorMessage && <p className={styles.error}>{errorMessage}</p>}
+
+      {/* AI'ın palet yorumu: renk tipine uyuyor mu? (sadece gösterilir, kaydedilmez) */}
+      {paletteNote && (
+        <p className={`${styles.paletteNote} ${styles[`fit_${paletteNote.fit}`]}`}>
+          <span aria-hidden="true">{fitIcons[paletteNote.fit]}</span> {paletteNote.comment}
+        </p>
+      )}
 
       {/* AI'ın bulduğu etiketler: yanlışsa kullanıcı düzeltir. Her alan kontrollü input. */}
       {tags && (

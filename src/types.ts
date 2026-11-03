@@ -69,6 +69,12 @@ export type ItemTags = {
 // Ortam seçimi — Edge Function'daki listeyle AYNI kodlar
 export type Occasion = 'work' | 'school' | 'casual' | 'event' | 'sport' | 'date'
 
+// Parça eklerken AI'ın palet yorumu (karar #40). Sadece ekranda gösterilir, kaydedilmez.
+export type PaletteNote = {
+  fit: 'good' | 'neutral' | 'avoid' // paletine uyuyor / nötr / kaçınılacak renge yakın
+  comment: string // tek cümle: "Bu mercan bluz İlkbahar renk tipine çok yakışır."
+}
+
 // Kombin modu: gardıroptan mı, yoksa alışveriş ilhamı mı (karar #38)
 export type OutfitMode = 'wardrobe' | 'shopping'
 
@@ -84,8 +90,12 @@ export type OutfitPiece = {
   color_hex: string
 }
 
+// Kombinin renk uyumu türü (karar #41); kodlar suggest-outfit ile AYNI
+export type ColorHarmony = 'neutral_accent' | 'tone_on_tone' | 'analogous' | 'complementary'
+
 // suggest-outfit'in döndürdüğü kart verisi
 export type OutfitSuggestion = {
+  harmony?: ColorHarmony // geçersiz gelirse sunucu göndermez
   title: string // ör. "Ofiste Rahat Şıklık"
   context: { city?: string; tempC?: number; condition?: string; occasion?: string }
   pieces: OutfitPiece[]

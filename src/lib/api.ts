@@ -3,7 +3,7 @@ import { FunctionsFetchError, FunctionsHttpError } from '@supabase/supabase-js'
 import { supabase } from './supabaseClient'
 import { blobToBase64 } from './imageResize'
 import type { ColorScoreResult } from '../logic/colorScoring'
-import type { ItemTags, Occasion, OutfitMode, OutfitSuggestion } from '../types'
+import type { ItemTags, Occasion, OutfitMode, OutfitSuggestion, PaletteNote } from '../types'
 
 const GENERIC_ERROR = 'Bir şeyler ters gitti. Biraz sonra tekrar dene.'
 const NETWORK_ERROR = 'Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.'
@@ -45,7 +45,9 @@ export async function getColorExplanation(result: ColorScoreResult): Promise<str
 
 // Kıyafet fotoğrafını etiketlet (Edge Function: tag-item). Hiçbir şey kaydedilmez.
 // Dikkat: buraya sadece resizeImage'dan geçmiş (küçültülmüş, EXIF'siz) fotoğraf verilir.
-export async function tagItem(resizedImage: Blob): Promise<ItemTags> {
+export async function tagItem(
+  resizedImage: Blob,
+): Promise<{ tags: ItemTags; paletteNote: PaletteNote | null }> {
   const imageBase64 = await blobToBase64(resizedImage)
   const { data, error } = await supabase.functions.invoke('tag-item', {
     body: { imageBase64 },
@@ -57,7 +59,16 @@ export async function tagItem(resizedImage: Blob): Promise<ItemTags> {
   if (typeof data?.category !== 'string' || !Array.isArray(data?.seasons)) {
     throw new Error(GENERIC_ERROR)
   }
-  return data as ItemTags
+  // Etiketleri tek tek alıyoruz: palet yorumu kaydedilecek etiketlerin içine karışmasın
+  const tags: ItemTags = {
+    category: data.category,
+    color_name: data.color_name,
+    color_hex: data.color_hex,
+    pattern: data.pattern,
+    seasons: data.seasons,
+    description: data.description,
+  }
+  return { tags, paletteNote: data.palette_note ?? null }
 }
 
 // Kombin önerisi iste (Edge Function: suggest-outfit). Kart hiçbir yere kaydedilmez.
@@ -65,6 +76,7 @@ export async function tagItem(resizedImage: Blob): Promise<ItemTags> {
 // Başlangıç parçası ya fotoğraf (startImage) ya da gardırop parçası (startWardrobeItemId), ikisi birden değil.
 export async function suggestOutfit(options: {
   mode: OutfitMode
+  request: string // kullanıcının kendi cümlesi; boşsa gönderilmez
   occasion: Occasion | null
   useWeather: boolean
   startImage: Blob | null
@@ -72,6 +84,7 @@ export async function suggestOutfit(options: {
 }): Promise<OutfitSuggestion> {
   const body: {
     mode: OutfitMode
+    request?: string
     occasion?: Occasion
     useWeather: boolean
     startItem?: { imageBase64: string } | { wardrobeItemId: string }
@@ -80,6 +93,9 @@ export async function suggestOutfit(options: {
     useWeather: options.useWeather,
   }
   // Seçilmeyen alanları hiç göndermiyoruz (sunucu "yok" olarak anlar)
+  if (options.request.trim() !== '') {
+    body.request = options.request.trim()
+  }
   if (options.occasion) {
     body.occasion = options.occasion
   }

@@ -1,17 +1,22 @@
 // Kıyafet fotoğrafını etiketler (TRD §6)
 // Girdi: { imageBase64 } (tarayıcıda küçültülmüş, EXIF'siz JPEG)
-// Çıktı: { category, color_name, color_hex, pattern, seasons, description }
+// Çıktı: { category, color_name, color_hex, pattern, seasons, description, palette_note? }
+// palette_note (karar #40): parça kullanıcının renk paletine uyuyor mu + 1 cümle yorum.
+//   Aynı Gemini isteğinde gelir (ek çağrı yok); sadece ekranda gösterilir, veritabanına YAZILMAZ.
 // HİÇBİR ŞEY KAYDETMEZ: kullanıcı etiketleri onaylayınca kayıt tarayıcıdan yapılır.
 // Fotoğraf ve base64 veri asla loglanmaz (KVKK).
 
 import { getUserClient } from '../_shared/auth.ts'
 import { askGeminiJson, GeminiError } from '../_shared/gemini.ts'
 import { corsHeaders, errorResponse, jsonResponse } from '../_shared/http.ts'
+import { paletteNames } from '../_shared/palettes.ts'
 
 // Veritabanındaki CHECK kısıtlarıyla AYNI listeler (create_wardrobe.sql)
 const CATEGORIES = ['top', 'bottom', 'dress', 'shoes', 'outerwear', 'accessory']
 const PATTERNS = ['plain', 'striped', 'checked', 'floral', 'printed', 'other']
 const SEASONS = ['all', 'spring', 'summer', 'autumn', 'winter']
+// Palet uyumu: good = paletindeki bir renge yakın, avoid = kaçınılacak renge yakın, neutral = ikisi de değil
+const PALETTE_FITS = ['good', 'neutral', 'avoid']
 
 // Bucket sınırı 2 MB; base64 dosyayı ~%33 büyütür → en fazla ~2,8 milyon karakter
 const MAX_BASE64_LENGTH = 2_800_000
@@ -27,11 +32,14 @@ const responseSchema = {
     pattern: { type: 'STRING', enum: PATTERNS },
     seasons: { type: 'ARRAY', items: { type: 'STRING', enum: SEASONS } },
     description: { type: 'STRING' },
+    palette_fit: { type: 'STRING', enum: PALETTE_FITS },
+    palette_comment: { type: 'STRING' },
   },
+  // palette_* zorunlu değil: renk analizi yoksa istenmez, gelmezse etiketleme yine çalışır
   required: ['is_clothing', 'category', 'color_name', 'color_hex', 'pattern', 'seasons', 'description'],
 }
 
-const prompt = `Fotoğraftaki TEK bir kıyafet veya aksesuar parçasını etiketle.
+const basePrompt = `Fotoğraftaki TEK bir kıyafet veya aksesuar parçasını etiketle.
 Fotoğrafta insan varsa kişiyi değil, sadece kıyafeti değerlendir.
 - is_clothing: fotoğrafta bir kıyafet, ayakkabı veya aksesuar varsa true, yoksa false.
 - category: top (tişört, gömlek, kazak, bluz), bottom (pantolon, etek, şort), dress (elbise, tulum),
@@ -47,8 +55,9 @@ Deno.serve(async (req) => {
     return new Response('ok', { headers: corsHeaders })
   }
 
-  // 1) Giriş yapmış kullanıcı mı?
-  if (!(await getUserClient(req))) {
+  // 1) Giriş yapmış kullanıcı mı? Bağlantı kullanıcı adına → profil okumada RLS geçerli
+  const supabase = await getUserClient(req)
+  if (!supabase) {
     return errorResponse('UNAUTHORIZED', 'Lütfen tekrar giriş yap.', 401)
   }
 
@@ -66,8 +75,21 @@ Deno.serve(async (req) => {
     return errorResponse('BAD_REQUEST', 'Fotoğraf çok büyük.', 400)
   }
 
+  // 3) Renk tipi (sadece palet yorumu için). Okunamazsa yorumsuz etiketleriz.
+  const { data: profile } = await supabase.from('profiles').select('season').single()
+  const palette = paletteNames[profile?.season ?? '']
+  const prompt = palette
+    ? `${basePrompt}
+- Kullanıcının renk tipi: ${palette.name}. Paleti: ${palette.colors.join(', ')}. Kaçınılacak renkler: ${palette.avoid.join(', ')}.
+- palette_fit: parçanın baskın rengi paletteki bir renge yakınsa "good", kaçınılacak bir renge yakınsa "avoid", ikisi de değilse "neutral".
+- palette_comment: kullanıcıya "sen" diye hitap eden TEK kısa cümle. "${palette.name} renk tipin" de, "mevsim" deme.
+  good → neden yakıştığını söyle. neutral → hangi paletteki renklerle iyi durduğunu söyle.
+  avoid → yüze yakın parçaysa (top, dress, outerwear) yüzünü soluk gösterebileceğini ve yüzün yanına paletinden bir renk
+  (ör. eşarp) koymayı öner; yüzden uzak parçaysa (bottom, shoes, accessory) rahatça kullanabileceğini söyle.`
+    : basePrompt
+
   try {
-    // 3) Gemini'ye fotoğraf + istem
+    // 4) Gemini'ye fotoğraf + istem
     const result = (await askGeminiJson(prompt, responseSchema, imageBase64)) as Record<string, unknown>
 
     if (result?.is_clothing === false) {
@@ -78,8 +100,9 @@ Deno.serve(async (req) => {
       )
     }
 
-    // 4) Cevabı doğrula: veritabanı kısıtlarına uymayan hiçbir şey tarayıcıya gitmesin
-    const { category, color_name, color_hex, pattern, seasons, description } = result ?? {}
+    // 5) Cevabı doğrula: veritabanı kısıtlarına uymayan hiçbir şey tarayıcıya gitmesin
+    const { category, color_name, color_hex, pattern, seasons, description, palette_fit, palette_comment } =
+      result ?? {}
     const isValid =
       typeof category === 'string' && CATEGORIES.includes(category) &&
       typeof color_name === 'string' && color_name.trim() !== '' &&
@@ -103,6 +126,14 @@ Deno.serve(async (req) => {
     // "all" başka mevsimlerle birlikte geldiyse sadece "all" kalsın; tekrarları at
     const cleanSeasons = seasonList.includes('all') ? ['all'] : [...new Set(seasonList)]
 
+    // Palet yorumu: sadece ikisi de geçerliyse gönderilir; değilse yorumsuz devam (etiketler yine gider)
+    const paletteNote =
+      palette &&
+      typeof palette_fit === 'string' && PALETTE_FITS.includes(palette_fit) &&
+      typeof palette_comment === 'string' && palette_comment.trim() !== ''
+        ? { fit: palette_fit, comment: palette_comment.trim() }
+        : undefined
+
     return jsonResponse({
       category,
       color_name: capitalizeFirst(color_name as string),
@@ -110,6 +141,7 @@ Deno.serve(async (req) => {
       pattern,
       seasons: cleanSeasons,
       description: capitalizeFirst(description as string),
+      palette_note: paletteNote,
     })
   } catch (error) {
     if (error instanceof GeminiError && error.code === 'RATE_LIMIT') {

@@ -83,6 +83,12 @@
   color: var(--color-accent);
 }
 
+.harmony {
+  margin-bottom: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
 .reason {
   margin-bottom: var(--space-1);
   font-size: var(--text-base);

@@ -64,6 +64,7 @@ Hedef: Tüm MVP özellikleri bitmiş.
 - ☑ Görsel bütünlük turu: logo / site başlığı, tutarlı başlık boyutları ve boşluklar, gerekirse ücretsiz bir Google yazı tipi
 - ☑ ~~SMTP~~ → SMTP yok (karar #36): test kullanıcıları kayıttan sonra SQL Editor'de elle onaylanır: `update auth.users set email_confirmed_at = now() where email = '...';` — onlara önceden "mail gelmeyecek" denir
 - ☑ Kombin modları (karar #38): "👕 Gardırobumdan" (varsayılan) / "🛍️ Alışveriş ilhamı" (gardıroba bakmaz, genel parçalar + "🔎 İnternette ara" linki)
+- ☐ AI'ı öne çıkarma (karar #40): (3) parça eklerken palet yorumu · (1) kombini kendi cümlenle iste · (2) kartla sohbet: ince ayar
 - ☐ Canlıya alma: `git push` + `[deploy]` commit'i (test kullanıcıları localhost'u açamaz, canlı site gerekir)
 - ☐ 2–3 test kullanıcısıyla deneme; geri bildirimleri düzelt
 - ☐ Demo hesabı + örnek gardırop hazırla (kendi kıyafet fotoğrafların, yüzsüz)

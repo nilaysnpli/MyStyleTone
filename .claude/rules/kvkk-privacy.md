@@ -19,7 +19,7 @@
 |---|---|
 | Kıyafet fotoğrafı (küçültülmüş, EXIF'siz) | E-posta, kullanıcı id'si, isim |
 | Gardırop parçalarının metin etiketleri (sadece "Gardırobumdan" modunda; "Alışveriş ilhamı"nda gardırop okunmaz) | Gardırop fotoğrafları (kombin isteğinde) |
-| Mevsim, cinsiyet seçimi, ortam | Şehir koordinatı (sadece hava durumu metni gider: "İzmir, 18°C, yağmurlu") |
+| Mevsim, cinsiyet seçimi, ortam, kombin isteği cümlesi (en fazla 200 karakter; kaydedilmez, loglanmaz; ekranda "kişisel bilgi yazma" uyarısı) | Şehir koordinatı (sadece hava durumu metni gider: "İzmir, 18°C, yağmurlu") |
 
 **Dış linkler:** "🔎 İnternette ara" Google arama sayfasını yeni sekmede açar (`rel="noopener noreferrer"`). Biz veri göndermeyiz; kullanıcı basarsa kendisi gider — aydınlatma metni §5'te yazıyor.
 

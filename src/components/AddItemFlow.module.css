@@ -113,6 +113,36 @@
   color: var(--color-error);
 }
 
+/* AI'ın palet yorumu: solda renkli çizgi, uyuma göre renk */
+.paletteNote {
+  margin: 0;
+  padding: var(--space-1) 12px;
+  border-left: 4px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-secondary);
+  font-size: var(--text-sm);
+}
+
+.fit_good {
+  border-left-color: var(--color-success);
+}
+
+.fit_good span {
+  color: var(--color-success);
+}
+
+.fit_neutral {
+  border-left-color: var(--color-text-muted);
+}
+
+.fit_avoid {
+  border-left-color: var(--color-warning);
+}
+
+.fit_avoid span {
+  color: var(--color-warning);
+}
+
 /* Etiket düzenleme formu */
 .form {
   display: flex;

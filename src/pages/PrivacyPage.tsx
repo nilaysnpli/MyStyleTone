@@ -52,6 +52,11 @@ function PrivacyPage() {
           gönderilir; <strong>hiçbir yere kaydedilmez</strong>.
         </li>
         <li>
+          <strong>Kombin isteğin:</strong> "Ne için giyiniyorsun?" kutusuna yazdığın cümle, sadece o
+          anki öneri için yapay zekâya gönderilir; <strong>hiçbir yere kaydedilmez</strong>. Bu kutuya
+          isim, adres veya sağlık bilgisi gibi kişisel bilgiler yazmamanı rica ederiz.
+        </li>
+        <li>
           <strong>Teknik veriler:</strong> siteyi kullanırken internet bağlantının IP adresi, hizmet
           sağlayıcıların sunucu kayıtlarında görülebilir.
         </li>

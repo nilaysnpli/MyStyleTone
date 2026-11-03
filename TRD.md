@@ -170,8 +170,9 @@ Tüm fonksiyonlar:
 
 ### `tag-item`
 - **Girdi:** `{ imageBase64: string }` (tarayıcıda küçültülmüş JPEG)
-- **İş:** Gemini'ye fotoğraf + JSON şeması gönder.
-- **Çıktı:** `{ category, color_name, color_hex, pattern, seasons, description }`
+- **İş:** Profilden renk tipini oku (RLS) → Gemini'ye fotoğraf + palet + JSON şeması gönder (tek istek).
+- **Çıktı:** `{ category, color_name, color_hex, pattern, seasons, description, palette_note?: { fit: 'good' | 'neutral' | 'avoid', comment } }`
+  `palette_note` (karar #40) sadece ekranda gösterilir, **kaydedilmez**; renk tipi yoksa ya da geçersiz gelirse gönderilmez.
 - **Hiçbir şey kaydetmez.** Kayıt, kullanıcı etiketleri onayladıktan sonra tarayıcıdan yapılır (Storage'a yükle + `wardrobe_items` insert).
 
 ### `color-explanation`
@@ -183,6 +184,7 @@ Tüm fonksiyonlar:
   ```ts
   {
     mode?: 'wardrobe' | 'shopping';      // yoksa 'wardrobe' (karar #38)
+    request?: string;                    // kullanıcının kendi cümlesi, ≤200 karakter (karar #40); kaydedilmez, loglanmaz
     startItem?: { imageBase64: string } | { wardrobeItemId: string };  // shopping'de wardrobeItemId → 400
     occasion?: 'work' | 'school' | 'casual' | 'event' | 'sport' | 'date';
     useWeather: boolean;
@@ -200,6 +202,7 @@ Tüm fonksiyonlar:
 - **Çıktı:**
   ```ts
   {
+    harmony?: 'neutral_accent' | 'tone_on_tone' | 'analogous' | 'complementary';  // karar #41; geçersizse yok
     title: string;                       // "Ofiste Rahat Şıklık"
     context: { city?: string; tempC?: number; condition?: string; occasion?: string };
     pieces: Array<{
@@ -239,10 +242,11 @@ Tüm fonksiyonlar:
 |---|---|
 | Renk analizi tamamlandı | 1 |
 | Gardıroba parça eklendi | 1 |
-| "Öner" butonuna basıldı | 1 |
-| Diğer her şey | 0 |
+| "Öner" butonuna basıldı | 1 (serbest metin isteği de aynı istekte — karar #40) |
+| Kombin kartında ince ayar ("Daha rahat olsun") | 1 (karar #40) |
+| Diğer her şey | 0 (parça eklerken palet yorumu etiketleme isteğinin içinde) |
 
-- "Öner" butonu istek sürerken pasif olur (çift tıklama = çift istek olmasın).
+- "Öner" ve ince ayar butonları istek sürerken pasif olur (çift tıklama = çift istek olmasın).
 - Sohbet tarzı renk analizi soruları AI kullanmaz (sabit sorular).
 
 ## 10. Ortam değişkenleri

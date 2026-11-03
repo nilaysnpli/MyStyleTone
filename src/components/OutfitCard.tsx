@@ -1,4 +1,4 @@
-import { categoryLabels } from '../data/categories'
+import { categoryLabels, harmonyLabels } from '../data/categories'
 import { formatOutfitContext } from '../logic/outfitContext'
 import { googleSearchUrl } from '../logic/searchLink'
 import type { OutfitSuggestion } from '../types'
@@ -63,6 +63,9 @@ function OutfitCard({ suggestion, startImageUrl }: OutfitCardProps) {
       </ul>
 
       <footer className={styles.footer}>
+        {suggestion.harmony && (
+          <p className={styles.harmony}>🎨 Renk uyumu: {harmonyLabels[suggestion.harmony]}</p>
+        )}
         <p className={styles.reason}>
           <strong>Neden?</strong> {suggestion.reason}
         </p>

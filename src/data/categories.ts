@@ -1,6 +1,6 @@
 // Gardırop sabitleri: veritabanı kodları → ekranda görünen Türkçe adlar
 // Kodlar (anahtarlar) create_wardrobe.sql'deki CHECK kısıtlarıyla AYNI olmalı.
-import type { ClothingPattern, ItemSeason, Occasion, OutfitMode, WardrobeCategory } from '../types'
+import type { ClothingPattern, ColorHarmony, ItemSeason, Occasion, OutfitMode, WardrobeCategory } from '../types'
 
 // En fazla parça sayısı (veritabanındaki trigger ile aynı sayı)
 export const WARDROBE_LIMIT = 50
@@ -45,6 +45,14 @@ export const occasionLabels: Record<Occasion, string> = {
 export const outfitModeLabels: Record<OutfitMode, string> = {
   wardrobe: '👕 Gardırobumdan',
   shopping: '🛍️ Alışveriş ilhamı',
+}
+
+// Kartta "🎨 Renk uyumu: …" satırı (karar #41)
+export const harmonyLabels: Record<ColorHarmony, string> = {
+  neutral_accent: 'Nötr + tek vurgu',
+  tone_on_tone: 'Ton sür ton',
+  analogous: 'Komşu renkler',
+  complementary: 'Zıt renkler, küçük vurgu',
 }
 
 // Seçicinin altındaki kısa açıklama

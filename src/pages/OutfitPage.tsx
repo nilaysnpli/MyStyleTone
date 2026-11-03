@@ -9,8 +9,12 @@ import { categoryLabels, occasionLabels, outfitModeHints, outfitModeLabels } fro
 import type { Occasion, OutfitMode, OutfitSuggestion, WardrobeItem } from '../types'
 import styles from './OutfitPage.module.css'
 
+// Serbest cümle sınırı (suggest-outfit'teki MAX_REQUEST_LENGTH ile aynı)
+const MAX_REQUEST_LENGTH = 200
+
 function OutfitPage() {
   const [mode, setMode] = useState<OutfitMode>('wardrobe')
+  const [requestText, setRequestText] = useState('')
   const [selectedOccasion, setSelectedOccasion] = useState<Occasion | null>(null)
   const [useWeather, setUseWeather] = useState(true)
   const [cityName, setCityName] = useState<string | null>(null)
@@ -112,6 +116,7 @@ function OutfitPage() {
     try {
       const result = await suggestOutfit({
         mode,
+        request: requestText,
         occasion: selectedOccasion,
         useWeather,
         startImage,
@@ -254,7 +259,25 @@ function OutfitPage() {
       <h2 className={styles.label}>Başlangıç parçası (isteğe bağlı)</h2>
       {renderStartItem()}
 
-      <h2 className={styles.label}>Ortam (isteğe bağlı)</h2>
+      {/* Kendi cümlesiyle istek: AI anlar (karar #40). Aynı "Öner" isteğinde gider, ek çağrı yok. */}
+      <label className={styles.requestField}>
+        <span className={styles.label}>Ne için giyiniyorsun? (isteğe bağlı)</span>
+        <textarea
+          value={requestText}
+          onChange={(event) => setRequestText(event.target.value)}
+          maxLength={MAX_REQUEST_LENGTH}
+          rows={2}
+          placeholder="Ör. Cumartesi akşam sahilde doğum günü var, rahat ama şık olsun"
+        />
+        <span className={styles.requestMeta}>
+          <span>ⓘ İsim, adres gibi kişisel bilgi yazma.</span>
+          <span>
+            {requestText.length}/{MAX_REQUEST_LENGTH}
+          </span>
+        </span>
+      </label>
+
+      <h2 className={styles.label}>Ya da ortam seç (isteğe bağlı)</h2>
       <div className={styles.chips}>
         {occasions.map((occasion) => (
           <button
