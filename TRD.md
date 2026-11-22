@@ -188,8 +188,13 @@ Tüm fonksiyonlar:
     startItem?: { imageBase64: string } | { wardrobeItemId: string };  // shopping'de wardrobeItemId → 400
     occasion?: 'work' | 'school' | 'casual' | 'event' | 'sport' | 'date';
     useWeather: boolean;
+    refine?: {                           // ince ayar (karar #40): 1 ek Gemini isteği
+      instruction: string;               // "Daha rahat olsun" ya da kullanıcının cümlesi, ≤200; kaydedilmez, loglanmaz
+      previous: { slot, source, wardrobe_item_id?, name, color_name }[];  // mevcut kartın parçaları (2–6), doğrulanır
+    };
   }
   ```
+  İnce ayarda sunucu yeni rastgele renk planı seçmez; Gemini'ye önceki kart (gardırop parçaları P numarasıyla) + istek gider, "sadece gerekeni değiştir" denir. Tarayıcı, kartı aldığı ayarların aynısını (mod, ortam, hava, başlangıç parçası) tekrar gönderir.
 - **İş:**
   1. Profili oku (cinsiyet, mevsim, şehir koordinatı) — kullanıcının token'ı ile, RLS altında.
   2. Gardırop parçalarını **sadece metin etiketleri** olarak oku (fotoğraf gönderilmez). `shopping` modunda gardırop **hiç okunmaz**.

@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
-import { suggestOutfit } from '../lib/api'
+import { suggestOutfit, type SuggestOutfitOptions } from '../lib/api'
 import { resizeImage } from '../lib/imageResize'
 import AddItemFlow from '../components/AddItemFlow'
 import OutfitCard from '../components/OutfitCard'
+import RefineBox from '../components/RefineBox'
 import WardrobePicker from '../components/WardrobePicker'
 import { categoryLabels, occasionLabels, outfitModeHints, outfitModeLabels } from '../data/categories'
 import type { Occasion, OutfitMode, OutfitSuggestion, WardrobeItem } from '../types'
@@ -33,6 +34,8 @@ function OutfitPage() {
   const [isSuggesting, setIsSuggesting] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
   const [suggestion, setSuggestion] = useState<OutfitSuggestion | null>(null)
+  // Kartı hangi ayarlarla aldık? İnce ayar AYNI ayarlarla gider (kullanıcı sonradan chip değiştirse de)
+  const [lastOptions, setLastOptions] = useState<SuggestOutfitOptions | null>(null)
 
   // Açılışta şehir adını oku (hava kutusunun yanında göstermek için)
   useEffect(() => {
@@ -113,18 +116,35 @@ function OutfitPage() {
   async function handleSuggest() {
     setIsSuggesting(true)
     setErrorMessage('')
+    const options: SuggestOutfitOptions = {
+      mode,
+      request: requestText,
+      occasion: selectedOccasion,
+      useWeather,
+      startImage,
+      startWardrobeItemId: startWardrobeItem?.id ?? null,
+    }
     try {
-      const result = await suggestOutfit({
-        mode,
-        request: requestText,
-        occasion: selectedOccasion,
-        useWeather,
-        startImage,
-        startWardrobeItemId: startWardrobeItem?.id ?? null,
-      })
+      const result = await suggestOutfit(options)
       setSuggestion(result)
+      setLastOptions(options)
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Bir şeyler ters gitti.')
+    } finally {
+      setIsSuggesting(false)
+    }
+  }
+
+  // İnce ayar: son ayarlar + şu anki kartın parçaları + istek. Hata olursa RefineBox gösterir (fırlatırız).
+  async function handleRefine(instruction: string) {
+    if (!suggestion || !lastOptions) return
+    setIsSuggesting(true) // "Öner" / "Yeni öneri iste" de pasif olsun (çift istek olmasın)
+    try {
+      const result = await suggestOutfit({
+        ...lastOptions,
+        refine: { instruction, previous: suggestion.pieces },
+      })
+      setSuggestion(result)
     } finally {
       setIsSuggesting(false)
     }
@@ -310,6 +330,7 @@ function OutfitPage() {
       {suggestion && (
         <>
           <OutfitCard suggestion={suggestion} startImageUrl={previewUrl || null} />
+          <RefineBox onRefine={handleRefine} disabled={isSuggesting || isPreparingImage} />
           <button
             type="button"
             className={styles.retryButton}

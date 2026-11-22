@@ -3,7 +3,7 @@ import { FunctionsFetchError, FunctionsHttpError } from '@supabase/supabase-js'
 import { supabase } from './supabaseClient'
 import { blobToBase64 } from './imageResize'
 import type { ColorScoreResult } from '../logic/colorScoring'
-import type { ItemTags, Occasion, OutfitMode, OutfitSuggestion, PaletteNote } from '../types'
+import type { ItemTags, Occasion, OutfitMode, OutfitPiece, OutfitSuggestion, PaletteNote } from '../types'
 
 const GENERIC_ERROR = 'Bir şeyler ters gitti. Biraz sonra tekrar dene.'
 const NETWORK_ERROR = 'Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.'
@@ -74,20 +74,28 @@ export async function tagItem(
 // Kombin önerisi iste (Edge Function: suggest-outfit). Kart hiçbir yere kaydedilmez.
 // startImage verilirse sadece resizeImage'dan geçmiş fotoğraf olmalı; o da kaydedilmez.
 // Başlangıç parçası ya fotoğraf (startImage) ya da gardırop parçası (startWardrobeItemId), ikisi birden değil.
-export async function suggestOutfit(options: {
+export type SuggestOutfitOptions = {
   mode: OutfitMode
   request: string // kullanıcının kendi cümlesi; boşsa gönderilmez
   occasion: Occasion | null
   useWeather: boolean
   startImage: Blob | null
   startWardrobeItemId: string | null
-}): Promise<OutfitSuggestion> {
+  // İnce ayar (karar #40): mevcut kartın parçaları + "Daha rahat olsun" gibi istek
+  refine?: { instruction: string; previous: OutfitPiece[] }
+}
+
+export async function suggestOutfit(options: SuggestOutfitOptions): Promise<OutfitSuggestion> {
   const body: {
     mode: OutfitMode
     request?: string
     occasion?: Occasion
     useWeather: boolean
     startItem?: { imageBase64: string } | { wardrobeItemId: string }
+    refine?: {
+      instruction: string
+      previous: Pick<OutfitPiece, 'slot' | 'source' | 'wardrobe_item_id' | 'name' | 'color_name'>[]
+    }
   } = {
     mode: options.mode,
     useWeather: options.useWeather,
@@ -103,6 +111,19 @@ export async function suggestOutfit(options: {
     body.startItem = { imageBase64: await blobToBase64(options.startImage) }
   } else if (options.startWardrobeItemId) {
     body.startItem = { wardrobeItemId: options.startWardrobeItemId }
+  }
+  if (options.refine) {
+    // Sunucuya sadece gereken alanlar gider (fotoğraf linki, arama metni, renk kodu gitmez)
+    body.refine = {
+      instruction: options.refine.instruction.trim(),
+      previous: options.refine.previous.map((piece) => ({
+        slot: piece.slot,
+        source: piece.source,
+        wardrobe_item_id: piece.wardrobe_item_id,
+        name: piece.name,
+        color_name: piece.color_name,
+      })),
+    }
   }
 
   const { data, error } = await supabase.functions.invoke('suggest-outfit', { body })

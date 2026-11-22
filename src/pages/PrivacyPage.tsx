@@ -3,7 +3,7 @@ import styles from './PrivacyPage.module.css'
 // Değişirse sadece burayı güncelle
 const DATA_CONTROLLER_NAME = 'Nilay'
 const CONTACT_EMAIL = 'mystyletone.destek@gmail.com'
-const LAST_UPDATED = '3 Kasım 2026'
+const LAST_UPDATED = '22 Kasım 2026'
 
 // KVKK md. 10 aydınlatma metni (taslak — avukat görüşü değildir)
 function PrivacyPage() {
@@ -52,8 +52,8 @@ function PrivacyPage() {
           gönderilir; <strong>hiçbir yere kaydedilmez</strong>.
         </li>
         <li>
-          <strong>Kombin isteğin:</strong> "Ne için giyiniyorsun?" kutusuna yazdığın cümle, sadece o
-          anki öneri için yapay zekâya gönderilir; <strong>hiçbir yere kaydedilmez</strong>. Bu kutuya
+          <strong>Kombin isteğin:</strong> "Ne için giyiniyorsun?" ve "İnce ayar yap" kutularına yazdığın
+          cümleler, sadece o anki öneri için yapay zekâya gönderilir; <strong>hiçbir yere kaydedilmez</strong>. Bu kutuya
           isim, adres veya sağlık bilgisi gibi kişisel bilgiler yazmamanı rica ederiz.
         </li>
         <li>
