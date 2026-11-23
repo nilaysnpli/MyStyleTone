@@ -49,6 +49,8 @@ const MODES = ['wardrobe', 'shopping']
 const HARMONIES = ['neutral_accent', 'tone_on_tone', 'analogous', 'complementary']
 // Sunucunun plan seçerken kullandığı ağırlık: "nötr + tek vurgu" iki kat sık (en giyilebilir olanı)
 const PLAN_CHOICES = ['neutral_accent', 'neutral_accent', 'tone_on_tone', 'analogous', 'complementary']
+// Baskın ana renk olamayacak nötrler (metal → aksesuarda)
+const METALS = ['Gümüş', 'Altın']
 
 // Kartta parçalar hep bu sırayla görünür (DESIGN.md)
 const SLOTS = ['top', 'bottom', 'dress', 'shoes', 'outerwear', 'accessory']
@@ -413,15 +415,10 @@ Kurallar:
   // Sitenin güncel trendi takip ettiği hissedilsin: iki modda da gider (karar #39).
   // Eşleştirmeyi sunucu yapar: sadece kullanıcının paletine uyan trendler, palet adıyla.
   const paletteTrends = paletteTrendsFor(profile.season ?? '', profile.gender ?? 'unspecified')
-  // Her istekte biri rastgele öne çıkar: Gemini listeden hep İLKİNİ seçiyordu (hep kraliyet mavisi).
-  // Gemini'nin önceki öneriyi hatırlaması mümkün değil; çeşitliliği sunucu sağlar.
-  const featuredTrend =
+  // Rastgele bir trend aday: %25 ihtimalle vurgu rengi olur (aşağıda). İsteme giden "öne çıkarılacak trend"
+  // ise renk planı seçildikten SONRA, sadece izinli renklerden belirlenir (karar #50).
+  const trendCandidate =
     paletteTrends.length > 0 ? paletteTrends[Math.floor(Math.random() * paletteTrends.length)] : undefined
-  const trendText = featuredTrend
-    ? `Paletindeki trend renkler (${trendSeasonName}): ` +
-      paletteTrends.map((match) => `${match.paletteColor} (${match.trend} trendi)`).join(', ') +
-      `\n- Bu öneride öne çıkarılacak trend renk: ${featuredTrend.paletteColor} (${featuredTrend.trend} trendi)`
-    : `Paletindeki trend renkler (${trendSeasonName}): yok — trendden hiç bahsetme`
 
   // Renk planı (karar #42): Gemini kendi başına hep "siyah/lacivert + tek vurgu" seçiyordu.
   // Sunucu her istekte plan + nötr ana renk + vurgu rengi seçer; vurgu yarı yarıya trend renk.
@@ -429,15 +426,21 @@ Kurallar:
   const neutrals = paletteNeutrals[profile.season ?? ''] ?? []
   const accents = palette.colors.filter((color) => !neutrals.includes(color))
   let colorPlan = pick(PLAN_CHOICES)
-  // En az bir uyumlu vurgusu olan nötrlerden biri
-  const usableBases = neutrals.filter((base) => accents.some((accent) => areColorsCompatible(base, accent)))
-  const baseColor = pick(usableBases.length > 0 ? usableBases : neutrals)
-  const compatibleAccents = accents.filter((accent) => areColorsCompatible(baseColor, accent))
-  // Trend renk de ancak ana renkle uyumlu bir vurguysa öne çıkar
+  // Metaller (gümüş, altın) baskın ana renk olmaz; aksesuarda kalır (izinli renklerde yine var)
+  const baseCandidates = neutrals.filter((neutral) => !METALS.includes(neutral))
+  // ÖNCE vurgu, SONRA ona uyan nötr (karar #48): önce nötr seçilince siyah/beyaz sadece mavi + kırmızıyla
+  // eşleştiği için Kış'ta vurgunun %73'ü bu ikisiydi. Vurgu eşit ihtimalle, sadece uyumlu nötrü olanlardan.
+  const usableAccents = accents.filter((accent) => baseCandidates.some((base) => areColorsCompatible(base, accent)))
+  const accentPool = usableAccents.length > 0 ? usableAccents : accents
+  // Trend renk %25 ihtimalle öne çıkar (eskiden %50 → trend renkler baskındı)
   const trendAccent =
-    featuredTrend && compatibleAccents.includes(featuredTrend.paletteColor) ? featuredTrend.paletteColor : undefined
-  const accentColor =
-    trendAccent && Math.random() < 0.5 ? trendAccent : pick(compatibleAccents.length > 0 ? compatibleAccents : accents)
+    trendCandidate && accentPool.includes(trendCandidate.paletteColor) && Math.random() < 0.25
+      ? trendCandidate.paletteColor
+      : undefined
+  const accentColor = trendAccent ?? pick(accentPool)
+  const basesForAccent = baseCandidates.filter((base) => areColorsCompatible(base, accentColor))
+  const baseColor = pick(basesForAccent.length > 0 ? basesForAccent : baseCandidates.length > 0 ? baseCandidates : neutrals)
+  const compatibleAccents = accents.filter((accent) => areColorsCompatible(baseColor, accent))
   // Komşu / zıt planlarda ikinci canlı renk: hem ana renkle hem vurguyla uyumlu TEK renk (sunucu seçer).
   // Bulunamazsa plan "nötr + tek vurgu"ya döner.
   let secondColor: string | undefined
@@ -461,6 +464,20 @@ Kurallar:
       (neutral) => !planColors.includes(neutral) && planColors.every((color) => areColorsCompatible(neutral, color)),
     ),
   ]
+  // "Öne çıkarılacak trend" SADECE planın renklerinden biri trend rengiyse (karar #50). Eskiden plandan
+  // bağımsız rastgele seçiliyordu → Gemini planı bırakıp trende (kraliyet mavisi, buz grisi) gidiyordu.
+  const planTrends = paletteTrends.filter((match) => planColors.includes(match.paletteColor))
+  const featuredTrend = planTrends.find((match) => match.paletteColor === accentColor) ?? planTrends[0]
+  const trendListText =
+    `Paletindeki trend renkler (${trendSeasonName}): ` +
+    paletteTrends.map((match) => `${match.paletteColor} (${match.trend} trendi)`).join(', ')
+  const trendText =
+    paletteTrends.length === 0
+      ? `Paletindeki trend renkler (${trendSeasonName}): yok — trendden hiç bahsetme`
+      : featuredTrend
+        ? `${trendListText}\n- Bu öneride öne çıkarılacak trend renk: ${featuredTrend.paletteColor} (${featuredTrend.trend} trendi)`
+        : `${trendListText}\n- Bu öneride öne çıkarılacak trend renk: YOK. Trend için renk planının dışına çıkma, trend renk
+  ipucu da verme; sadece kombinde zaten trend renkte bir parça varsa reason'da söyleyebilirsin.`
   const planDescriptions: Record<string, string> = {
     neutral_accent: `nötr + tek vurgu — ana renk ${baseColor} (baskın), vurgu ${accentColor} (tek bir parçada)`,
     tone_on_tone: `ton sür ton — ${accentColor} renginin açık/koyu tonları ağırlıkta, ${baseColor} nötr destek`,
@@ -531,7 +548,8 @@ ${colorPlanText}
   kombinde kullanma — küçük bir aksesuarda bile. Gardıroptan seçerken de bu ikisini bir araya getirme.
 - GERÇEKÇİ RENK: Canlı renk SADECE o renkte gerçekten sık giyilen parçalarda olur: üst giyim (bluz, gömlek, kazak, tişört),
   elbise, eşarp / şal, küçük el çantası / clutch, takı. Sırt çantası, spor çanta, mont / kaban, bot, sneaker, eşofman ve
-  günlük pantolon / etek NÖTR renkte olsun (siyah, beyaz, gri, lacivert, krem, taba, kahve, camel gibi; izinli renklerden).
+  TÜM alt giyim (pantolon, etek, şort — günlük ya da şık, kumaş pantolon ve davet eteği DAHİL) NÖTR renkte olsun
+  (siyah, beyaz, gri, lacivert, krem, taba, kahve, camel gibi; izinli renklerden). Davette bile canlı renk üstte, elbisede veya aksesuarda olur.
 - Trend renk kullanıyorsan o kombinin vurgu rengidir; yanına başka canlı renk ekleme.
 - Metaller: gümüş soğuk tonlarla, altın sıcak tonlarla; gümüşü bir renk gibi saymak yerine aksesuarda kullan.
 - RENK EŞLEŞTİRME REHBERİ (her rengin iyi uyduğu renkler). Kombindeki renk çiftleri bu rehbere uysun;

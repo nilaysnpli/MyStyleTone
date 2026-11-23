@@ -5,8 +5,8 @@
 export const colorPairGuide: Record<string, string[]> = {
   // Temel renkler
   beyaz: ['siyah', 'kırmızı', 'mavi', 'bej', 'pastel tonlar'], // her renkle kolayca
-  siyah: ['beyaz', 'gri', 'kırmızı', 'mavi', 'krem'],
-  gri: ['fuşya', 'kırmızı', 'pembe', 'mavi', 'siyah', 'lacivert'],
+  siyah: ['beyaz', 'gri', 'kırmızı', 'mavi', 'krem', 'mor'], // mor: Nilay ekledi (karar #49)
+  gri: ['fuşya', 'kırmızı', 'pembe', 'mavi', 'siyah', 'lacivert', 'mor'],
   'mavi / lacivert': ['beyaz', 'gri', 'sarı', 'turuncu', 'kahverengi'], // bordo çıkarıldı (kırmızı ailesi)
   // Doğal ve toprak tonları
   yeşil: ['bej', 'krem', 'kahverengi', 'gri', 'lacivert', 'sarı', 'turuncu'],

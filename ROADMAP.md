@@ -67,7 +67,7 @@ Hedef: Tüm MVP özellikleri bitmiş.
 - ☑ AI'ı öne çıkarma (karar #40): (3) parça eklerken palet yorumu · (1) kombini kendi cümlenle iste · (2) kartla sohbet: ince ayar
 - ☐ Canlıya alma: `git push` + `[deploy]` commit'i (test kullanıcıları localhost'u açamaz, canlı site gerekir)
 - ☐ 2–3 test kullanıcısıyla deneme; geri bildirimleri düzelt
-- ☐ Demo hesabı + örnek gardırop hazırla (kendi kıyafet fotoğrafların, yüzsüz)
+- ☑ Demo hesabı + örnek gardırop hazırla (kendi kıyafet fotoğrafların, yüzsüz) — 2026-11-23: Nilay'ın hesabı (Kış), 16 parça
 - ☐ Demo'dan 1 gün önce: Supabase projesi aktif mi? Gemini limiti dolmuş mu? Netlify kredisi yetiyor mu, son sürüm yayında mı?
 - ☐ Kısa sunum: problem → akış → mimari → KVKK önlemleri → öğrendiklerim
 - ☑ README.md (kurulum adımları)

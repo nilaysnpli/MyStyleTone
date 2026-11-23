@@ -18,6 +18,25 @@ const SEASONS = ['all', 'spring', 'summer', 'autumn', 'winter']
 // Palet uyumu: good = paletindeki bir renge yakın, avoid = kaçınılacak renge yakın, neutral = ikisi de değil
 const PALETTE_FITS = ['good', 'neutral', 'avoid']
 
+// Kaçınılacak renk → aynı aileden sayılan renk adı parçaları (küçük harf).
+// Güvenlik ağı: Gemini "Krem" gibi bir adı Kış'a uygun bulsa bile sunucu ⚠ yapar.
+// Anahtarlar _shared/palettes.ts'teki avoid adlarıyla AYNI olmalı.
+const avoidFamilyWords: Record<string, string[]> = {
+  'Bej': ['bej', 'krem', 'ekru', 'fildişi', 'kum', 'ten rengi', 'taş rengi', 'camel', 'deve tüyü'],
+  'Turuncu': ['turuncu', 'oranj', 'mandalina', 'kayısı'],
+  'Hardal': ['hardal'],
+  'Siyah': ['siyah'],
+  'Saf siyah': ['siyah'],
+  'Gümüş gri': ['gümüş'],
+  'Buz mavisi': ['buz mavisi'],
+  'Buz pembesi': ['buz pembesi'],
+  'Neon renkler': ['neon'],
+  'Saf beyaz': ['saf beyaz', 'kar beyazı'],
+}
+
+// Yüze yakın kategoriler: kaçınılacak renk burada yüzü soluk gösterebilir
+const FACE_NEAR_CATEGORIES = ['top', 'dress', 'outerwear']
+
 // Bucket sınırı 2 MB; base64 dosyayı ~%33 büyütür → en fazla ~2,8 milyon karakter
 const MAX_BASE64_LENGTH = 2_800_000
 
@@ -35,8 +54,15 @@ const responseSchema = {
     palette_fit: { type: 'STRING', enum: PALETTE_FITS },
     palette_comment: { type: 'STRING' },
   },
-  // palette_* zorunlu değil: renk analizi yoksa istenmez, gelmezse etiketleme yine çalışır
+  // palette_* burada zorunlu değil (renk analizi yoksa istenmez). Renk analizi VARSA aşağıda
+  // paletteSchema ile zorunlu yapılır: zorunlu olmayan alanı model sık sık atlıyordu (kutu hiç çıkmıyordu).
   required: ['is_clothing', 'category', 'color_name', 'color_hex', 'pattern', 'seasons', 'description'],
+}
+
+// Aynı şema + palette_* zorunlu (spread ile kopya; asıl şema değişmez)
+const paletteSchema = {
+  ...responseSchema,
+  required: [...responseSchema.required, 'palette_fit', 'palette_comment'],
 }
 
 const basePrompt = `Fotoğraftaki TEK bir kıyafet veya aksesuar parçasını etiketle.
@@ -82,6 +108,9 @@ Deno.serve(async (req) => {
     ? `${basePrompt}
 - Kullanıcının renk tipi: ${palette.name}. Paleti: ${palette.colors.join(', ')}. Kaçınılacak renkler: ${palette.avoid.join(', ')}.
 - palette_fit: parçanın baskın rengi paletteki bir renge yakınsa "good", kaçınılacak bir renge yakınsa "avoid", ikisi de değilse "neutral".
+  Renk AİLESİNE ve sıcak/soğuk alt tonuna göre karar ver, sadece ada göre değil:
+  krem, ekru, fildişi, kum, taş, ten rengi, açık camel → bej ailesi (sıcak); kırık beyaz/krem "Saf beyaz" DEĞİLDİR.
+  Saf siyah ile antrasit/kömür grisi, buz tonları ile pastel tonlar da aynı şey değildir.
 - palette_comment: kullanıcıya "sen" diye hitap eden TEK kısa cümle. "${palette.name} renk tipin" de, "mevsim" deme.
   good → neden yakıştığını söyle. neutral → hangi paletteki renklerle iyi durduğunu söyle.
   avoid → yüze yakın parçaysa (top, dress, outerwear) yüzünü soluk gösterebileceğini ve yüzün yanına paletinden bir renk
@@ -90,7 +119,10 @@ Deno.serve(async (req) => {
 
   try {
     // 4) Gemini'ye fotoğraf + istem
-    const result = (await askGeminiJson(prompt, responseSchema, imageBase64)) as Record<string, unknown>
+    const result = (await askGeminiJson(prompt, palette ? paletteSchema : responseSchema, imageBase64)) as Record<
+      string,
+      unknown
+    >
 
     if (result?.is_clothing === false) {
       return errorResponse(
@@ -127,12 +159,29 @@ Deno.serve(async (req) => {
     const cleanSeasons = seasonList.includes('all') ? ['all'] : [...new Set(seasonList)]
 
     // Palet yorumu: sadece ikisi de geçerliyse gönderilir; değilse yorumsuz devam (etiketler yine gider)
-    const paletteNote =
+    let paletteNote =
       palette &&
       typeof palette_fit === 'string' && PALETTE_FITS.includes(palette_fit) &&
       typeof palette_comment === 'string' && palette_comment.trim() !== ''
         ? { fit: palette_fit, comment: palette_comment.trim() }
         : undefined
+
+    // Güvenlik ağı: renk adı kaçınılacak bir rengin ailesindeyse sonuç ⚠ olur (sadece uyarı EKLER, kaldırmaz)
+    if (palette && paletteNote?.fit !== 'avoid') {
+      const lowerColorName = (color_name as string).toLocaleLowerCase('tr')
+      const matchedAvoid = palette.avoid.find((avoidName) =>
+        (avoidFamilyWords[avoidName] ?? [avoidName.toLocaleLowerCase('tr')]).some((word) =>
+          lowerColorName.includes(word)
+        )
+      )
+      if (matchedAvoid) {
+        const shownName = capitalizeFirst(color_name as string)
+        const comment = FACE_NEAR_CATEGORIES.includes(category as string)
+          ? `${shownName}, ${palette.name} renk tipinde kaçınılacak ${matchedAvoid.toLocaleLowerCase('tr')} ailesinden; yüzüne yakın giyince seni soluk gösterebilir. Yüzünün yanına paletinden bir renk (ör. bir eşarp) eklemeyi dene.`
+          : `${shownName}, ${palette.name} renk tipinde kaçınılacak ${matchedAvoid.toLocaleLowerCase('tr')} ailesinden ama yüzünden uzak durduğu için rahatça kullanabilirsin.`
+        paletteNote = { fit: 'avoid', comment }
+      }
+    }
 
     return jsonResponse({
       category,
