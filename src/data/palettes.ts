@@ -70,15 +70,19 @@ export const palettes: Record<Season, SeasonPalette> = {
     name: 'Kış',
     emoji: '❄️',
     colors: [
+      // 2026-11-23 (karar #51): Nilay'ın seçimi, oggusto 2026–27 Sonbahar/Kış trendlerinden Kış'a uyanlar
       { name: 'Saf beyaz', hex: '#FFFFFF' },
       { name: 'Siyah', hex: '#000000' },
-      { name: 'Kraliyet mavisi', hex: '#2350C8' },
-      { name: 'Zümrüt yeşili', hex: '#009B77' },
-      { name: 'Fuşya', hex: '#C71585' },
+      { name: 'Kobalt mavisi', hex: '#0047AB' },
+      { name: 'Buz mavisi', hex: '#D6ECF3' },
+      { name: 'Çam yeşili', hex: '#01574B' },
       { name: 'Kırmızı', hex: '#D21F3C' },
+      { name: 'Koyu bordo', hex: '#6B0F2A' },
+      { name: 'Koyu mor', hex: '#4B1A6E' },
       { name: 'Lacivert', hex: '#1F2A44' },
       { name: 'Buz grisi', hex: '#D9DDE1' },
-      { name: 'Mor', hex: '#6A0DAD' },
+      { name: 'Antrasit', hex: '#383E42' },
+      { name: 'Bitter kahve', hex: '#3B2A26' },
       { name: 'Gümüş', hex: '#C0C0C0' },
     ],
     avoid: [

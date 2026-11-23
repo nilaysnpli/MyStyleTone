@@ -437,7 +437,12 @@ Kurallar:
     trendCandidate && accentPool.includes(trendCandidate.paletteColor) && Math.random() < 0.25
       ? trendCandidate.paletteColor
       : undefined
-  const accentColor = trendAccent ?? pick(accentPool)
+  // Önce AİLE, sonra o aileden renk (karar #51): Kış'ta mavi ailesinde 2, kırmızıda 2 canlı renk var;
+  // renk renk seçilse bu iki aile yine baskın olurdu. Her aile eşit ihtimalle.
+  const accentFamilies = [...new Set(accentPool.map((color) => paletteColorFamily[color] ?? color))]
+  const chosenFamily = pick(accentFamilies)
+  const accentColor =
+    trendAccent ?? pick(accentPool.filter((color) => (paletteColorFamily[color] ?? color) === chosenFamily))
   const basesForAccent = baseCandidates.filter((base) => areColorsCompatible(base, accentColor))
   const baseColor = pick(basesForAccent.length > 0 ? basesForAccent : baseCandidates.length > 0 ? baseCandidates : neutrals)
   const compatibleAccents = accents.filter((accent) => areColorsCompatible(baseColor, accent))

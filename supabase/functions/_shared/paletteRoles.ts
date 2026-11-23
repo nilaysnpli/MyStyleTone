@@ -6,5 +6,5 @@ export const paletteNeutrals: Record<string, string[]> = {
   spring: ['Krem', 'Açık camel', 'Sıcak gri'],
   summer: ['Kırık beyaz', 'Gümüş gri', 'Açık lacivert', 'Gri-mavi'],
   autumn: ['Camel', 'Taba', 'Krem', 'Kahve'],
-  winter: ['Saf beyaz', 'Siyah', 'Lacivert', 'Buz grisi', 'Gümüş'],
+  winter: ['Saf beyaz', 'Siyah', 'Lacivert', 'Buz grisi', 'Antrasit', 'Bitter kahve', 'Gümüş'],
 }

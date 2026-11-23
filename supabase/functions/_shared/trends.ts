@@ -3,7 +3,7 @@
 // Kural: trend renk sadece kullanıcının paletine uyuyorsa kullanılır; trend için paletten çıkılmaz.
 // "Hangi trend hangi palet rengine uyar?" kararını Gemini değil bu tablo verir (her seferinde aynı sonuç).
 
-export const trendSeasonName = '2026 Sonbahar'
+export const trendSeasonName = '2026–27 Sonbahar/Kış'
 
 // Trend rengi → kullanıcının paletindeki karşılığı (renk adları _shared/palettes.ts ile aynı)
 type TrendMatch = {
@@ -35,10 +35,14 @@ const trendMatches: Record<string, TrendMatch[]> = {
     { trend: 'alev turuncusu', paletteColor: 'Kiremit', gender: 'male' },
   ],
   winter: [
-    { trend: 'kobalt mavisi', paletteColor: 'Kraliyet mavisi', gender: 'common' },
+    // Karar #51: Kış paleti trendlerle yeniden düzenlendi (çikolata kahvesi → soğuk karşılığı Bitter kahve)
+    { trend: 'kobalt mavisi', paletteColor: 'Kobalt mavisi', gender: 'common' },
     { trend: 'domates kırmızısı', paletteColor: 'Kırmızı', gender: 'common' },
-    { trend: 'koyu mor', paletteColor: 'Mor', gender: 'female' },
-    { trend: 'buz mavisi', paletteColor: 'Buz grisi', gender: 'female' },
+    { trend: 'bordo', paletteColor: 'Koyu bordo', gender: 'common' },
+    { trend: 'füme / antrasit', paletteColor: 'Antrasit', gender: 'common' },
+    { trend: 'çikolata kahvesi', paletteColor: 'Bitter kahve', gender: 'common' },
+    { trend: 'koyu mor', paletteColor: 'Koyu mor', gender: 'female' },
+    { trend: 'buz mavisi', paletteColor: 'Buz mavisi', gender: 'female' },
   ],
 }
 

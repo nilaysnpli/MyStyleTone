@@ -1,6 +1,6 @@
 // Renk eşleştirme rehberi — kombin istemine eklenir VE sunucu renk planını buna göre seçer (karar #41, #43).
 // Kaynak: Nilay'ın referans aldığı temel renk uyumu tablosu. Değiştirmek için sadece bu dosyayı düzenle.
-// Rehber renk AİLELERİYLE yazılır; paletteki özel adlar (Kraliyet mavisi, Bordo…) aşağıda ailesine bağlanır.
+// Rehber renk AİLELERİYLE yazılır; paletteki özel adlar (Kobalt mavisi, Bordo…) aşağıda ailesine bağlanır.
 
 export const colorPairGuide: Record<string, string[]> = {
   // Temel renkler
@@ -63,8 +63,10 @@ export const paletteColorFamily: Record<string, string> = {
   Hardal: 'sarı', Kiremit: 'turuncu', 'Zeytin yeşili': 'yeşil', Camel: 'bej', Taba: 'kahverengi',
   Bordo: 'kırmızı', 'Petrol mavisi': 'mavi', Kahve: 'kahverengi', Altın: 'sarı',
   // Kış
-  'Saf beyaz': 'beyaz', Siyah: 'siyah', 'Kraliyet mavisi': 'mavi', 'Zümrüt yeşili': 'yeşil', Fuşya: 'pembe',
-  Kırmızı: 'kırmızı', Lacivert: 'mavi', 'Buz grisi': 'gri', Mor: 'mor', Gümüş: 'gri',
+  // (Buz mavisi Yaz satırında zaten 'mavi')
+  'Saf beyaz': 'beyaz', Siyah: 'siyah', 'Kobalt mavisi': 'mavi', 'Çam yeşili': 'yeşil', Kırmızı: 'kırmızı',
+  'Koyu bordo': 'kırmızı', 'Koyu mor': 'mor', Lacivert: 'mavi', 'Buz grisi': 'gri', Antrasit: 'gri',
+  'Bitter kahve': 'kahverengi', Gümüş: 'gri',
 }
 
 // Rehber ne derse desin ASLA birlikte kullanılmayacak aileler (karar #44). Tablo ileride

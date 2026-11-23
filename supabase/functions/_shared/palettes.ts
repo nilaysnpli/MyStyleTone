@@ -36,8 +36,8 @@ export const paletteNames: Record<string, SeasonPaletteNames> = {
   winter: {
     name: 'Kış',
     colors: [
-      'Saf beyaz', 'Siyah', 'Kraliyet mavisi', 'Zümrüt yeşili', 'Fuşya',
-      'Kırmızı', 'Lacivert', 'Buz grisi', 'Mor', 'Gümüş',
+      'Saf beyaz', 'Siyah', 'Kobalt mavisi', 'Buz mavisi', 'Çam yeşili', 'Kırmızı', 'Koyu bordo',
+      'Koyu mor', 'Lacivert', 'Buz grisi', 'Antrasit', 'Bitter kahve', 'Gümüş',
     ],
     avoid: ['Bej', 'Turuncu', 'Hardal'],
   },
