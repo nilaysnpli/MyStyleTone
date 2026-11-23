@@ -15,10 +15,11 @@ type TrendMatch = {
 // Renk tipi → paletine uyan trendler. Uymayan trend (ör. İlkbahar'a buz mavisi) listede YOK.
 const trendMatches: Record<string, TrendMatch[]> = {
   spring: [
-    { trend: 'domates kırmızısı', paletteColor: 'Mercan', gender: 'common' },
+    // Karar #52: İlkbahar paletinde Mercan / Çimen yeşili yerine Domates kırmızısı / Lime yeşili
+    { trend: 'domates kırmızısı', paletteColor: 'Domates kırmızısı', gender: 'common' },
     { trend: 'kadife çiçeği', paletteColor: 'Altın sarısı', gender: 'female' },
-    { trend: 'şartröz', paletteColor: 'Çimen yeşili', gender: 'female' },
-    { trend: 'alev turuncusu', paletteColor: 'Mercan', gender: 'male' },
+    { trend: 'şartröz', paletteColor: 'Lime yeşili', gender: 'female' },
+    { trend: 'alev turuncusu', paletteColor: 'Domates kırmızısı', gender: 'male' },
     { trend: 'devetüyü', paletteColor: 'Açık camel', gender: 'male' },
   ],
   summer: [

@@ -54,7 +54,8 @@ for (const [color, partners] of Object.entries(colorPairGuide)) {
 // Palet rengi → aile (adlar _shared/palettes.ts ile AYNI)
 export const paletteColorFamily: Record<string, string> = {
   // İlkbahar
-  Mercan: 'kırmızı', Şeftali: 'pastel', 'Sıcak sarı': 'sarı', 'Açık turkuaz': 'turkuaz', 'Çimen yeşili': 'yeşil',
+  'Domates kırmızısı': 'kırmızı', Şeftali: 'pastel', 'Tereyağı sarısı': 'sarı', 'Açık turkuaz': 'turkuaz',
+  'Lime yeşili': 'yeşil',
   Krem: 'bej', 'Açık camel': 'bej', Somon: 'pembe', 'Altın sarısı': 'sarı', 'Sıcak gri': 'gri',
   // Yaz
   'Pudra pembe': 'pembe', Lavanta: 'mor', 'Buz mavisi': 'mavi', 'Adaçayı yeşili': 'yeşil', 'Gri-mavi': 'mavi',

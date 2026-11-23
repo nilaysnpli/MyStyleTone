@@ -7,11 +7,12 @@ export const palettes: Record<Season, SeasonPalette> = {
     name: 'İlkbahar',
     emoji: '🌸',
     colors: [
-      { name: 'Mercan', hex: '#FF7F50' },
+      // 2026-11-23 (karar #52): Mercan, Sıcak sarı, Çimen yeşili → Nilay'ın seçtiği 2026 trend karşılıkları
+      { name: 'Domates kırmızısı', hex: '#E5432F' },
       { name: 'Şeftali', hex: '#FFCBA4' },
-      { name: 'Sıcak sarı', hex: '#F6C343' },
+      { name: 'Tereyağı sarısı', hex: '#F8E08E' },
       { name: 'Açık turkuaz', hex: '#5CCFC4' },
-      { name: 'Çimen yeşili', hex: '#7CB342' },
+      { name: 'Lime yeşili', hex: '#A4C639' },
       { name: 'Krem', hex: '#FFF5DC' },
       { name: 'Açık camel', hex: '#D2A679' },
       { name: 'Somon', hex: '#FA8072' },

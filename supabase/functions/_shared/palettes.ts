@@ -12,7 +12,7 @@ export const paletteNames: Record<string, SeasonPaletteNames> = {
   spring: {
     name: 'İlkbahar',
     colors: [
-      'Mercan', 'Şeftali', 'Sıcak sarı', 'Açık turkuaz', 'Çimen yeşili',
+      'Domates kırmızısı', 'Şeftali', 'Tereyağı sarısı', 'Açık turkuaz', 'Lime yeşili',
       'Krem', 'Açık camel', 'Somon', 'Altın sarısı', 'Sıcak gri',
     ],
     avoid: ['Siyah', 'Gümüş gri', 'Buz mavisi'],
