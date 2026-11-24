@@ -68,6 +68,7 @@ Hedef: Tüm MVP özellikleri bitmiş.
 - ☐ Canlıya alma: `git push` + `[deploy]` commit'i (test kullanıcıları localhost'u açamaz, canlı site gerekir)
 - ☐ 2–3 test kullanıcısıyla deneme; geri bildirimleri düzelt
 - ☑ Demo hesabı + örnek gardırop hazırla (kendi kıyafet fotoğrafların, yüzsüz) — 2026-11-23: Nilay'ın hesabı (Kış), 16 parça
+- ☑ Gardırop analizi (karar #54): AI'sız palet uyarısı + "Gardırobumu analiz et" (1 AI isteği) — 2026-11-24
 - ☐ Demo'dan 1 gün önce: Supabase projesi aktif mi? Gemini limiti dolmuş mu? Netlify kredisi yetiyor mu, son sürüm yayında mı?
 - ☐ Kısa sunum: problem → akış → mimari → KVKK önlemleri → öğrendiklerim
 - ☑ README.md (kurulum adımları)

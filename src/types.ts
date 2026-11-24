@@ -103,6 +103,32 @@ export type OutfitSuggestion = {
   weather_note?: string
 }
 
+// Gardırop analizi (karar #54) — analyze-wardrobe'un döndürdüğü veri. Kaydedilmez.
+export type WardrobeAnalysisNote = {
+  wardrobe_item_id: string
+  name: string // parçanın tarifi ("Uzun kollu trençkot")
+  color_name: string
+  comment: string // AI'ın tek cümlelik yorumu
+}
+
+export type WardrobeGap = {
+  category: WardrobeCategory
+  name: string // "Koyu bordo deri çanta"
+  color_name: string // her zaman paletteki bir renk
+  reason: string
+  search_query: string // "🔎 İnternette ara" için
+}
+
+export type WardrobeAnalysis = {
+  season_name: string // "Kış"
+  total: number // gardıroptaki parça sayısı
+  matching: number // paletine uyan parça sayısı (sunucu hesaplar)
+  summary: string
+  strengths: WardrobeAnalysisNote[]
+  reconsider: WardrobeAnalysisNote[]
+  gaps: WardrobeGap[]
+}
+
 // Gardıroptaki kayıtlı bir parça (wardrobe_items satırı + gösterim için fotoğraf linki)
 export type WardrobeItem = ItemTags & {
   id: string

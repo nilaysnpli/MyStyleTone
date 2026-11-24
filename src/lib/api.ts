@@ -3,7 +3,15 @@ import { FunctionsFetchError, FunctionsHttpError } from '@supabase/supabase-js'
 import { supabase } from './supabaseClient'
 import { blobToBase64 } from './imageResize'
 import type { ColorScoreResult } from '../logic/colorScoring'
-import type { ItemTags, Occasion, OutfitMode, OutfitPiece, OutfitSuggestion, PaletteNote } from '../types'
+import type {
+  ItemTags,
+  Occasion,
+  OutfitMode,
+  OutfitPiece,
+  OutfitSuggestion,
+  PaletteNote,
+  WardrobeAnalysis,
+} from '../types'
 
 const GENERIC_ERROR = 'Bir şeyler ters gitti. Biraz sonra tekrar dene.'
 const NETWORK_ERROR = 'Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.'
@@ -135,6 +143,20 @@ export async function suggestOutfit(options: SuggestOutfitOptions): Promise<Outf
     throw new Error(GENERIC_ERROR)
   }
   return data as OutfitSuggestion
+}
+
+// Gardırobu renk paletine göre analiz et (Edge Function: analyze-wardrobe). Sonuç kaydedilmez.
+// Gövde boş: kim olduğu token'dan, gardırop da sunucuda kullanıcı adına okunur.
+export async function analyzeWardrobe(): Promise<WardrobeAnalysis> {
+  const { data, error } = await supabase.functions.invoke('analyze-wardrobe', { body: {} })
+
+  if (error) {
+    throw new Error(await readErrorMessage(error))
+  }
+  if (typeof data?.summary !== 'string' || typeof data?.matching !== 'number') {
+    throw new Error(GENERIC_ERROR)
+  }
+  return data as WardrobeAnalysis
 }
 
 // Hesabı ve tüm verileri kalıcı olarak sil (Edge Function: delete-account).

@@ -226,6 +226,12 @@ Tüm fonksiyonlar:
   ```
 - **İstem (prompt) kuralları:** Türkçe yanıt; cinsiyet `unspecified` ise unisex öneri; paletteki renkleri tercih et, kaçınılacak renkleri önerme; gardıropta uygun parça varsa önce onu kullan (`shopping`: gardırop yok, mağazada kolay bulunan parçalar, ad = renk + parça türü); marka/ürün/link önerme (arama linkini sunucu üretir, Gemini değil).
 
+### `analyze-wardrobe` (karar #54)
+- **Girdi:** `{}` (kim olduğu token'dan)
+- **İş:** Profil (renk tipi, cinsiyet) + gardırop **metin etiketleri** RLS ile okunur (en az 3 parça, renk tipi yoksa 400). Gemini'ye parçalar `P1`, `P2`… numarasıyla, palet + kaçınılacaklar + trend renkler ile tek istek. Her parçanın uyumunu (`good` / `neutral` / `avoid`) sunucu son kez düzeltir (palet adı geçiyorsa good, kaçınılacak renk ailesiyse avoid) ve uyan sayısını **sunucu** hesaplar. **Hiçbir şey kaydetmez**, istem/cevap loglanmaz.
+- **Çıktı:** `{ season_name, total, matching, summary, strengths: { wardrobe_item_id, name, color_name, comment }[], reconsider: (aynı)[], gaps: { category, name, color_name, reason, search_query }[] }` — listeler en fazla 3'er; `gaps` renkleri sadece paletten.
+- Tarayıcıda ayrıca AI'sız basit kontrol: `src/logic/paletteCheck.ts` (renk kodu ↔ palet renk kodu uzaklığı); paletine yakın parça yarıdan azsa uyarı kutusu.
+
 ### `delete-account`
 - **İş:** `service_role` ile → kullanıcının `wardrobe/{user_id}/` klasöründeki tüm dosyaları sil → `auth.admin.deleteUser(id)` (tablolar CASCADE ile silinir).
 - **Çıktı:** `{ ok: true }` → tarayıcı oturumu kapatır, giriş sayfasına yönlendirir.
@@ -249,9 +255,10 @@ Tüm fonksiyonlar:
 | Gardıroba parça eklendi | 1 |
 | "Öner" butonuna basıldı | 1 (serbest metin isteği de aynı istekte — karar #40) |
 | Kombin kartında ince ayar ("Daha rahat olsun") | 1 (karar #40) |
+| "Gardırobumu analiz et" butonu | 1 (karar #54; otomatik değil, sadece butonla) |
 | Diğer her şey | 0 (parça eklerken palet yorumu etiketleme isteğinin içinde) |
 
-- "Öner" ve ince ayar butonları istek sürerken pasif olur (çift tıklama = çift istek olmasın).
+- "Öner", ince ayar ve analiz butonları istek sürerken pasif olur (çift tıklama = çift istek olmasın).
 - Sohbet tarzı renk analizi soruları AI kullanmaz (sabit sorular).
 
 ## 10. Ortam değişkenleri

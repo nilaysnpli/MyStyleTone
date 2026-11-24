@@ -35,6 +35,7 @@ gideceği ortama ve hava durumuna göre kombin öneren, yapay zeka destekli bir 
 - İkinci kombin modu **"Alışveriş ilhamı"**: gardıroba bakmadan genel parçalar + her parça için Google arama linki (karar #38)
 - Görsel kombin kartı (ekranda gösterilir, **kaydedilmez**)
 - Dijital gardırop: ekle, listele, sil (en fazla 50 parça)
+- Gardırop analizi (karar #54): paletine yakın parça azsa AI'sız uyarı + istenince AI analizi (uyum sayısı, güçlü yanlar, gözden geçirilecekler, eksik parçalar + Google arama linki); sonuç kaydedilmez, puan yok
 - Temel KVKK önlemleri (ayrıntılar: `.claude/rules/kvkk-privacy.md`)
 
 ## MVP kapsamı — YOK (bilinçli olarak dışarıda)

@@ -10,6 +10,7 @@ import { getUserClient } from '../_shared/auth.ts'
 import { askGeminiJson, GeminiError } from '../_shared/gemini.ts'
 import { corsHeaders, errorResponse, jsonResponse } from '../_shared/http.ts'
 import { paletteNames } from '../_shared/palettes.ts'
+import { FACE_NEAR_CATEGORIES, matchAvoidColor } from '../_shared/avoidColors.ts'
 
 // Veritabanındaki CHECK kısıtlarıyla AYNI listeler (create_wardrobe.sql)
 const CATEGORIES = ['top', 'bottom', 'dress', 'shoes', 'outerwear', 'accessory']
@@ -17,25 +18,6 @@ const PATTERNS = ['plain', 'striped', 'checked', 'floral', 'printed', 'other']
 const SEASONS = ['all', 'spring', 'summer', 'autumn', 'winter']
 // Palet uyumu: good = paletindeki bir renge yakın, avoid = kaçınılacak renge yakın, neutral = ikisi de değil
 const PALETTE_FITS = ['good', 'neutral', 'avoid']
-
-// Kaçınılacak renk → aynı aileden sayılan renk adı parçaları (küçük harf).
-// Güvenlik ağı: Gemini "Krem" gibi bir adı Kış'a uygun bulsa bile sunucu ⚠ yapar.
-// Anahtarlar _shared/palettes.ts'teki avoid adlarıyla AYNI olmalı.
-const avoidFamilyWords: Record<string, string[]> = {
-  'Bej': ['bej', 'krem', 'ekru', 'fildişi', 'kum', 'ten rengi', 'taş rengi', 'camel', 'deve tüyü'],
-  'Turuncu': ['turuncu', 'oranj', 'mandalina', 'kayısı'],
-  'Hardal': ['hardal'],
-  'Siyah': ['siyah'],
-  'Saf siyah': ['siyah'],
-  'Gümüş gri': ['gümüş'],
-  'Buz mavisi': ['buz mavisi'],
-  'Buz pembesi': ['buz pembesi'],
-  'Neon renkler': ['neon'],
-  'Saf beyaz': ['saf beyaz', 'kar beyazı'],
-}
-
-// Yüze yakın kategoriler: kaçınılacak renk burada yüzü soluk gösterebilir
-const FACE_NEAR_CATEGORIES = ['top', 'dress', 'outerwear']
 
 // Bucket sınırı 2 MB; base64 dosyayı ~%33 büyütür → en fazla ~2,8 milyon karakter
 const MAX_BASE64_LENGTH = 2_800_000
@@ -168,12 +150,7 @@ Deno.serve(async (req) => {
 
     // Güvenlik ağı: renk adı kaçınılacak bir rengin ailesindeyse sonuç ⚠ olur (sadece uyarı EKLER, kaldırmaz)
     if (palette && paletteNote?.fit !== 'avoid') {
-      const lowerColorName = (color_name as string).toLocaleLowerCase('tr')
-      const matchedAvoid = palette.avoid.find((avoidName) =>
-        (avoidFamilyWords[avoidName] ?? [avoidName.toLocaleLowerCase('tr')]).some((word) =>
-          lowerColorName.includes(word)
-        )
-      )
+      const matchedAvoid = matchAvoidColor(color_name as string, palette.avoid)
       if (matchedAvoid) {
         const shownName = capitalizeFirst(color_name as string)
         const comment = FACE_NEAR_CATEGORIES.includes(category as string)

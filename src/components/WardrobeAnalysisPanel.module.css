@@ -1,0 +1,138 @@
+/* Analiz kutusu: beyaz kart */
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: var(--space-2) 0;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.intro,
+.summary {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.intro {
+  color: var(--color-text-muted);
+}
+
+/* "16 parçanın 4 tanesi…" satırı: solda renkli çizgi (AddItemFlow palet yorumu gibi) */
+.count {
+  margin: 0;
+  padding: var(--space-1) 12px;
+  border-left: 4px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-secondary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.countGood {
+  border-left-color: var(--color-success);
+}
+
+.countGood span {
+  color: var(--color-success);
+}
+
+.countWarn {
+  border-left-color: var(--color-warning);
+}
+
+.countWarn span {
+  color: var(--color-warning);
+}
+
+/* Bölüm başlıkları sade (Playfair sadece büyük başlıklarda — karar #37) */
+.sectionTitle {
+  margin: var(--space-1) 0 0;
+  font-family: var(--font);
+  font-size: var(--text-base);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  font-size: var(--text-sm);
+}
+
+.thumb {
+  flex-shrink: 0; /* yazı uzun olsa da küçülmesin */
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.comment {
+  margin: 2px 0 0;
+}
+
+.searchLink {
+  display: inline-block;
+  margin-top: 4px;
+  color: var(--color-accent);
+  font-size: var(--text-sm);
+}
+
+.button {
+  align-self: flex-start;
+  padding: 12px var(--space-2);
+  border: none;
+  border-radius: var(--radius);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--text-base);
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+
+.secondaryButton {
+  align-self: flex-start;
+  margin-top: var(--space-1);
+  padding: 10px var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.button:disabled,
+.secondaryButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.error {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-error);
+}

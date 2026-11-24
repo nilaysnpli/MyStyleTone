@@ -1,11 +1,17 @@
 import { useEffect, useState } from 'react'
 import AddItemFlow from '../components/AddItemFlow'
 import WardrobeItemCard from '../components/WardrobeItemCard'
+import WardrobeAnalysisPanel from '../components/WardrobeAnalysisPanel'
 import { deleteWardrobeItem, listWardrobeItems } from '../lib/wardrobe'
 import { supabase } from '../lib/supabaseClient'
 import { WARDROBE_LIMIT, categoryLabels } from '../data/categories'
-import type { WardrobeCategory, WardrobeItem } from '../types'
+import { palettes } from '../data/palettes'
+import { checkWardrobePalette } from '../logic/paletteCheck'
+import type { Season, WardrobeCategory, WardrobeItem } from '../types'
 import styles from './WardrobePage.module.css'
+
+// analyze-wardrobe ile aynı: daha az parçayla analiz anlamlı olmaz
+const MIN_ITEMS_FOR_ANALYSIS = 3
 
 function WardrobePage() {
   const [items, setItems] = useState<WardrobeItem[]>([])
@@ -22,22 +28,27 @@ function WardrobePage() {
   const [selectedCategory, setSelectedCategory] = useState<WardrobeCategory | 'all'>('all')
   // Cinsiyet "Erkek" ise "Elbise" filtresi gizlenir (DESIGN.md §6)
   const [isMale, setIsMale] = useState(false)
+  // Renk tipi: basit palet kontrolü için (renk analizi yapılmadıysa null → kontrol yok)
+  const [season, setSeason] = useState<Season | null>(null)
 
-  // Açılışta bir kez: profildeki cinsiyet
+  // Açılışta bir kez: profildeki cinsiyet ve renk tipi
   useEffect(() => {
     let isCancelled = false
 
-    async function loadGender() {
-      const { data: profile, error } = await supabase.from('profiles').select('gender').single()
+    async function loadProfile() {
+      const { data: profile, error } = await supabase.from('profiles').select('gender, season').single()
       if (error) {
         // Kritik değil: okunamazsa tüm filtreler görünür
-        console.error('Cinsiyet okunamadı:', error.code, error.message)
+        console.error('Profil okunamadı:', error.code, error.message)
         return
       }
-      if (!isCancelled) setIsMale(profile.gender === 'male')
+      if (!isCancelled) {
+        setIsMale(profile.gender === 'male')
+        setSeason(profile.season)
+      }
     }
 
-    loadGender()
+    loadProfile()
     return () => {
       isCancelled = true
     }
@@ -78,6 +89,14 @@ function WardrobePage() {
     selectedCategory === 'all'
       ? items
       : items.filter((item) => item.category === selectedCategory)
+  // Basit palet kontrolü (karar #54a): AI'sız, her çizimde eldeki renk kodlarından hesaplanır
+  const paletteCheck =
+    season !== null && items.length >= MIN_ITEMS_FOR_ANALYSIS
+      ? checkWardrobePalette(
+          items.map((item) => item.color_hex),
+          palettes[season],
+        )
+      : null
 
   function handleSaved() {
     setIsAdding(false)
@@ -131,6 +150,19 @@ function WardrobePage() {
             <p className={styles.hint}>Gardırobun dolu (50/50). Yeni parça için birini sil.</p>
           )}
         </>
+      )}
+
+      {/* Gardırop analizi (karar #54). key: parça sayısı değişince panel sıfırlanır → eski sonuç kalmaz */}
+      {paletteCheck?.isLow && season !== null && !isAdding && (
+        <p className={styles.paletteWarning}>
+          <span aria-hidden="true">⚠</span> {paletteCheck.total} parçanın sadece {paletteCheck.nearCount} tanesi{' '}
+          {palettes[season].name} paletine yakın görünüyor. Aşağıdaki analizle hangi parçaları nasıl kullanacağını ve
+          neler ekleyebileceğini öğrenebilirsin.
+        </p>
+      )}
+
+      {items.length >= MIN_ITEMS_FOR_ANALYSIS && !isAdding && (
+        <WardrobeAnalysisPanel key={items.length} items={items} />
       )}
 
       {items.length === 0 && !isAdding && (

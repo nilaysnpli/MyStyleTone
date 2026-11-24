@@ -3,7 +3,7 @@ import styles from './PrivacyPage.module.css'
 // Değişirse sadece burayı güncelle
 const DATA_CONTROLLER_NAME = 'Nilay'
 const CONTACT_EMAIL = 'mystyletone.destek@gmail.com'
-const LAST_UPDATED = '22 Kasım 2026'
+const LAST_UPDATED = '24 Kasım 2026'
 
 // KVKK md. 10 aydınlatma metni (taslak — avukat görüşü değildir)
 function PrivacyPage() {
@@ -71,7 +71,8 @@ function PrivacyPage() {
         <li>Hesabını oluşturmak ve giriş yapmanı sağlamak,</li>
         <li>sana yakışan renkleri bulmak (renk analizi),</li>
         <li>dijital gardırobunu tutmak,</li>
-        <li>hava durumuna, ortama ve renklerine uygun kombin önermek.</li>
+        <li>hava durumuna, ortama ve renklerine uygun kombin önermek,</li>
+        <li>istediğinde gardırobunu renk paletine göre değerlendirmek (gardırop analizi; sonuç kaydedilmez).</li>
       </ul>
       <p>Verilerin reklam, pazarlama veya satış için kullanılmaz.</p>
 
@@ -91,7 +92,8 @@ function PrivacyPage() {
         </li>
         <li>
           <strong>Google Gemini — ABD:</strong> yapay zekâ hizmeti. Kıyafet fotoğrafları, gardırobundaki
-          parçaların etiketleri (renk, kategori gibi; kombin önerisinde fotoğrafları gönderilmez), renk
+          parçaların etiketleri (renk, kategori gibi; kombin önerisinde ve gardırop analizinde fotoğrafları
+          gönderilmez), renk
           analizi sonucun (renk tipin, ör. İlkbahar), cinsiyet seçimin, seçtiğin ortam ve hava durumu
           metni (ör. "İzmir, 18°C, yağmurlu") gönderilir. E-postan, kullanıcı numaran ve adın{' '}
           <strong>gönderilmez</strong>. Ücretsiz katman kullanıldığı için Google, gönderilen içeriği
