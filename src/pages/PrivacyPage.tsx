@@ -3,7 +3,7 @@ import styles from './PrivacyPage.module.css'
 // Değişirse sadece burayı güncelle
 const DATA_CONTROLLER_NAME = 'Nilay'
 const CONTACT_EMAIL = 'mystyletone.destek@gmail.com'
-const LAST_UPDATED = '24 Kasım 2026'
+const LAST_UPDATED = '25 Kasım 2026'
 
 // KVKK md. 10 aydınlatma metni (taslak — avukat görüşü değildir)
 function PrivacyPage() {
@@ -99,6 +99,12 @@ function PrivacyPage() {
           <strong>gönderilmez</strong>. Ücretsiz katman kullanıldığı için Google, gönderilen içeriği
           kendi hizmetlerini geliştirmek için kullanabilir; bu yüzden fotoğraflarda yüzünün
           görünmemesini istiyoruz.
+        </li>
+        <li>
+          <strong>Google Gmail — ABD:</strong> e-posta gönderimi. Kayıt olduğunda hesabını doğrulaman
+          için gönderilen e-posta, projenin Gmail adresi (mystyletone.destek@gmail.com) üzerinden
+          gider; bu sırada e-posta adresin ve e-postanın içeriği (doğrulama linki) Google'ın
+          sunucularından geçer.
         </li>
         <li>
           <strong>Netlify — ABD:</strong> sitenin barındırıldığı yer. Siteyi açtığında IP adresini
