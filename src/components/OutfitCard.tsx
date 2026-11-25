@@ -21,50 +21,57 @@ function OutfitCard({ suggestion, startImageUrl }: OutfitCardProps) {
         {contextLine && <p className={styles.context}>{contextLine}</p>}
       </header>
 
-      {/* Görsel kolaj (karar #56); altında parçaların yazılı listesi */}
-      <OutfitCollage pieces={suggestion.pieces} startImageUrl={startImageUrl} />
+      {/* Telefonda alt alta; geniş ekranda yan yana: solda kolaj, sağda liste + neden */}
+      <div className={styles.body}>
+        {/* Görsel kolaj (karar #56). Fotoğraflı parça yoksa kolaj hiçbir şey çizmez → kutu boş kalır, CSS :empty ile gizlenir */}
+        <div className={styles.visual}>
+          <OutfitCollage pieces={suggestion.pieces} startImageUrl={startImageUrl} />
+        </div>
 
-      <ul className={styles.pieces}>
-        {suggestion.pieces.map((piece) => {
-          return (
-            <li key={piece.slot} className={styles.piece}>
-              {/* Görsel kolajda; burada sadece rengin küçük noktası */}
-              <span className={styles.colorDot} style={{ backgroundColor: piece.color_hex }} aria-hidden="true" />
-              <div className={styles.pieceText}>
-                <span className={styles.slot}>{categoryLabels[piece.slot]}</span>
-                <span className={styles.name}>{piece.name}</span>
-                <span className={styles.note}>
-                  {piece.color_name}
-                  {piece.source === 'wardrobe' && ' · Gardırobundan'}
-                  {/* search_query sadece alışveriş modunda gelir */}
-                  {piece.source === 'generic' && (piece.search_query ? ' · Alışveriş fikri' : ' · Gardırobunda yok')}
-                </span>
-                {piece.search_query && (
-                  // Yeni sekmede açılır; noopener → Google sayfası bizim sekmemize erişemez
-                  <a
-                    href={googleSearchUrl(piece.search_query)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={styles.searchLink}
-                  >
-                    🔎 İnternette ara
-                  </a>
-                )}
-              </div>
-            </li>
-          )
-        })}
-      </ul>
+        <div className={styles.details}>
+          <ul className={styles.pieces}>
+            {suggestion.pieces.map((piece) => {
+              return (
+                <li key={piece.slot} className={styles.piece}>
+                  {/* Görsel kolajda; burada sadece rengin küçük noktası */}
+                  <span className={styles.colorDot} style={{ backgroundColor: piece.color_hex }} aria-hidden="true" />
+                  <div className={styles.pieceText}>
+                    <span className={styles.slot}>{categoryLabels[piece.slot]}</span>
+                    <span className={styles.name}>{piece.name}</span>
+                    <span className={styles.note}>
+                      {piece.color_name}
+                      {piece.source === 'wardrobe' && ' · Gardırobundan'}
+                      {/* search_query sadece alışveriş modunda gelir */}
+                      {piece.source === 'generic' && (piece.search_query ? ' · Alışveriş fikri' : ' · Gardırobunda yok')}
+                    </span>
+                    {piece.search_query && (
+                      // Yeni sekmede açılır; noopener → Google sayfası bizim sekmemize erişemez
+                      <a
+                        href={googleSearchUrl(piece.search_query)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={styles.searchLink}
+                      >
+                        🔎 İnternette ara
+                      </a>
+                    )}
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
 
-      <footer className={styles.footer}>
-        {suggestion.harmony && (
-          <p className={styles.harmony}>🎨 Renk uyumu: {harmonyLabels[suggestion.harmony]}</p>
-        )}
-        <p className={styles.reason}>
-          <strong>Neden?</strong> {suggestion.reason}
-        </p>
-        {suggestion.weather_note && <p className={styles.weatherNote}>☂ {suggestion.weather_note}</p>}
-      </footer>
+          <footer className={styles.footer}>
+            {suggestion.harmony && (
+              <p className={styles.harmony}>🎨 Renk uyumu: {harmonyLabels[suggestion.harmony]}</p>
+            )}
+            <p className={styles.reason}>
+              <strong>Neden?</strong> {suggestion.reason}
+            </p>
+            {suggestion.weather_note && <p className={styles.weatherNote}>☂ {suggestion.weather_note}</p>}
+          </footer>
+        </div>
+      </div>
     </article>
   )
 }

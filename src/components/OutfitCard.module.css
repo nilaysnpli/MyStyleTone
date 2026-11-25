@@ -98,3 +98,30 @@
   background: var(--color-secondary);
   font-size: var(--text-sm);
 }
+
+/* Kolaj yoksa (fotoğraflı parça yok) boş kutu yer kaplamasın */
+.visual:empty {
+  display: none;
+}
+
+/* --- Geniş ekran (Kombin sayfası iki sütunken): kart sağ sütunun tamamını kullanır,
+       içi de ikiye bölünür → kart daha kısa, yan alan dolu --- */
+@media (min-width: 1024px) {
+  .card {
+    max-width: none;
+  }
+
+  .body {
+    display: flex;
+  }
+
+  .visual {
+    flex: 1 1 55%;
+    border-right: 1px solid var(--color-border);
+  }
+
+  .details {
+    flex: 1 1 45%;
+    min-width: 0; /* uzun parça adı sütunu taşırmasın */
+  }
+}

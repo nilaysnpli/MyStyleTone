@@ -259,88 +259,102 @@ function OutfitPage() {
     <section>
       <h1>Kombin oluştur</h1>
 
-      {/* Mod seçici: iki büyük buton yan yana; seçili olan aria-pressed ile vurgulanır */}
-      <div className={styles.modeSwitch}>
-        {(Object.keys(outfitModeLabels) as OutfitMode[]).map((option) => (
-          <button
-            key={option}
-            type="button"
-            className={styles.modeButton}
-            aria-pressed={mode === option}
-            onClick={() => handleModeChange(option)}
-            disabled={isSuggesting}
-          >
-            {outfitModeLabels[option]}
+      {/* Geniş ekranda iki sütun: solda ayarlar, sağda sonuç. Telefonda alt alta. */}
+      <div className={styles.layout}>
+        <div className={styles.controls}>
+          {/* Mod seçici: iki büyük buton yan yana; seçili olan aria-pressed ile vurgulanır */}
+          <div className={styles.modeSwitch}>
+            {(Object.keys(outfitModeLabels) as OutfitMode[]).map((option) => (
+              <button
+                key={option}
+                type="button"
+                className={styles.modeButton}
+                aria-pressed={mode === option}
+                onClick={() => handleModeChange(option)}
+                disabled={isSuggesting}
+              >
+                {outfitModeLabels[option]}
+              </button>
+            ))}
+          </div>
+          <p className={styles.modeHint}>{outfitModeHints[mode]}</p>
+
+          <h2 className={styles.label}>Başlangıç parçası (isteğe bağlı)</h2>
+          {renderStartItem()}
+
+          {/* Kendi cümlesiyle istek: AI anlar (karar #40). Aynı "Öner" isteğinde gider, ek çağrı yok. */}
+          <label className={styles.requestField}>
+            <span className={styles.label}>Ne için giyiniyorsun? (isteğe bağlı)</span>
+            <textarea
+              value={requestText}
+              onChange={(event) => setRequestText(event.target.value)}
+              maxLength={MAX_REQUEST_LENGTH}
+              rows={2}
+              placeholder="Ör. Cumartesi akşam sahilde doğum günü var, rahat ama şık olsun"
+            />
+            <span className={styles.requestMeta}>
+              <span>ⓘ İsim, adres gibi kişisel bilgi yazma.</span>
+              <span>
+                {requestText.length}/{MAX_REQUEST_LENGTH}
+              </span>
+            </span>
+          </label>
+
+          <h2 className={styles.label}>Ya da ortam seç (isteğe bağlı)</h2>
+          <div className={styles.chips}>
+            {occasions.map((occasion) => (
+              <button
+                key={occasion}
+                type="button"
+                className={styles.chip}
+                aria-pressed={selectedOccasion === occasion}
+                onClick={() => handleOccasionClick(occasion)}
+              >
+                {occasionLabels[occasion]}
+              </button>
+            ))}
+          </div>
+
+          <label className={styles.weather}>
+            <input
+              type="checkbox"
+              checked={useWeather}
+              onChange={(event) => setUseWeather(event.target.checked)}
+            />
+            Hava durumunu dikkate al{cityName && ` — ${cityName}`}
+          </label>
+
+          <button type="button" className={styles.suggestButton} onClick={handleSuggest} disabled={isSuggesting || isPreparingImage}>
+            {isSuggesting ? 'Kombin hazırlanıyor…' : 'Öner'}
           </button>
-        ))}
+
+          {errorMessage && <p className={styles.error}>{errorMessage}</p>}
+        </div>
+
+        {/* Sağ sütun: kombin kartı; henüz yoksa yer tutucu (sadece geniş ekranda görünür) */}
+        <div className={styles.result}>
+          {suggestion ? (
+            <>
+              <OutfitCard suggestion={suggestion} startImageUrl={previewUrl || null} />
+              <RefineBox onRefine={handleRefine} disabled={isSuggesting || isPreparingImage} />
+              <button
+                type="button"
+                className={styles.retryButton}
+                onClick={handleSuggest}
+                disabled={isSuggesting || isPreparingImage}
+              >
+                {isSuggesting ? 'Kombin hazırlanıyor…' : 'Yeni öneri iste'}
+              </button>
+            </>
+          ) : (
+            <div className={styles.placeholder}>
+              <span aria-hidden="true">✨</span>
+              <p>{isSuggesting ? 'Kombin hazırlanıyor…' : 'Kombinin burada görünecek.'}</p>
+              {!isSuggesting && <p className={styles.placeholderHint}>Soldan ayarlarını seç ve “Öner”e bas.</p>}
+            </div>
+          )}
+        </div>
       </div>
-      <p className={styles.modeHint}>{outfitModeHints[mode]}</p>
-
-      <h2 className={styles.label}>Başlangıç parçası (isteğe bağlı)</h2>
-      {renderStartItem()}
-
-      {/* Kendi cümlesiyle istek: AI anlar (karar #40). Aynı "Öner" isteğinde gider, ek çağrı yok. */}
-      <label className={styles.requestField}>
-        <span className={styles.label}>Ne için giyiniyorsun? (isteğe bağlı)</span>
-        <textarea
-          value={requestText}
-          onChange={(event) => setRequestText(event.target.value)}
-          maxLength={MAX_REQUEST_LENGTH}
-          rows={2}
-          placeholder="Ör. Cumartesi akşam sahilde doğum günü var, rahat ama şık olsun"
-        />
-        <span className={styles.requestMeta}>
-          <span>ⓘ İsim, adres gibi kişisel bilgi yazma.</span>
-          <span>
-            {requestText.length}/{MAX_REQUEST_LENGTH}
-          </span>
-        </span>
-      </label>
-
-      <h2 className={styles.label}>Ya da ortam seç (isteğe bağlı)</h2>
-      <div className={styles.chips}>
-        {occasions.map((occasion) => (
-          <button
-            key={occasion}
-            type="button"
-            className={styles.chip}
-            aria-pressed={selectedOccasion === occasion}
-            onClick={() => handleOccasionClick(occasion)}
-          >
-            {occasionLabels[occasion]}
-          </button>
-        ))}
-      </div>
-
-      <label className={styles.weather}>
-        <input
-          type="checkbox"
-          checked={useWeather}
-          onChange={(event) => setUseWeather(event.target.checked)}
-        />
-        Hava durumunu dikkate al{cityName && ` — ${cityName}`}
-      </label>
-
-      <button type="button" className={styles.suggestButton} onClick={handleSuggest} disabled={isSuggesting || isPreparingImage}>
-        {isSuggesting ? 'Kombin hazırlanıyor…' : 'Öner'}
-      </button>
-
-      {errorMessage && <p className={styles.error}>{errorMessage}</p>}
-
-      {suggestion && (
-        <>
-          <OutfitCard suggestion={suggestion} startImageUrl={previewUrl || null} />
-          <RefineBox onRefine={handleRefine} disabled={isSuggesting || isPreparingImage} />
-          <button
-            type="button"
-            className={styles.retryButton}
-            onClick={handleSuggest}
-            disabled={isSuggesting || isPreparingImage}
-          >
-            {isSuggesting ? 'Kombin hazırlanıyor…' : 'Yeni öneri iste'}
-          </button>
-        </>
-      )}
     </section>
   )
 }

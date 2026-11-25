@@ -1,3 +1,53 @@
+/* --- Sayfa düzeni: telefonda alt alta; geniş ekranda (≥1024px) iki sütun --- */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Yer tutucu sadece geniş ekranda: telefonda kart zaten formun hemen altında çıkıyor */
+.placeholder {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: minmax(0, 420px) minmax(0, 1fr); /* sol: form (420px), sağ: kalan alan */
+    gap: 48px;
+    align-items: start; /* sütunlar yukarı yaslı; kısa olan aşağı uzamasın */
+  }
+
+  .placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    min-height: 420px;
+    padding: var(--space-3);
+    border: 2px dashed var(--color-border);
+    border-radius: var(--radius);
+    text-align: center;
+    color: var(--color-text-muted);
+  }
+
+  .placeholder span {
+    font-size: 32px;
+  }
+
+  .placeholder p {
+    margin: 0;
+  }
+
+  .placeholderHint {
+    font-size: var(--text-sm);
+  }
+
+  /* Sağ sütunda "Yeni öneri iste" de kart genişliğinde */
+  .result .retryButton {
+    max-width: none;
+  }
+}
+
 .label {
   font-family: var(--font); /* form etiketi: Playfair değil, sade yazı */
   font-size: var(--text-base);

@@ -4,6 +4,13 @@
   margin-bottom: var(--space-2);
 }
 
+/* Geniş ekranda kartla aynı genişlik (Kombin sayfasının sağ sütunu) */
+@media (min-width: 1024px) {
+  .box {
+    max-width: none;
+  }
+}
+
 .label {
   font-family: var(--font); /* form etiketi: Playfair değil, sade yazı */
   font-size: var(--text-base);
