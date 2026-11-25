@@ -2,6 +2,7 @@ import { categoryLabels, harmonyLabels } from '../data/categories'
 import { formatOutfitContext } from '../logic/outfitContext'
 import { googleSearchUrl } from '../logic/searchLink'
 import type { OutfitSuggestion } from '../types'
+import OutfitCollage from './OutfitCollage'
 import styles from './OutfitCard.module.css'
 
 type OutfitCardProps = {
@@ -20,22 +21,15 @@ function OutfitCard({ suggestion, startImageUrl }: OutfitCardProps) {
         {contextLine && <p className={styles.context}>{contextLine}</p>}
       </header>
 
+      {/* Görsel kolaj (karar #56); altında parçaların yazılı listesi */}
+      <OutfitCollage pieces={suggestion.pieces} startImageUrl={startImageUrl} />
+
       <ul className={styles.pieces}>
         {suggestion.pieces.map((piece) => {
-          // Yüklenen fotoğraf / gardırop fotoğrafı; ikisi de yoksa (genel parça) renk kutucuğu
-          const photoUrl =
-            piece.source === 'start' ? startImageUrl : piece.source === 'wardrobe' ? piece.image_url : null
           return (
             <li key={piece.slot} className={styles.piece}>
-              {photoUrl ? (
-                <img src={photoUrl} alt={piece.name} className={styles.photo} loading="lazy" />
-              ) : (
-                <div
-                  className={styles.colorBox}
-                  style={{ backgroundColor: piece.color_hex }}
-                  aria-hidden="true"
-                />
-              )}
+              {/* Görsel kolajda; burada sadece rengin küçük noktası */}
+              <span className={styles.colorDot} style={{ backgroundColor: piece.color_hex }} aria-hidden="true" />
               <div className={styles.pieceText}>
                 <span className={styles.slot}>{categoryLabels[piece.slot]}</span>
                 <span className={styles.name}>{piece.name}</span>

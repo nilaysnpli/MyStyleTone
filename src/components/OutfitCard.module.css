@@ -1,5 +1,5 @@
 .card {
-  max-width: 420px;
+  max-width: 480px;
   margin-bottom: var(--space-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
@@ -42,18 +42,15 @@
   padding: var(--space-1) 0;
 }
 
-/* Fotoğraf ve renk kutusu aynı boyutta: satırlar hizalı dursun */
-.photo,
-.colorBox {
+/* Parçanın rengi: küçük yuvarlak (görsel yukarıdaki kolajda) */
+.colorDot {
   flex-shrink: 0; /* uzun ad yüzünden küçülmesin */
-  width: 56px;
-  height: 56px;
-  border-radius: var(--radius);
+  align-self: flex-start;
+  margin-top: 4px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
   border: 1px solid var(--color-border);
-}
-
-.photo {
-  object-fit: cover;
 }
 
 /* Metinler alt alta */

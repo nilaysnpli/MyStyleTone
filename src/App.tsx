@@ -6,6 +6,7 @@ import NavBar from './components/NavBar'
 import SiteHeader from './components/SiteHeader'
 import RequireAuth from './components/RequireAuth'
 import HomeRedirect from './components/HomeRedirect'
+import LandingPage from './pages/LandingPage'
 import LoginPage from './pages/LoginPage'
 import SignupPage from './pages/SignupPage'
 import PrivacyPage from './pages/PrivacyPage'
@@ -40,7 +41,7 @@ function App() {
   return (
     <>
       {/* Logo + site adı: herkese; giriş yapılmışsa sadece telefonda */}
-      <SiteHeader hideOnDesktop={session !== null} />
+      <SiteHeader hideOnDesktop={session !== null} showAuthLinks={session === null} />
 
       {/* Menü sadece giriş yapmış kullanıcıya görünür */}
       {session && <NavBar />}
@@ -48,8 +49,8 @@ function App() {
       {/* Adres → sayfa tablosu */}
       <main>
         <Routes>
-          {/* Ana adres: giriş yapmışsa profiline göre doğru sayfaya, yapmamışsa girişe */}
-          <Route path="/" element={session ? <HomeRedirect /> : <Navigate to="/giris" replace />} />
+          {/* Ana adres: giriş yapmışsa profiline göre doğru sayfaya, yapmamışsa tanıtım sayfası */}
+          <Route path="/" element={session ? <HomeRedirect /> : <LandingPage />} />
 
           {/* Herkese açık sayfalar (giriş yapmışsa ana adrese gider, oradan yönlendirilir) */}
           <Route path="/giris" element={session ? <Navigate to="/" replace /> : <LoginPage />} />

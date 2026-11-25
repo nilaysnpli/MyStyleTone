@@ -166,6 +166,18 @@ function pick<T>(list: T[]): T {
 }
 
 // tag-item ile aynı kural: sadece ilk harf büyük (Türkçe i → İ)
+// Nötr renklerin kodları (src/data/palettes.ts ile aynı) — eksik üst eklenirken kullanılır
+const NEUTRAL_HEX: Record<string, string> = {
+  'Saf beyaz': '#FFFFFF', 'Kırık beyaz': '#F5F2EA', 'Krem': '#FFF5DC', 'Buz grisi': '#D9DDE1',
+  'Gümüş gri': '#BFC1C2', 'Sıcak gri': '#A89F91', 'Açık camel': '#D2A679', 'Camel': '#C19A6B',
+  'Taba': '#A0612D', 'Kahve': '#6F4E37', 'Bitter kahve': '#3B2A26', 'Gri-mavi': '#7A8FA6',
+  'Açık lacivert': '#4A5D8A', 'Lacivert': '#1F2A44', 'Antrasit': '#383E42', 'Siyah': '#000000',
+}
+
+// Örgü üst parça mı? (kazak + hırka üst üste olmasın)
+const KNIT_WORDS = ['kazak', 'hırka', 'sweatshirt', 'süveter', 'triko', 'polar', 'kapüşonlu', 'hoodie']
+const isKnit = (name: string) => KNIT_WORDS.some((word) => name.toLocaleLowerCase('tr').includes(word))
+
 const capitalizeFirst = (text: string) =>
   text.trim().charAt(0).toLocaleUpperCase('tr') + text.trim().slice(1)
 
@@ -565,7 +577,10 @@ ${colorPairGuideText}
 - Gardıroptan seçerken de bu plana ve rehbere uyan parçaları seç.
 - Beyaz / nötr ağırlıklı kombinde havayı aksesuarın rengi belirler; böyle kombinde aksesuar vurgu rengini taşısın.
 - Kombin: ya üst (top) + alt (bottom) ya da elbise (dress); ayrıca ayakkabı (shoes).
+  Üst (top) ya da elbise (dress) ZORUNLU: dış giyim (ceket, mont, hırka) üstün yerine GEÇMEZ, üstün üstüne giyilir.
   Hava veya ortam gerektiriyorsa dış giyim (outerwear), istersen 1 aksesuar (accessory) ekle. Her slot en fazla 1 kez.
+- Üst üste iki örgü parça koyma: üst (top) kazak, sweatshirt, triko ya da hırka ise dış giyim hırka veya kazak OLMASIN;
+  o zaman dış giyim ceket, mont, kaban, trençkot ya da blazer olsun. Hırka ancak ince bir üstün (tişört, gömlek, bluz) üstüne gelir.
 - Cinsiyet erkekse elbise önerme. Unisex ise herkesin giyebileceği parçalar öner.
 - Başlangıç parçası source "start"; diğerleri "wardrobe" ya da "generic".
 - name (genel parça): kısa Türkçe ad, en fazla 4 kelime, ilk harfi büyük (ör. "Taba loafer"). Marka, ürün veya link yazma.
@@ -658,6 +673,45 @@ ${colorPairGuideText}
       } else {
         validPieces.push(startPiece)
       }
+    }
+
+    // Güvenlik ağı: ne üst ne elbise varsa (Gemini dış giyimi üst saydı) bir üst ekle
+    if (!validPieces.some((piece) => piece.slot === 'top' || piece.slot === 'dress')) {
+      const outerIsKnit = validPieces.some((piece) => piece.slot === 'outerwear' && isKnit(piece.name))
+      const usedIds = new Set(validPieces.map((piece) => piece.wardrobe_item_id))
+      // Gardırop modu: gardıroptaki üstlerden (dış giyim örgüyse örgü olmayan), izinli renkte olan önce
+      const wardrobeTops = isShopping
+        ? []
+        : wardrobe.filter(
+            (item) => item.category === 'top' && !usedIds.has(item.id) && !(outerIsKnit && isKnit(item.description)),
+          )
+      const lowerAllowed = allowedColors.map((color) => color.toLocaleLowerCase('tr'))
+      const wardrobeTop =
+        wardrobeTops.find((item) => lowerAllowed.includes(item.color_name.toLocaleLowerCase('tr'))) ?? wardrobeTops[0]
+      if (wardrobeTop) {
+        validPieces.push(wardrobeRowToPiece(wardrobeTop))
+      } else {
+        // Gardıropta yok / alışveriş modu: paletin ilk nötr renginde sade bir üst
+        const neutral = neutrals.find((name) => NEUTRAL_HEX[name]) ?? 'Saf beyaz'
+        const isFormal = occasion === 'work' || occasion === 'event'
+        validPieces.push({
+          slot: 'top',
+          source: 'generic',
+          name: isFormal ? 'Düz gömlek' : 'Basic tişört',
+          color_name: neutral,
+          color_hex: NEUTRAL_HEX[neutral] ?? '#FFFFFF',
+        })
+      }
+    }
+
+    // Güvenlik ağı: üst örgüyse ve dış giyim de örgüyse (kazak + hırka) dış giyimi çıkar.
+    // Kullanıcının kendi seçtiği başlangıç parçasına dokunulmaz.
+    const topPiece = validPieces.find((piece) => piece.slot === 'top')
+    const outerPiece = validPieces.find((piece) => piece.slot === 'outerwear')
+    const isUserChosen = (piece: OutfitPiece) =>
+      piece.source === 'start' || (startWardrobeItem ? piece.wardrobe_item_id === startWardrobeItem.id : false)
+    if (topPiece && outerPiece && isKnit(topPiece.name) && isKnit(outerPiece.name) && !isUserChosen(outerPiece)) {
+      validPieces.splice(validPieces.indexOf(outerPiece), 1)
     }
 
     if (validPieces.length < 2) {

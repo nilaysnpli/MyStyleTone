@@ -7,10 +7,10 @@ type RequireAuthProps = {
   children: ReactNode // etiketlerin arasına yazılan sayfa
 }
 
-// Giriş yapılmışsa içindeki sayfayı gösterir, yapılmamışsa /giris'e gönderir
+// Giriş yapılmışsa içindeki sayfayı gösterir, yapılmamışsa ana adrese (tanıtım sayfası) gönderir
 function RequireAuth({ session, children }: RequireAuthProps) {
   if (!session) {
-    return <Navigate to="/giris" replace />
+    return <Navigate to="/" replace />
   }
   return children
 }

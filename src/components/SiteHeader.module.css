@@ -1,5 +1,9 @@
 /* Telefon (varsayılan): sayfanın en üstünde, altı ince çizgili */
 .header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
   margin-bottom: var(--space-3);
   padding-bottom: var(--space-1);
   border-bottom: 1px solid var(--color-border);
@@ -17,9 +21,44 @@
   text-decoration: none;
 }
 
+/* Giriş yapmamış ziyaretçi: sağda iki buton */
+.authLinks {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.loginLink,
+.signupLink {
+  padding: 8px 14px;
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.loginLink {
+  color: var(--color-text);
+}
+
+.signupLink {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.signupLink:hover {
+  background: var(--color-accent-hover);
+}
+
 /* --- Geniş ekran --- */
 @media (min-width: 768px) {
   .mobileOnly {
     display: none;
+  }
+
+  /* Giriş yapmamış ziyaretçi: tanıtım sayfasıyla aynı genişlik (LandingPage .page ile aynı formül) */
+  .wide {
+    margin-inline: calc(50% - min(600px, 50vw - 32px));
   }
 }

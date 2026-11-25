@@ -36,40 +36,43 @@ function LoginPage() {
   }
 
   return (
-    <section>
-      <h1>Giriş yap</h1>
+    <section className={styles.page}>
+      <div className={styles.panel}>
+        <h1>Giriş yap</h1>
+        <p className={styles.subtitle}>Tekrar hoş geldin! Bugün ne giyeceğine birlikte bakalım.</p>
 
-      <form className={styles.form} onSubmit={handleSubmit}>
-        <label className={styles.field}>
-          E-posta
-          <input
-            type="email"
-            required
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-          />
-        </label>
+        <form className={styles.form} onSubmit={handleSubmit}>
+          <label className={styles.field}>
+            E-posta
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+            />
+          </label>
 
-        <label className={styles.field}>
-          Şifre
-          <input
-            type="password"
-            required
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-          />
-        </label>
+          <label className={styles.field}>
+            Şifre
+            <input
+              type="password"
+              required
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+            />
+          </label>
 
-        <button type="submit" className={styles.button} disabled={isLoading}>
-          {isLoading ? 'Giriş yapılıyor…' : 'Giriş yap'}
-        </button>
+          <button type="submit" className={styles.button} disabled={isLoading}>
+            {isLoading ? 'Giriş yapılıyor…' : 'Giriş yap'}
+          </button>
 
-        {errorMessage && <p className={styles.error}>{errorMessage}</p>}
-      </form>
+          {errorMessage && <p className={styles.error}>{errorMessage}</p>}
+        </form>
 
-      <p>
-        Hesabın yok mu? <Link to="/kayit">Kayıt ol</Link>
-      </p>
+        <p className={styles.switch}>
+          Hesabın yok mu? <Link to="/kayit">Kayıt ol</Link>
+        </p>
+      </div>
     </section>
   )
 }

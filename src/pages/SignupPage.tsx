@@ -60,83 +60,90 @@ function SignupPage() {
   // Kayıt başarılıysa formun yerine bu mesaj görünür
   if (isDone) {
     return (
-      <section>
-        <h1>E-postanı kontrol et 📬</h1>
-        <p>
-          <strong>{email}</strong> adresine bir doğrulama linki gönderdik. Linke tıkladıktan sonra
-          giriş yapabilirsin.
-        </p>
-        <p>E-posta birkaç dakika içinde gelmezse spam klasörüne bak.</p>
+      <section className={styles.page}>
+        <div className={styles.panel}>
+          <h1>E-postanı kontrol et 📬</h1>
+          <p>
+            <strong>{email}</strong> adresine bir doğrulama linki gönderdik. Linke tıkladıktan sonra
+            giriş yapabilirsin.
+          </p>
+          <p>E-posta birkaç dakika içinde gelmezse spam klasörüne bak.</p>
+        </div>
       </section>
     )
   }
 
   return (
-    <section>
-      <h1>Kayıt ol</h1>
+    <section className={styles.page}>
+      <div className={styles.panel}>
+        <h1>Kayıt ol</h1>
+        <p className={styles.subtitle}>
+          Birkaç soruyla renk tipini bul, kombinlerini ona göre kuralım.
+        </p>
 
-      <form className={styles.form} onSubmit={handleSubmit}>
-        <label className={styles.field}>
-          E-posta
-          <input
-            type="email"
-            required
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-          />
-        </label>
+        <form className={styles.form} onSubmit={handleSubmit}>
+          <label className={styles.field}>
+            E-posta
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+            />
+          </label>
 
-        <label className={styles.field}>
-          Şifre (en az 6 karakter)
-          <input
-            type="password"
-            required
-            minLength={6}
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-          />
-        </label>
+          <label className={styles.field}>
+            Şifre (en az 6 karakter)
+            <input
+              type="password"
+              required
+              minLength={6}
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+            />
+          </label>
 
-        <label className={styles.checkbox}>
-          <input
-            type="checkbox"
-            checked={isAdult}
-            onChange={(event) => setIsAdult(event.target.checked)}
-          />
-          18 yaşından büyüğüm.
-        </label>
+          <label className={styles.checkbox}>
+            <input
+              type="checkbox"
+              checked={isAdult}
+              onChange={(event) => setIsAdult(event.target.checked)}
+            />
+            18 yaşından büyüğüm.
+          </label>
 
-        <label className={styles.checkbox}>
-          <input
-            type="checkbox"
-            checked={hasReadNotice}
-            onChange={(event) => setHasReadNotice(event.target.checked)}
-          />
-          <span>
-            <Link to="/gizlilik" target="_blank">Aydınlatma metnini</Link> okudum.
-          </span>
-        </label>
+          <label className={styles.checkbox}>
+            <input
+              type="checkbox"
+              checked={hasReadNotice}
+              onChange={(event) => setHasReadNotice(event.target.checked)}
+            />
+            <span>
+              <Link to="/gizlilik" target="_blank">Aydınlatma metnini</Link> okudum.
+            </span>
+          </label>
 
-        <label className={styles.checkbox}>
-          <input
-            type="checkbox"
-            checked={hasTransferConsent}
-            onChange={(event) => setHasTransferConsent(event.target.checked)}
-          />
-          Verilerimin yurt dışındaki sunuculara (Supabase — Almanya, Google Gemini — ABD,
-          Netlify — ABD, Open-Meteo — İsviçre) aktarılmasına açık rıza veriyorum.
-        </label>
+          <label className={styles.checkbox}>
+            <input
+              type="checkbox"
+              checked={hasTransferConsent}
+              onChange={(event) => setHasTransferConsent(event.target.checked)}
+            />
+            Verilerimin yurt dışındaki sunuculara (Supabase — Almanya, Google Gemini — ABD,
+            Netlify — ABD, Open-Meteo — İsviçre) aktarılmasına açık rıza veriyorum.
+          </label>
 
-        <button type="submit" className={styles.button} disabled={!canSubmit}>
-          {isLoading ? 'Kaydediliyor…' : 'Kayıt ol'}
-        </button>
+          <button type="submit" className={styles.button} disabled={!canSubmit}>
+            {isLoading ? 'Kaydediliyor…' : 'Kayıt ol'}
+          </button>
 
-        {errorMessage && <p className={styles.error}>{errorMessage}</p>}
-      </form>
+          {errorMessage && <p className={styles.error}>{errorMessage}</p>}
+        </form>
 
-      <p>
-        Hesabın var mı? <Link to="/giris">Giriş yap</Link>
-      </p>
+        <p className={styles.switch}>
+          Hesabın var mı? <Link to="/giris">Giriş yap</Link>
+        </p>
+      </div>
     </section>
   )
 }

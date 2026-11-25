@@ -101,7 +101,7 @@ function ProfilePage() {
       setIsSigningOut(false)
     }
     // Başarılıysa bir şey yapmaya gerek yok: App oturumun bittiğini duyar,
-    // RequireAuth da kullanıcıyı /giris'e gönderir.
+    // RequireAuth da kullanıcıyı ana adrese (tanıtım sayfası) gönderir.
   }
 
   return (
