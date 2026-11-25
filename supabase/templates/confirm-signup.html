@@ -1,0 +1,56 @@
+<!--
+  Supabase → Authentication → Emails → Templates → "Confirm signup" şablonu (karar #59).
+  Konu (Subject): MyStyleTone hesabını doğrula
+  Bu dosya sadece kayıt içindir; Supabase onu otomatik okumaz, panele elle yapıştırılır.
+  {{ .ConfirmationURL }} = Supabase'in her kullanıcıya özel doğrulama linki. SİLME.
+  Mail programları modern CSS'i desteklemez → tablo düzeni + satır içi style.
+-->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#faf8f5; padding:32px 16px; font-family:Arial, Helvetica, sans-serif;">
+  <tr>
+    <td align="center">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px; background:#ffffff; border:1px solid #ddd5ca; border-radius:12px;">
+        <tr>
+          <td style="padding:32px 28px;">
+            <p style="margin:0 0 24px; font-family:Georgia, 'Times New Roman', serif; font-size:22px; font-weight:bold; color:#2b2b2b;">
+              MyStyleTone
+            </p>
+
+            <h1 style="margin:0 0 12px; font-family:Georgia, 'Times New Roman', serif; font-size:24px; color:#2b2b2b;">
+              Hoş geldin! 👋
+            </h1>
+
+            <p style="margin:0 0 24px; font-size:16px; line-height:1.5; color:#2b2b2b;">
+              MyStyleTone hesabını oluşturduğun için teşekkürler. Renklerini keşfetmeye başlamak için
+              e-posta adresini doğrulaman yeterli.
+            </p>
+
+            <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 24px;">
+              <tr>
+                <td style="background:#c8664b; border-radius:8px;">
+                  <a href="{{ .ConfirmationURL }}" style="display:inline-block; padding:14px 28px; font-size:16px; font-weight:bold; color:#ffffff; text-decoration:none;">
+                    E-postamı doğrula
+                  </a>
+                </td>
+              </tr>
+            </table>
+
+            <p style="margin:0 0 8px; font-size:13px; line-height:1.5; color:#6e6a65;">
+              Buton çalışmazsa bu linki tarayıcına kopyala:
+            </p>
+            <p style="margin:0 0 24px; font-size:13px; line-height:1.5; word-break:break-all;">
+              <a href="{{ .ConfirmationURL }}" style="color:#c8664b;">{{ .ConfirmationURL }}</a>
+            </p>
+
+            <p style="margin:0; padding-top:16px; border-top:1px solid #ddd5ca; font-size:13px; line-height:1.5; color:#6e6a65;">
+              Bu hesabı sen oluşturmadıysan bu e-postayı yok sayabilirsin; hesap doğrulanmadan kullanılamaz.
+            </p>
+          </td>
+        </tr>
+      </table>
+
+      <p style="margin:16px 0 0; font-size:12px; color:#6e6a65;">
+        MyStyleTone · Staj projesi (demo sürümü)
+      </p>
+    </td>
+  </tr>
+</table>
