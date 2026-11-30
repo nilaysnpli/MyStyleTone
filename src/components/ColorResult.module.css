@@ -75,6 +75,9 @@
 @media (min-width: 1024px) {
   .layout {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    /* 1. satır içeriği kadar; palet kartı uzunsa artan yükseklik 2. satıra gitsin
+       (yoksa açıklama ile butonlar arasında boşluk kalıyordu) */
+    grid-template-rows: auto 1fr;
     column-gap: 48px;
     align-items: start;
   }
