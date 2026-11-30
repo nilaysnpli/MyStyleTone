@@ -1,8 +1,28 @@
-/* Üstte bölümler arası nefes payı, altta seçeneklere biraz mesafe */
+/* Telefonda: üç kart alt alta (Bilgilerim → Renk paletim → Hesap) */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.card {
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+/* Kart başlıkları: Playfair (global h2), biraz küçük */
+.cardTitle {
+  font-size: var(--text-lg);
+  margin: 0 0 var(--space-2);
+}
+
+/* Form etiketleri: sade yazı (karar #37) */
 .question {
-  font-family: var(--font); /* form etiketi: Playfair değil, sade yazı */
+  font-family: var(--font);
   font-size: var(--text-base);
-  margin-top: var(--space-4);
+  margin-top: var(--space-3);
   margin-bottom: var(--space-2);
 }
 
@@ -41,12 +61,37 @@
   cursor: not-allowed;
 }
 
-/* Bağlantılar alt alta, bilgi formundan ayrı dursun */
-.links {
+/* Renk paletim kartı */
+.seasonName {
+  margin: 0 0 var(--space-2);
+  font-weight: 600;
+}
+
+.dots {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: var(--space-1);
-  margin: var(--space-4) 0 var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border); /* beyaz renk zeminde kaybolmasın */
+}
+
+/* Kart içi bağlantı: terrakota, kalın */
+.cardLink {
+  display: inline-block;
+  color: var(--color-accent-hover);
+  font-weight: 600;
+}
+
+/* Hesap kartı: bağlantı ve buton alt alta */
+.accountCard .signOutButton {
+  display: block;
+  margin-top: var(--space-2);
 }
 
 /* İkincil buton: çerçeveli, dolgusuz (ana eylem değil) */
@@ -72,4 +117,33 @@
 .error {
   color: var(--color-error);
   font-size: var(--text-sm);
+}
+
+/* Geniş ekran: solda Bilgilerim (iki satır boyunca), sağda Renk paletim üstte, Hesap altta */
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-rows: auto 1fr; /* palet kartı kısa kalsın, artan yükseklik alt satıra */
+    gap: var(--space-4) 48px;
+    align-items: start;
+  }
+
+  .card {
+    padding: var(--space-4);
+  }
+
+  .infoCard {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+
+  .paletteCard {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .accountCard {
+    grid-column: 2;
+    grid-row: 2;
+  }
 }
