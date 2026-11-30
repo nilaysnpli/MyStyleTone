@@ -1,0 +1,112 @@
+/* Mobil öncelikli: telefonda formun altında sadece ilham kutusu; kart gelince köşe tamamen kalkar */
+.corner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-4); /* "Öner" butonundan ayrılsın */
+}
+
+/* "Kombinin burada görünecek" kutusu: telefonda gizli (kart zaten formun altına gelir) */
+.status {
+  display: none;
+}
+
+/* İlham kutusu */
+.inspiration {
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.title {
+  margin: 0 0 var(--space-2);
+}
+
+/* Küçük başlıklar sade yazı (karar #37: Playfair sadece büyük başlıklarda) */
+.subtitle {
+  margin: var(--space-3) 0 var(--space-2);
+  font-size: var(--text-base);
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.swatch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 64px;
+}
+
+.dot {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border); /* beyaz renk zeminde kaybolmasın */
+}
+
+.colorName {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  text-align: center;
+  line-height: 1.2;
+}
+
+.tips {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.5;
+}
+
+.link {
+  display: inline-block;
+  margin-top: var(--space-3);
+  color: var(--color-accent-hover);
+  font-weight: 600;
+}
+
+/* Geniş ekran: köşe sağ sütunda, en üstte durum kutusu da görünür */
+@media (min-width: 1024px) {
+  .corner {
+    margin-top: 0;
+  }
+
+  .status {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-3);
+    border: 2px dashed var(--color-border);
+    border-radius: var(--radius);
+    text-align: center;
+    color: var(--color-text-muted);
+  }
+
+  .status span {
+    font-size: 32px;
+  }
+
+  .status p {
+    margin: 0;
+  }
+
+  .hint {
+    font-size: var(--text-sm);
+  }
+
+  .inspiration {
+    padding: var(--space-4);
+  }
+}

@@ -3,11 +3,12 @@ import { supabase } from '../lib/supabaseClient'
 import { suggestOutfit, type SuggestOutfitOptions } from '../lib/api'
 import { resizeImage } from '../lib/imageResize'
 import AddItemFlow from '../components/AddItemFlow'
+import InspirationCorner from '../components/InspirationCorner'
 import OutfitCard from '../components/OutfitCard'
 import RefineBox from '../components/RefineBox'
 import WardrobePicker from '../components/WardrobePicker'
 import { categoryLabels, occasionLabels, outfitModeHints, outfitModeLabels } from '../data/categories'
-import type { Occasion, OutfitMode, OutfitSuggestion, WardrobeItem } from '../types'
+import type { Occasion, OutfitMode, OutfitSuggestion, Season, WardrobeItem } from '../types'
 import styles from './OutfitPage.module.css'
 
 // Serbest cümle sınırı (suggest-outfit'teki MAX_REQUEST_LENGTH ile aynı)
@@ -19,6 +20,7 @@ function OutfitPage() {
   const [selectedOccasion, setSelectedOccasion] = useState<Occasion | null>(null)
   const [useWeather, setUseWeather] = useState(true)
   const [cityName, setCityName] = useState<string | null>(null)
+  const [season, setSeason] = useState<Season | null>(null) // İlham köşesi için
 
   // Tek seferlik başlangıç fotoğrafı: sadece tarayıcı belleğinde durur, hiçbir yere kaydedilmez
   const [startImage, setStartImage] = useState<Blob | null>(null)
@@ -37,16 +39,17 @@ function OutfitPage() {
   // Kartı hangi ayarlarla aldık? İnce ayar AYNI ayarlarla gider (kullanıcı sonradan chip değiştirse de)
   const [lastOptions, setLastOptions] = useState<SuggestOutfitOptions | null>(null)
 
-  // Açılışta şehir adını oku (hava kutusunun yanında göstermek için)
+  // Açılışta şehir adını (hava kutusu için) ve renk tipini (İlham köşesi için) oku
   useEffect(() => {
     let isCancelled = false
-    async function loadCity() {
-      const { data } = await supabase.from('profiles').select('city_name').single()
+    async function loadProfile() {
+      const { data } = await supabase.from('profiles').select('city_name, season').single()
       if (!isCancelled) {
         setCityName(data?.city_name ?? null)
+        setSeason((data?.season as Season | null) ?? null)
       }
     }
-    loadCity()
+    loadProfile()
     return () => {
       isCancelled = true
     }
@@ -347,11 +350,7 @@ function OutfitPage() {
               </button>
             </>
           ) : (
-            <div className={styles.placeholder}>
-              <span aria-hidden="true">✨</span>
-              <p>{isSuggesting ? 'Kombin hazırlanıyor…' : 'Kombinin burada görünecek.'}</p>
-              {!isSuggesting && <p className={styles.placeholderHint}>Soldan ayarlarını seç ve “Öner”e bas.</p>}
-            </div>
+            <InspirationCorner season={season} isSuggesting={isSuggesting} />
           )}
         </div>
       </div>
