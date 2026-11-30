@@ -172,7 +172,19 @@ function ColorAnalysisPage() {
     return (
       <section>
         <h1>Renk analizi</h1>
-        <ColorResult season={savedSeason}>
+        <ColorResult
+          season={savedSeason}
+          actions={
+            <button
+              type="button"
+              className={styles.retakeButton}
+              onClick={handleRetake}
+              disabled={isExplaining}
+            >
+              Renk analizini yeniden yap
+            </button>
+          }
+        >
           {/* AI açıklaması: yüklenirken gri iskelet, hata olursa tekrar dene */}
           {isExplaining && (
             <div className={styles.skeleton} aria-label="Açıklaman yazılıyor">
@@ -195,14 +207,6 @@ function ColorAnalysisPage() {
           )}
           {explanation && <p className={styles.explanation}>{explanation}</p>}
         </ColorResult>
-        <button
-          type="button"
-          className={styles.retakeButton}
-          onClick={handleRetake}
-          disabled={isExplaining}
-        >
-          Renk analizini yeniden yap
-        </button>
       </section>
     )
   }
