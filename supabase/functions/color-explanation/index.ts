@@ -5,6 +5,7 @@
 import { getUserClient } from '../_shared/auth.ts'
 import { askGeminiJson, GeminiError } from '../_shared/gemini.ts'
 import { corsHeaders, errorResponse, jsonResponse } from '../_shared/http.ts'
+import { paletteNames } from '../_shared/palettes.ts'
 
 const seasonNames: Record<string, string> = {
   spring: 'İlkbahar',
@@ -56,11 +57,18 @@ Deno.serve(async (req) => {
   const depthText =
     (depth as number) > 0 ? 'açık' : (depth as number) < 0 ? 'koyu' : 'açık ile koyu arasında dengede'
 
+  // Palet renk adları istemde olmazsa Gemini kendi renk adlarını uyduruyordu
+  // (ör. Kış'ta "zümrüt yeşili" — palette Çam yeşili var, karar #51)
+  const palette = paletteNames[season]
+
   const prompt = `Sen sıcak ve samimi bir renk danışmanısın.
-Kullanıcının renk analizi sonucu: ${seasonNames[season]}.
+Kullanıcının renk tipi: ${seasonNames[season]} (bu bir renk tipidir, takvim mevsimi DEĞİL).
 Alt tonu ${warmthText} (puan ${warmth}), renk derinliği ${depthText} (puan ${depth}).
+Paletindeki renkler: ${palette.colors.join(', ')}.
 Ona "sen" diye hitap eden, Türkçe, 2–4 cümlelik kısa bir açıklama yaz:
-bu mevsim ne demek, alt ton ve derinliği bu sonuca nasıl götürdü ve hangi renk ailesi ona yakışır.
+bu renk tipi ne demek, alt ton ve derinliği bu sonuca nasıl götürdü ve hangi renkler ona yakışır.
+"${seasonNames[season]} renk tipin" de; "${seasonNames[season]} mevsimi" deme.
+Renk örneği verirsen SADECE yukarıdaki palet listesinden, adını aynen yazarak 2–3 renk seç; listede olmayan renk adı yazma.
 Marka, ürün veya link önerme. Başlık, madde işareti veya emoji kullanma.`
 
   try {
