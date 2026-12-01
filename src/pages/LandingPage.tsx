@@ -15,10 +15,10 @@ const sampleSuggestion: OutfitSuggestion = {
   // Hepsi nötr (vurgu rengi yok) → harmony etiketi verilmedi, kartta 🎨 satırı çıkmaz
   // Renkler Kış paletinden (src/data/palettes.ts). Krem + siyah hiçbir paletde birlikte yok → saf beyaz
   pieces: [
-    { slot: 'top', source: 'generic', name: 'Saf beyaz ipek bluz', color_name: 'Saf beyaz', color_hex: '#FFFFFF', search_query: 'Beyaz ipek bluz' },
-    { slot: 'bottom', source: 'generic', name: 'Koyu mavi kot', color_name: 'Koyu mavi', color_hex: '#1F2A44', search_query: 'Koyu mavi bol kot pantolon' },
-    { slot: 'outerwear', source: 'generic', name: 'Siyah blazer', color_name: 'Siyah', color_hex: '#000000', search_query: 'Siyah blazer' },
-    { slot: 'shoes', source: 'generic', name: 'Siyah loafer', color_name: 'Siyah', color_hex: '#000000', search_query: 'Siyah loafer' },
+    { slot: 'top', source: 'generic', name: 'Saf beyaz ipek bluz', color_name: 'Saf beyaz', color_hex: '#FFFFFF' },
+    { slot: 'bottom', source: 'generic', name: 'Koyu mavi kot', color_name: 'Koyu mavi', color_hex: '#1F2A44' },
+    { slot: 'outerwear', source: 'generic', name: 'Siyah blazer', color_name: 'Siyah', color_hex: '#000000' },
+    { slot: 'shoes', source: 'generic', name: 'Siyah loafer', color_name: 'Siyah', color_hex: '#000000' },
   ],
   reason:
     'Kış renk tipinde net kontrast yüzünü aydınlatır. Saf beyaz bluz ile siyah blazer ofiste temiz durur; koyu mavi kot kombine rahatlık katar.',
@@ -47,7 +47,6 @@ const features = [
   { icon: '🎨', title: 'Renk analizi', text: 'Sana yakışan renkler, kaçınman gerekenler ve yapay zekânın kısa açıklaması.' },
   { icon: '👗', title: 'Akıllı gardırop', text: 'Fotoğrafı yükle, etiketleri yapay zekâ yazsın; parça paletine uyuyor mu, hemen söylesin.' },
   { icon: '✨', title: 'Kombin ve ince ayar', text: '"Daha rahat olsun" de, sadece gereken parça değişsin.' },
-  { icon: '🛍️', title: 'Alışveriş ilhamı', text: 'Gardırobunun dışına çık: paletine uygun yeni parça fikirleri.' },
   { icon: '🧠', title: 'Gardırop analizi', text: 'Gardırobun renklerine ne kadar uyuyor, neler eksik?' },
 ]
 

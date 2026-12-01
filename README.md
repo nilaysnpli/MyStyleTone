@@ -12,9 +12,7 @@ Canlı demo: https://mystyletone.netlify.app
 - **Başlangıç:** cinsiyet (Kadın / Erkek / Belirtmek istemiyorum) ve şehir seçimi.
 - **Renk analizi:** 8 soruluk sohbet → 4 renk tipinden biri (İlkbahar, Yaz, Sonbahar, Kış), 10 yakışan + 3 kaçınılacak renk ve yapay zekânın yazdığı kısa kişisel açıklama. Selfie yok, sadece sorular.
 - **Gardırop:** kıyafet fotoğrafı yükle → yapay zekâ kategori, renk, desen ve mevsimi etiketler → kullanıcı düzeltip kaydeder. Kategori filtresi, silme, en fazla 50 parça.
-- **Kombin oluştur:** ortam (iş, okul, günlük, davet, spor, randevu), şehrin hava durumu ve isteğe bağlı bir başlangıç parçası (yeni fotoğraf ya da gardıroptan) → kombin kartı ve "Neden?" açıklaması. İki mod:
-  - **👕 Gardırobumdan:** önce kendi parçalarından kurulur; eksik kalırsa genel parça önerilir.
-  - **🛍️ Alışveriş ilhamı:** gardıroba bakmadan, mağazada bulunabilecek parçalarla yeni fikir; her parça için "🔎 İnternette ara" (Google araması).
+- **Kombin oluştur:** ortam (iş, okul, günlük, davet, spor, randevu), şehrin hava durumu ve isteğe bağlı bir başlangıç parçası (yeni fotoğraf ya da gardıroptan) → kombin kartı ve "Neden?" açıklaması. Kombin önce kendi parçalarından kurulur; eksik kalırsa genel parça önerilir.
 - **Renk bilgisi:** öneriler ortamın renk havasını (ör. işte güven veren mavi tonları) ve paletine uyan sezon trend renklerini gözetir.
 - **Profil:** cinsiyet/şehir değiştirme, renk paletini görme, **hesabı ve tüm verileri silme**.
 - Türkçe, mobil öncelikli arayüz.
@@ -36,7 +34,7 @@ Yapay zekâ anahtarı sadece sunucudaki Edge Function'larda durur, tarayıcı on
 |---|---|---|
 | Renk analizi | Sonucu anlatan 2–4 cümle yazar (sonucu **kurallı puanlama** bulur, yapay zekâ değil) | Renk tipi + iki puan |
 | Gardıroba ekleme | Fotoğraftaki kıyafeti etiketler | Küçültülmüş, EXIF'siz fotoğraf |
-| Kombin önerisi | Gardıroptan parça seçip (ya da alışveriş modunda genel parçalarla) kombini kurar | Renk tipi, cinsiyet seçimi, ortam, hava metni, paletine uyan trend renkler; gardırop modunda gardırobun **yazı** etiketleri |
+| Kombin önerisi | Gardıroptan parça seçip kombini kurar (eksik kalırsa genel parça) | Renk tipi, cinsiyet seçimi, ortam, hava metni, paletine uyan trend renkler, gardırobun **yazı** etiketleri |
 
 Yapay zekânın cevabı sunucuda doğrulanır (listede olmayan kategori, gardıropta olmayan parça vb. reddedilir ya da düzeltilir). Arama linklerini yapay zekâ değil sunucu üretir; ürün, mağaza ya da marka linki verilmez.
 

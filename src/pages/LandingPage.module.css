@@ -316,7 +316,7 @@
 
   /* 3 sütun: (genişlik − 2 boşluk) / 3 */
   .featureGrid .card {
-    flex: 0 1 calc((100% - 2 * var(--space-2)) / 3);
+    flex: 0 1 calc((100% - var(--space-2)) / 2); /* 4 özellik → 2×2 */
   }
 
   .step {

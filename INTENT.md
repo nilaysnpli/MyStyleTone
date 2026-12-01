@@ -32,7 +32,7 @@ gideceği ortama ve hava durumuna göre kombin öneren, yapay zeka destekli bir 
 - Soru tabanlı renk analizi (selfie **yok**)
 - Tek ekranda kombin önerisi: fotoğraf / gardırop parçası + ortam + hava
 - Önerilerde önce kullanıcının gardırobu kullanılır, gardıropta yoksa genel parça önerilir
-- İkinci kombin modu **"Alışveriş ilhamı"**: gardıroba bakmadan genel parçalar + her parça için Google arama linki (karar #38)
+- ~~İkinci kombin modu **"Alışveriş ilhamı"**: gardıroba bakmadan genel parçalar + her parça için Google arama linki (karar #38)~~ → 2026-12-01 kaldırıldı (karar #60)
 - Görsel kombin kartı (ekranda gösterilir, **kaydedilmez**)
 - Dijital gardırop: ekle, listele, sil (en fazla 50 parça)
 - Gardırop analizi (karar #54): paletine yakın parça azsa AI'sız uyarı + istenince AI analizi (uyum sayısı, güçlü yanlar, gözden geçirilecekler, eksik parçalar + Google arama linki); sonuç kaydedilmez, puan yok
@@ -43,7 +43,7 @@ gideceği ortama ve hava durumuna göre kombin öneren, yapay zeka destekli bir 
 - Kombin kartını indirme veya paylaşma
 - Kombin uyum puanı
 - Valiz planlayıcı
-- ~~Alışveriş önerileri / ürün linkleri~~ → 2026-11-03 (karar #38): "Alışveriş ilhamı" modu **var** (parça tarifi + Google arama linki). Hâlâ **yok**: gerçek ürün/mağaza linkleri, fiyat, marka önerisi
+- ~~Alışveriş önerileri / ürün linkleri~~ → 2026-11-03 (karar #38): "Alışveriş ilhamı" modu **var** (parça tarifi + Google arama linki). Hâlâ **yok**: gerçek ürün/mağaza linkleri, fiyat, marka önerisi. → 2026-12-01 (karar #60): "Alışveriş ilhamı" modu **kaldırıldı**; sadece gardırop analizindeki eksik parça önerilerinde Google arama linki kalır
 - Renk körlüğü modu
 - Veri kazıma (scraping)
 - Kombin geçmişi / favoriler

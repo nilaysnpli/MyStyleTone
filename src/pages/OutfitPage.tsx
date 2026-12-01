@@ -7,15 +7,14 @@ import InspirationCorner from '../components/InspirationCorner'
 import OutfitCard from '../components/OutfitCard'
 import RefineBox from '../components/RefineBox'
 import WardrobePicker from '../components/WardrobePicker'
-import { categoryLabels, occasionLabels, outfitModeHints, outfitModeLabels } from '../data/categories'
-import type { Occasion, OutfitMode, OutfitSuggestion, Season, WardrobeItem } from '../types'
+import { categoryLabels, occasionLabels } from '../data/categories'
+import type { Occasion, OutfitSuggestion, Season, WardrobeItem } from '../types'
 import styles from './OutfitPage.module.css'
 
 // Serbest cümle sınırı (suggest-outfit'teki MAX_REQUEST_LENGTH ile aynı)
 const MAX_REQUEST_LENGTH = 200
 
 function OutfitPage() {
-  const [mode, setMode] = useState<OutfitMode>('wardrobe')
   const [requestText, setRequestText] = useState('')
   const [selectedOccasion, setSelectedOccasion] = useState<Occasion | null>(null)
   const [useWeather, setUseWeather] = useState(true)
@@ -98,19 +97,6 @@ function OutfitPage() {
     setStartWardrobeItem(null)
   }
 
-  // Mod değişince: eski kart diğer moda göreydi. Alışveriş modunda gardıroba bakılmadığı için
-  // gardıroptan seçilmiş başlangıç parçası da kalkar (fotoğraf iki modda da kalabilir).
-  function handleModeChange(newMode: OutfitMode) {
-    if (newMode === mode) return
-    setMode(newMode)
-    setSuggestion(null)
-    setErrorMessage('')
-    if (newMode === 'shopping') {
-      setStartWardrobeItem(null)
-      setIsPickingFromWardrobe(false)
-    }
-  }
-
   // Seçili chip'e tekrar basınca seçim kalkar (ortam isteğe bağlı)
   function handleOccasionClick(occasion: Occasion) {
     setSelectedOccasion(selectedOccasion === occasion ? null : occasion)
@@ -120,7 +106,6 @@ function OutfitPage() {
     setIsSuggesting(true)
     setErrorMessage('')
     const options: SuggestOutfitOptions = {
-      mode,
       request: requestText,
       occasion: selectedOccasion,
       useWeather,
@@ -241,17 +226,14 @@ function OutfitPage() {
               disabled={isPreparingImage}
             />
           </label>
-          {/* Alışveriş modunda gardıroba bakılmaz → gardıroptan seçme yok */}
-          {mode === 'wardrobe' && (
-            <button
-              type="button"
-              className={styles.pickButton}
-              onClick={() => setIsPickingFromWardrobe(true)}
-              disabled={isPreparingImage}
-            >
-              👕 Gardıroptan seç
-            </button>
-          )}
+          <button
+            type="button"
+            className={styles.pickButton}
+            onClick={() => setIsPickingFromWardrobe(true)}
+            disabled={isPreparingImage}
+          >
+            👕 Gardıroptan seç
+          </button>
         </div>
         <p className={styles.faceWarning}>ⓘ Sadece kıyafeti çek, yüzün görünmesin.</p>
       </>
@@ -265,23 +247,6 @@ function OutfitPage() {
       {/* Geniş ekranda iki sütun: solda ayarlar, sağda sonuç. Telefonda alt alta. */}
       <div className={styles.layout}>
         <div className={styles.controls}>
-          {/* Mod seçici: iki büyük buton yan yana; seçili olan aria-pressed ile vurgulanır */}
-          <div className={styles.modeSwitch}>
-            {(Object.keys(outfitModeLabels) as OutfitMode[]).map((option) => (
-              <button
-                key={option}
-                type="button"
-                className={styles.modeButton}
-                aria-pressed={mode === option}
-                onClick={() => handleModeChange(option)}
-                disabled={isSuggesting}
-              >
-                {outfitModeLabels[option]}
-              </button>
-            ))}
-          </div>
-          <p className={styles.modeHint}>{outfitModeHints[mode]}</p>
-
           <h2 className={styles.label}>Başlangıç parçası (isteğe bağlı)</h2>
           {renderStartItem()}
 

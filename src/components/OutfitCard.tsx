@@ -41,8 +41,7 @@ function OutfitCard({ suggestion, startImageUrl }: OutfitCardProps) {
                     <span className={styles.note}>
                       {piece.color_name}
                       {piece.source === 'wardrobe' && ' · Gardırobundan'}
-                      {/* search_query sadece alışveriş modunda gelir */}
-                      {piece.source === 'generic' && (piece.search_query ? ' · Alışveriş fikri' : ' · Gardırobunda yok')}
+                      {piece.source === 'generic' && ' · Gardırobunda yok'}
                     </span>
                     {piece.search_query && (
                       // Yeni sekmede açılır; noopener → Google sayfası bizim sekmemize erişemez

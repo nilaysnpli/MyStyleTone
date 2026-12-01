@@ -3,7 +3,7 @@ import styles from './PrivacyPage.module.css'
 // Değişirse sadece burayı güncelle
 const DATA_CONTROLLER_NAME = 'Nilay'
 const CONTACT_EMAIL = 'mystyletone.destek@gmail.com'
-const LAST_UPDATED = '25 Kasım 2026'
+const LAST_UPDATED = '1 Aralık 2026'
 
 // KVKK md. 10 aydınlatma metni (taslak — avukat görüşü değildir)
 function PrivacyPage() {
@@ -117,7 +117,8 @@ function PrivacyPage() {
         </li>
       </ul>
       <p>
-        "Alışveriş ilhamı" kartındaki <strong>🔎 İnternette ara</strong> linki, Google'da yeni bir
+        Kombin kartında gardırobunda olmayan parçaların ve gardırop analizindeki eksik parça
+        önerilerinin altındaki <strong>🔎 İnternette ara</strong> linki, Google'da yeni bir
         sekmede arama açar. Biz Google'a hiçbir veri göndermeyiz; linke basarsan Google'a kendin
         gidersin ve arama metni (ör. "Kamel trençkot") ile IP adresin Google'a ulaşır. Orada
         Google'ın kendi gizlilik politikası geçerlidir.

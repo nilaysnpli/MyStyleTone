@@ -183,9 +183,9 @@ Tüm fonksiyonlar:
 - **Girdi:**
   ```ts
   {
-    mode?: 'wardrobe' | 'shopping';      // yoksa 'wardrobe' (karar #38)
+    // mode alanı karar #60 ile kaldırıldı (gönderilirse yok sayılır)
     request?: string;                    // kullanıcının kendi cümlesi, ≤200 karakter (karar #40); kaydedilmez, loglanmaz
-    startItem?: { imageBase64: string } | { wardrobeItemId: string };  // shopping'de wardrobeItemId → 400
+    startItem?: { imageBase64: string } | { wardrobeItemId: string };
     occasion?: 'work' | 'school' | 'casual' | 'event' | 'sport' | 'date';
     useWeather: boolean;
     refine?: {                           // ince ayar (karar #40): 1 ek Gemini isteği
@@ -194,15 +194,14 @@ Tüm fonksiyonlar:
     };
   }
   ```
-  İnce ayarda sunucu yeni rastgele renk planı seçmez; Gemini'ye önceki kart (gardırop parçaları P numarasıyla) + istek gider, "sadece gerekeni değiştir" denir. Tarayıcı, kartı aldığı ayarların aynısını (mod, ortam, hava, başlangıç parçası) tekrar gönderir.
+  İnce ayarda sunucu yeni rastgele renk planı seçmez; Gemini'ye önceki kart (gardırop parçaları P numarasıyla) + istek gider, "sadece gerekeni değiştir" denir. Tarayıcı, kartı aldığı ayarların aynısını (istek cümlesi, ortam, hava, başlangıç parçası) tekrar gönderir.
 - **İş:**
   1. Profili oku (cinsiyet, mevsim, şehir koordinatı) — kullanıcının token'ı ile, RLS altında.
-  2. Gardırop parçalarını **sadece metin etiketleri** olarak oku (fotoğraf gönderilmez). `shopping` modunda gardırop **hiç okunmaz**.
+  2. Gardırop parçalarını **sadece metin etiketleri** olarak oku (fotoğraf gönderilmez).
   3. `useWeather` ise Open-Meteo'dan anlık durumu + günün min/max değerlerini al, kısa metne çevir.
   4. Başlangıç parçası fotoğrafsa: fotoğraf Gemini'ye gider ama **hiçbir yere kaydedilmez**.
   5. Gemini'ye yapılandırılmış JSON şeması ile tek istek.
   6. Dönen `wardrobe_item_id` değerlerini doğrula: gerçekten bu kullanıcının listesinde yoksa o parçayı genel öneriye çevir.
-     `shopping` modunda her `generic` parçaya `search_query` eklenir (ad + cinsiyet kelimesi; tarayıcı Google arama linki yapar).
      Uygulama: Gemini'ye gerçek id değil isteğe özel kısa numara (`P1`, `P2`…) gider; sunucu numarayı gerçek parçaya çevirir, listede olmayan numara → genel öneri. Gardırop parçasının ad/renk/kategorisi veritabanından alınır.
 - **Çıktı:**
   ```ts
@@ -215,7 +214,7 @@ Tüm fonksiyonlar:
       source: 'start' | 'wardrobe' | 'generic';
       wardrobe_item_id?: string;
       image_url?: string;                // gardırop parçası: 1 saatlik signed URL (sunucu üretir)
-      search_query?: string;             // shopping modu, genel parça: "Kamel trençkot kadın"
+      search_query?: string;             // generic parça: "Taba loafer kadın" (sunucu üretir, karar #60)
       name: string;                      // "Taba loafer"
       color_name: string;
       color_hex: string;
@@ -224,7 +223,7 @@ Tüm fonksiyonlar:
     weather_note?: string;
   }
   ```
-- **İstem (prompt) kuralları:** Türkçe yanıt; cinsiyet `unspecified` ise unisex öneri; paletteki renkleri tercih et, kaçınılacak renkleri önerme; gardıropta uygun parça varsa önce onu kullan (`shopping`: gardırop yok, mağazada kolay bulunan parçalar, ad = renk + parça türü); marka/ürün/link önerme (arama linkini sunucu üretir, Gemini değil).
+- **İstem (prompt) kuralları:** Türkçe yanıt; cinsiyet `unspecified` ise unisex öneri; paletteki renkleri tercih et, kaçınılacak renkleri önerme; gardıropta uygun parça varsa önce onu kullan; marka/ürün/link önerme (arama metnini sunucu üretir, Gemini değil).
 
 ### `analyze-wardrobe` (karar #54)
 - **Girdi:** `{}` (kim olduğu token'dan)

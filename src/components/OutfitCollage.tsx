@@ -12,23 +12,17 @@ type OutfitCollageProps = {
 const LEFT_SLOTS: WardrobeCategory[] = ['top', 'dress', 'bottom']
 const RIGHT_SLOTS: WardrobeCategory[] = ['outerwear', 'shoes', 'accessory']
 
-// Kolajdaki bir parça: fotoğraflı (gardırop / başlangıç fotoğrafı) ya da renk kutusu (alışveriş fikri)
-type CollagePiece =
-  | { kind: 'photo'; piece: OutfitPiece; photoUrl: string; cacheKey: string }
-  | { kind: 'color'; piece: OutfitPiece }
+// Kolajdaki bir parça: sadece fotoğraflılar (gardırop / başlangıç fotoğrafı)
+type CollagePiece = { piece: OutfitPiece; photoUrl: string; cacheKey: string }
 
 function toCollagePiece(piece: OutfitPiece, startImageUrl: string | null): CollagePiece | null {
   if (piece.source === 'start' && startImageUrl) {
-    return { kind: 'photo', piece, photoUrl: startImageUrl, cacheKey: `start:${startImageUrl}` }
+    return { piece, photoUrl: startImageUrl, cacheKey: `start:${startImageUrl}` }
   }
   if (piece.source === 'wardrobe' && piece.image_url && piece.wardrobe_item_id) {
-    return { kind: 'photo', piece, photoUrl: piece.image_url, cacheKey: piece.wardrobe_item_id }
+    return { piece, photoUrl: piece.image_url, cacheKey: piece.wardrobe_item_id }
   }
-  // Alışveriş fikri (search_query sadece alışveriş modunda gelir): renk kutusu
-  if (piece.source === 'generic' && piece.search_query) {
-    return { kind: 'color', piece }
-  }
-  return null // gardırop modunda eksik parça: kolajda yok, kartın listesinde renk noktasıyla görünür
+  return null // gardıropta olmayan parça: kolajda yok, kartın listesinde renk noktasıyla görünür
 }
 
 // Kombin kartının üstündeki "flat lay" kolaj (karar #56, #58): beyaz zeminde kesilmiş ürünler.
@@ -36,16 +30,12 @@ function OutfitCollage({ pieces, startImageUrl }: OutfitCollageProps) {
   const collagePieces = pieces
     .map((piece) => toCollagePiece(piece, startImageUrl))
     .filter((collagePiece): collagePiece is CollagePiece => collagePiece !== null)
-  // Sadece fotoğraflılar: arka planı silinecek olanlar
-  const photoPieces = collagePieces.filter((collagePiece) => collagePiece.kind === 'photo')
 
   // cacheKey → kesilmiş görsel (PNG). Yoksa / başarısızsa orijinal fotoğraf gösterilir.
   const [cutouts, setCutouts] = useState<Record<string, string>>({})
 
   // Bağımlılık metin: parça listesi her çizimde yeni bir dizi olur, ama anahtarlar aynıysa effect tekrar çalışmasın
-  const keysText = photoPieces
-    .map((photoPiece) => (photoPiece.kind === 'photo' ? `${photoPiece.cacheKey}>${photoPiece.photoUrl}` : ''))
-    .join('|')
+  const keysText = collagePieces.map((collagePiece) => `${collagePiece.cacheKey}>${collagePiece.photoUrl}`).join('|')
 
   useEffect(() => {
     let isCancelled = false
@@ -75,19 +65,6 @@ function OutfitCollage({ pieces, startImageUrl }: OutfitCollageProps) {
 
   function renderTile(collagePiece: CollagePiece) {
     const { piece } = collagePiece
-
-    // Alışveriş fikri: kumaş numunesi gibi renk kutusu + altında adı
-    if (collagePiece.kind === 'color') {
-      return (
-        <div key={piece.slot} className={styles.tile}>
-          <figure className={styles.swatch}>
-            <div className={styles.swatchColor} style={{ backgroundColor: piece.color_hex }} />
-            <figcaption className={styles.swatchName}>{piece.name}</figcaption>
-          </figure>
-        </div>
-      )
-    }
-
     const cutoutUrl = cutouts[collagePiece.cacheKey]
     return (
       <div key={piece.slot} className={styles.tile}>

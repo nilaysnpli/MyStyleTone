@@ -6,7 +6,6 @@ import type { ColorScoreResult } from '../logic/colorScoring'
 import type {
   ItemTags,
   Occasion,
-  OutfitMode,
   OutfitPiece,
   OutfitSuggestion,
   PaletteNote,
@@ -83,7 +82,6 @@ export async function tagItem(
 // startImage verilirse sadece resizeImage'dan geçmiş fotoğraf olmalı; o da kaydedilmez.
 // Başlangıç parçası ya fotoğraf (startImage) ya da gardırop parçası (startWardrobeItemId), ikisi birden değil.
 export type SuggestOutfitOptions = {
-  mode: OutfitMode
   request: string // kullanıcının kendi cümlesi; boşsa gönderilmez
   occasion: Occasion | null
   useWeather: boolean
@@ -95,7 +93,6 @@ export type SuggestOutfitOptions = {
 
 export async function suggestOutfit(options: SuggestOutfitOptions): Promise<OutfitSuggestion> {
   const body: {
-    mode: OutfitMode
     request?: string
     occasion?: Occasion
     useWeather: boolean
@@ -105,7 +102,6 @@ export async function suggestOutfit(options: SuggestOutfitOptions): Promise<Outf
       previous: Pick<OutfitPiece, 'slot' | 'source' | 'wardrobe_item_id' | 'name' | 'color_name'>[]
     }
   } = {
-    mode: options.mode,
     useWeather: options.useWeather,
   }
   // Seçilmeyen alanları hiç göndermiyoruz (sunucu "yok" olarak anlar)
@@ -121,7 +117,7 @@ export async function suggestOutfit(options: SuggestOutfitOptions): Promise<Outf
     body.startItem = { wardrobeItemId: options.startWardrobeItemId }
   }
   if (options.refine) {
-    // Sunucuya sadece gereken alanlar gider (fotoğraf linki, arama metni, renk kodu gitmez)
+    // Sunucuya sadece gereken alanlar gider (fotoğraf linki, renk kodu gitmez)
     body.refine = {
       instruction: options.refine.instruction.trim(),
       previous: options.refine.previous.map((piece) => ({

@@ -18,10 +18,10 @@
 | Gönderilir | Asla gönderilmez |
 |---|---|
 | Kıyafet fotoğrafı (küçültülmüş, EXIF'siz) | E-posta, kullanıcı id'si, isim |
-| Gardırop parçalarının metin etiketleri (sadece "Gardırobumdan" modunda ve "Gardırobumu analiz et"te; "Alışveriş ilhamı"nda gardırop okunmaz) | Gardırop fotoğrafları (kombin isteğinde ve gardırop analizinde) |
+| Gardırop parçalarının metin etiketleri (kombin önerisinde ve "Gardırobumu analiz et"te) | Gardırop fotoğrafları (kombin isteğinde ve gardırop analizinde) |
 | Mevsim, cinsiyet seçimi, ortam, kombin isteği ve ince ayar cümlesi (her biri en fazla 200 karakter; ince ayarda önceki kartın parça adları; kaydedilmez, loglanmaz; ekranda "kişisel bilgi yazma" uyarısı) | Şehir koordinatı (sadece hava durumu metni gider: "İzmir, 18°C, yağmurlu") |
 
-**Dış linkler:** "🔎 İnternette ara" Google arama sayfasını yeni sekmede açar (`rel="noopener noreferrer"`). Biz veri göndermeyiz; kullanıcı basarsa kendisi gider — aydınlatma metni §5'te yazıyor.
+**Dış linkler:** Kombin kartında gardırobunda olmayan parçalarda ve gardırop analizindeki eksik parçalarda "🔎 İnternette ara" Google arama sayfasını yeni sekmede açar (`rel="noopener noreferrer"`). Biz veri göndermeyiz; kullanıcı basarsa kendisi gider — aydınlatma metni §5'te yazıyor.
 
 ## Loglama
 - Edge Function'larda fotoğraf, base64 veri, e-posta veya AI yanıtının tamamı loglanmaz.

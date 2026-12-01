@@ -75,16 +75,13 @@ export type PaletteNote = {
   comment: string // tek cümle: "Bu mercan bluz İlkbahar renk tipine çok yakışır."
 }
 
-// Kombin modu: gardıroptan mı, yoksa alışveriş ilhamı mı (karar #38)
-export type OutfitMode = 'wardrobe' | 'shopping'
-
 // Kombindeki tek bir parça
 export type OutfitPiece = {
   slot: WardrobeCategory // kartta hangi satır: üst, alt, ayakkabı...
   source: 'start' | 'wardrobe' | 'generic' // senin fotoğrafın / gardırobun / genel öneri
   wardrobe_item_id?: string // sadece source 'wardrobe' ise
   image_url?: string // gardırop parçasının süreli fotoğraf linki (1 saat)
-  search_query?: string // alışveriş modunda genel parça: Google'da aranacak metin
+  search_query?: string // gardırobunda olmayan parça: Google'da aranacak metin (karar #60)
   name: string // ör. "Taba loafer"
   color_name: string
   color_hex: string
